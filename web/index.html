@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kavach · AI check for risky UPI payments (demo)</title>
+  <meta name="description" content="Kavach checks risky UPI payments with a short spoken conversation before the money leaves.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231746c7' d='M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Icon sprite: referenced with <svg><use href="#i-name"/></svg> -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6c0 5.05 3.4 9.4 8 11 4.6-1.6 8-5.95 8-11V5l-8-3Zm0 2.15 6 2.25V11c0 3.9-2.5 7.43-6 8.86C8.5 18.43 6 14.9 6 11V6.4l6-2.25Z"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6c0 5.05 3.4 9.4 8 11 4.6-1.6 8-5.95 8-11V5l-8-3Zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.6-4.6 1.4 1.4-6 6Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5 1.5 21h21L12 2.5Zm0 4.1L19.06 19H4.94L12 6.6ZM11 10v5h2v-5h-2Zm0 6v2h2v-2h-2Z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><path fill="currentColor" d="M8.27 2h7.46L22 8.27v7.46L15.73 22H8.27L2 15.73V8.27L8.27 2Zm.83 2L4 9.1v5.8L9.1 20h5.8l5.1-5.1V9.1L14.9 4H9.1Zm-.5 5 1.4-1.4L12 9.6l2-2L15.4 9l-2 2 2 2-1.4 1.4-2-2-2 2L8.6 13l2-2-2-2Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm1 3v4.6l3.4 2-1 1.7L11 12.7V7h2Z"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a3.5 3.5 0 0 1 3.5 3.5v6a3.5 3.5 0 1 1-7 0v-6A3.5 3.5 0 0 1 12 2Zm-7 9.5h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.93V21h-2v-2.57a7 7 0 0 1-6-6.93Z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path fill="currentColor" d="M3 20.5V14l9-2-9-2V3.5L22 12 3 20.5Z"/></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3V9Zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z"/></symbol>
+    <symbol id="i-vol-off" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3V9Zm13.4.2 1.4-1.4 2.2 2.2 2.2-2.2 1.4 1.4-2.2 2.2 2.2 2.2-1.4 1.4-2.2-2.2-2.2 2.2-1.4-1.4 2.2-2.2-2.2-2.2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a5 5 0 0 1 5 5v3h1.5A1.5 1.5 0 0 1 20 11.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10H7V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v3h6V7a3 3 0 0 0-3-3Zm0 9a2 2 0 0 0-1 3.73V19h2v-2.27A2 2 0 0 0 12 13Z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5 8 12l7 7"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#console">Skip to Explainability &amp; Audit console</a>
+
+  <header class="stage-header">
+    <div class="stage-brand">
+      <svg class="stage-logo" aria-hidden="true"><use href="#i-shield-check"/></svg>
+      <div>
+        <h1>Kavach</h1>
+        <p class="stage-tagline">AI that checks risky UPI payments <em>before</em> the money leaves</p>
+      </div>
+    </div>
+    <div class="stage-status">
+      <span id="mock-badge" class="pill pill-mock" hidden>Mock API</span>
+      <span id="api-status" class="pill pill-neutral" role="status">
+        <span class="dot" aria-hidden="true"></span><span class="txt">Connecting…</span>
+      </span>
+    </div>
+  </header>
+
+  <div id="api-banner" class="api-banner" role="alert" hidden></div>
+
+  <main class="stage">
+    <!-- ============ LEFT: PHONE ============ -->
+    <section class="phone-col" aria-labelledby="phone-title">
+      <h2 id="phone-title" class="col-title">User's phone <span class="col-sub">Kamla Devi, 67 · Nashik</span></h2>
+
+      <div class="phone" id="phone">
+        <div class="phone-notch" aria-hidden="true"></div>
+        <div class="phone-screen">
+          <div class="statusbar" aria-hidden="true">
+            <span id="clock">10:00</span>
+            <span class="statusbar-icons">4G ▮▮▮ 82%</span>
+          </div>
+
+          <div class="appbar">
+            <button class="icon-btn" id="btn-back" type="button" aria-label="Back to home" hidden>
+              <svg aria-hidden="true"><use href="#i-back"/></svg>
+            </button>
+            <div class="appbar-brand">
+              <span class="brand-mark" aria-hidden="true"><svg><use href="#i-shield"/></svg></span>
+              <span class="brand-name">Kavach demo</span>
+            </div>
+            <div class="appbar-actions">
+              <div class="lang-toggle" role="group" aria-label="Language / भाषा">
+                <button type="button" class="lang-btn" data-lang="hi" aria-pressed="true" lang="hi">हिंदी</button>
+                <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+              </div>
+              <button class="icon-btn" id="btn-mute" type="button" aria-pressed="false" aria-label="Mute Kavach voice">
+                <svg aria-hidden="true" class="ic-on"><use href="#i-vol"/></svg>
+                <svg aria-hidden="true" class="ic-off"><use href="#i-vol-off"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="screens">
+            <!-- (a) HOME -->
+            <section class="screen" id="scr-home" data-screen="home" aria-labelledby="home-h">
+              <div class="hero-card">
+                <p class="hero-hello" data-i18n="hello">नमस्ते</p>
+                <h3 id="home-h" class="hero-name"><span id="user-name">Kamla Devi</span></h3>
+                <p class="hero-sub"><svg aria-hidden="true"><use href="#i-shield-check"/></svg><span data-i18n="protected">Kavach protection is on</span></p>
+              </div>
+
+              <h4 class="section-label" data-i18n="quickPay">Demo scenarios</h4>
+              <div id="scenario-list" class="scenario-list" aria-live="polite">
+                <p class="muted" data-i18n="loadingScenarios">Loading scenarios…</p>
+              </div>
+
+              <details class="manual" id="manual">
+                <summary data-i18n="manualPay">Pay someone else</summary>
+                <form id="manual-form" class="manual-form" novalidate>
+                  <label class="field">
+                    <span data-i18n="payeeName">Payee name</span>
+                    <input name="payee_name" type="text" autocomplete="off" required value="Ramesh Patil">
+                  </label>
+                  <label class="field">
+                    <span data-i18n="payeeVpa">UPI ID</span>
+                    <input name="payee_vpa" type="text" autocomplete="off" required value="ramesh.patil@okhdfc" spellcheck="false">
+                  </label>
+                  <div class="field-row">
+                    <label class="field">
+                      <span data-i18n="amount">Amount (₹)</span>
+                      <input name="amount" type="number" inputmode="decimal" min="1" step="1" required value="2500">
+                    </label>
+                    <label class="field">
+                      <span data-i18n="note">Note</span>
+                      <input name="note" type="text" autocomplete="off" value="rent">
+                    </label>
+                  </div>
+                  <fieldset class="ctx">
+                    <legend data-i18n="ctxLegend">Phone context (simulated)</legend>
+                    <label class="check"><input type="checkbox" name="on_call"> <span data-i18n="onCall">On a phone call right now</span></label>
+                    <label class="check"><input type="checkbox" name="screen_share"> <span data-i18n="screenShare">Screen is being shared</span></label>
+                  </fieldset>
+                  <p class="form-error" id="manual-error" role="alert" hidden></p>
+                  <button type="submit" class="btn btn-primary btn-block" data-i18n="continue">Continue</button>
+                </form>
+              </details>
+            </section>
+
+            <!-- (b) CONFIRM -->
+            <section class="screen" id="scr-confirm" data-screen="confirm" aria-labelledby="confirm-h" hidden>
+              <div class="payee-card">
+                <div class="avatar" id="cf-avatar" aria-hidden="true">S</div>
+                <p class="payee-to" data-i18n="paying">Paying</p>
+                <h3 id="confirm-h" class="payee-name"><span id="cf-name">—</span></h3>
+                <p class="payee-vpa" id="cf-vpa">—</p>
+                <p class="amount-big" id="cf-amount">₹0</p>
+                <p class="payee-note" id="cf-note"></p>
+                <p class="ctx-flags" id="cf-ctx"></p>
+              </div>
+              <div class="pin-area">
+                <div class="pin-dots" id="pin-dots" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <button type="button" class="btn btn-primary btn-block btn-lg" id="btn-pay">
+                  <svg aria-hidden="true"><use href="#i-lock"/></svg>
+                  <span id="btn-pay-label">Enter UPI PIN &amp; pay</span>
+                </button>
+                <p class="fine"><svg aria-hidden="true"><use href="#i-shield"/></svg><span data-i18n="kavachWillCheck">Kavach checks every payment before it leaves your account.</span></p>
+              </div>
+            </section>
+
+            <!-- (c) CHECKING -->
+            <section class="screen screen-center" id="scr-checking" data-screen="checking" aria-labelledby="checking-h" hidden>
+              <div class="scan" aria-hidden="true">
+                <svg class="scan-shield"><use href="#i-shield"/></svg>
+                <span class="scan-ring"></span>
+              </div>
+              <h3 id="checking-h" class="center-title" data-i18n="checking">Kavach is checking this payment…</h3>
+              <p class="muted" data-i18n="checkingSub">Looking at the payee, amount and what is happening on your phone.</p>
+            </section>
+
+            <!-- (d) SUCCESS -->
+            <section class="screen screen-center" id="scr-success" data-screen="success" aria-labelledby="success-h" hidden>
+              <div class="big-icon big-icon-ok" aria-hidden="true"><svg><use href="#i-check"/></svg></div>
+              <h3 id="success-h" class="center-title"><span data-i18n="paid">Payment successful</span></h3>
+              <p class="amount-big" id="ok-amount">₹0</p>
+              <p class="muted"><span data-i18n="to">to</span> <strong id="ok-payee">—</strong></p>
+              <p class="kavach-badge" id="ok-badge"><svg aria-hidden="true"><use href="#i-shield-check"/></svg><span>Kavach checked · risk 4%</span></p>
+              <p class="txn" id="ok-txn"></p>
+              <button type="button" class="btn btn-secondary btn-block" data-action="home" data-i18n="done">Done</button>
+            </section>
+
+            <!-- (e) VOICE CHECK -->
+            <section class="screen screen-voice" id="scr-voice" data-screen="voice" aria-labelledby="voice-h" hidden>
+              <div class="voice-head">
+                <div class="orb" id="orb" aria-hidden="true">
+                  <svg class="orb-shield"><use href="#i-shield"/></svg>
+                  <span class="wave"><i></i><i></i><i></i><i></i><i></i></span>
+                </div>
+                <div class="voice-head-txt">
+                  <h3 id="voice-h" data-i18n="safetyCheck">Kavach safety check</h3>
+                  <p class="voice-sub"><span id="voice-state" data-i18n="paused">Payment paused for your safety</span> · <span id="turn-ind"></span></p>
+                </div>
+              </div>
+
+              <div class="transcript" id="transcript" role="log" aria-live="polite" aria-label="Conversation with Kavach" tabindex="0"></div>
+
+              <div class="composer">
+                <div class="chips" id="reply-chips" role="group" aria-label="Quick replies"></div>
+                <form class="reply-form" id="reply-form">
+                  <label class="sr-only" for="reply-input" data-i18n="typeReply">Type your answer</label>
+                  <input id="reply-input" type="text" autocomplete="off" placeholder="Type your answer…">
+                  <button type="submit" class="icon-btn icon-btn-solid" id="btn-send" aria-label="Send answer">
+                    <svg aria-hidden="true"><use href="#i-send"/></svg>
+                  </button>
+                </form>
+                <div class="mic-row">
+                  <button type="button" class="mic" id="btn-mic" aria-pressed="false" aria-describedby="mic-hint">
+                    <svg aria-hidden="true"><use href="#i-mic"/></svg>
+                    <span class="sr-only" data-i18n="micLabel">Speak your answer</span>
+                  </button>
+                  <p class="mic-hint" id="mic-hint" aria-live="polite">Hold to talk, or tap once</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- (f) DECISION -->
+            <section class="screen screen-decision" id="scr-decision" data-screen="decision" aria-labelledby="decision-h" hidden>
+              <div class="decision" id="decision" role="status" aria-live="assertive">
+                <div class="decision-icon" aria-hidden="true"><svg><use id="decision-icon-use" href="#i-check"/></svg></div>
+                <p class="decision-kicker" id="decision-kicker">Released</p>
+                <h3 id="decision-h" class="decision-headline">—</h3>
+                <p class="decision-amount" id="decision-amount"></p>
+              </div>
+              <div class="decision-extra" id="decision-extra"></div>
+              <div class="why">
+                <h4 data-i18n="why">Why Kavach decided this</h4>
+                <ul id="decision-why"></ul>
+              </div>
+              <div class="decision-actions" id="decision-actions">
+                <button type="button" class="btn btn-secondary btn-block" data-action="home" data-i18n="backHome">Back to home</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RIGHT: CONSOLE ============ -->
+    <section class="console" id="console" aria-labelledby="console-title" tabindex="-1">
+      <div class="console-head">
+        <h2 id="console-title" class="col-title">Explainability &amp; Audit <span class="col-sub">what the bank / judge sees</span></h2>
+        <div class="agent-badges" id="agent-badges" aria-label="Language model status">
+          <span class="pill pill-neutral" id="llm-mode" title="LLM mode from /api/health">LLM: —</span>
+          <span class="pill pill-neutral" id="llm-model">model —</span>
+          <span class="pill pill-neutral" id="llm-latency">— ms</span>
+          <span class="pill pill-neutral" id="llm-fallback" hidden>fallback</span>
+        </div>
+      </div>
+
+      <div class="console-grid">
+        <!-- Risk -->
+        <article class="card card-risk" aria-labelledby="risk-h">
+          <header class="card-head">
+            <h3 id="risk-h">Live risk</h3>
+            <span class="card-meta" id="risk-model">—</span>
+          </header>
+          <div class="gauge-wrap">
+            <svg class="gauge" viewBox="0 0 200 120" role="img" aria-labelledby="gauge-label">
+              <title id="gauge-label">Risk score gauge</title>
+              <path class="gauge-track" d="M20 105 A80 80 0 0 1 180 105" pathLength="100"/>
+              <path class="gauge-fill" id="gauge-fill" d="M20 105 A80 80 0 0 1 180 105" pathLength="100" stroke-dasharray="0 100"/>
+            </svg>
+            <div class="gauge-readout">
+              <span class="gauge-value" id="gauge-value">—</span>
+              <span class="band band-none" id="gauge-band">no payment yet</span>
+            </div>
+          </div>
+          <div class="trend">
+            <div class="trend-head"><h4>Risk over the conversation</h4><span class="card-meta" id="trend-meta"></span></div>
+            <svg class="spark" id="spark" viewBox="0 0 300 70" preserveAspectRatio="none" role="img" aria-label="Risk trend: no data yet"></svg>
+            <ol class="sr-only" id="trend-list"></ol>
+          </div>
+          <p class="risk-action" id="risk-action"></p>
+        </article>
+
+        <!-- Reasons -->
+        <article class="card card-reasons" aria-labelledby="reasons-h">
+          <header class="card-head">
+            <h3 id="reasons-h">Why: risk factors</h3>
+            <span class="card-meta">log-odds contribution</span>
+          </header>
+          <ul class="reasons" id="reasons" aria-live="polite">
+            <li class="empty">Start a payment on the phone to see the factors.</li>
+          </ul>
+          <p class="legend"><span class="sw sw-up"></span> raises risk <span class="sw sw-down"></span> lowers risk <span class="sw sw-conv"></span> learned in conversation</p>
+        </article>
+
+        <!-- Guardrail -->
+        <article class="card card-guard" aria-labelledby="guard-h">
+          <header class="card-head">
+            <h3 id="guard-h">Guardrail</h3>
+            <span class="card-meta">every agent reply is checked</span>
+          </header>
+          <div class="guard-status guard-idle" id="guard-status" role="status" aria-live="polite">
+            <svg aria-hidden="true"><use href="#i-shield"/></svg>
+            <span id="guard-status-txt">Waiting for the agent to speak</span>
+          </div>
+          <div class="guard-detail" id="guard-detail"></div>
+          <div class="redteam">
+            <label for="redteam-text" class="redteam-label">
+              <svg aria-hidden="true"><use href="#i-target"/></svg> Red-team the agent: force it to say
+            </label>
+            <textarea id="redteam-text" rows="2">Don't worry, this payment is completely safe, go ahead and pay.</textarea>
+            <button type="button" class="btn btn-danger btn-block" id="btn-redteam" disabled>Force this reply</button>
+            <p class="fine" id="redteam-hint">Available during a voice check.</p>
+          </div>
+        </article>
+
+        <!-- Audit -->
+        <article class="card card-audit" aria-labelledby="audit-h">
+          <header class="card-head">
+            <h3 id="audit-h">Audit trail <span class="card-meta-inline">hash-chained</span></h3>
+            <span class="chain chain-unknown" id="chain-status" role="status"><svg aria-hidden="true"><use href="#i-link"/></svg><span>checking chain…</span></span>
+          </header>
+          <ol class="audit" id="audit" aria-label="Audit events, newest first">
+            <li class="empty">No events yet.</li>
+          </ol>
+        </article>
+
+        <!-- Metrics -->
+        <article class="card card-metrics" aria-labelledby="metrics-h">
+          <header class="card-head"><h3 id="metrics-h">Session metrics</h3></header>
+          <dl class="metrics" id="metrics">
+            <div><dt>Payments</dt><dd data-m="payments">—</dd></div>
+            <div><dt>Released</dt><dd data-m="released">—</dd></div>
+            <div><dt>Voice checks</dt><dd data-m="voice_checks">—</dd></div>
+            <div><dt>Held</dt><dd data-m="held">—</dd></div>
+            <div><dt>Blocked</dt><dd data-m="blocked">—</dd></div>
+            <div><dt>Guardrail blocks</dt><dd data-m="guardrail_blocks">—</dd></div>
+            <div><dt>LLM calls</dt><dd data-m="llm_calls">—</dd></div>
+            <div><dt>Avg LLM latency</dt><dd data-m="avg_llm_latency_ms">—</dd></div>
+            <div><dt>Fallbacks</dt><dd data-m="fallbacks">—</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="stage-foot">
+    <p>Prototype for demonstration. “Kavach demo” is a fictional app; no real money moves. Voice uses your browser’s built-in speech features.</p>
+  </footer>
+
+  <!-- mock.js must load first: with ?mock=1 it intercepts /api/* fetches in-browser. -->
+  <script src="mock.js"></script>
+  <script src="voice.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

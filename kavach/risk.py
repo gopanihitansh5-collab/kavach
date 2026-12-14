@@ -1,0 +1,201 @@
+"""Pre-payment scam-risk model.
+
+A logistic-regression model trained on synthetic data that mimics the patterns of
+authorised-push-payment scams (new payee accounts, many unrelated payers (mule signal),
+amounts far above the user's normal, payment made during a long live call, impersonating
+payee names, and so on).  Logistic regression is chosen on purpose: every score breaks
+down into per-feature log-odds contributions, so each decision can be explained to the
+user, to the bank and to an auditor.
+
+In production the same interface would be trained on labelled fraud data from the
+Paytm and PSP-bank risk teams; the synthetic generator only stands in for that data.
+"""
+from __future__ import annotations
+
+import hashlib
+import math
+import re
+from dataclasses import dataclass
+
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+
+MODEL_NAME = "kavach-risk-lr-v1"
+
+IMPERSONATION = re.compile(
+    r"\b(rbi|cbi|police|ncb|customs|court|income ?tax|cyber ?cell|safe|custody|verify|verification|refund|kyc|govt|government|fedex|courier|trai|ed)\b",
+    re.I,
+)
+
+FEATURES = [
+    "log_payee_age_days",
+    "first_time_payee",
+    "payee_distinct_payers_24h",
+    "payee_fraud_reports",
+    "log_amount_ratio",
+    "amount_over_10k",
+    "live_call",
+    "screen_share",
+    "impersonation_text",
+    "night_time",
+    "verified_merchant",
+]
+
+LABELS = {
+    "log_payee_age_days": ("Payee account is only {payee_age_days} days old", "Payee account is well established"),
+    "first_time_payee": ("You have never paid this payee before", "You have paid this payee before"),
+    "payee_distinct_payers_24h": ("Payee received money from {payee_distinct_payers_24h} unrelated people in 24h (mule pattern)", "Normal incoming activity for payee"),
+    "payee_fraud_reports": ("Payee has {payee_fraud_reports} prior fraud reports", "No fraud reports on payee"),
+    "log_amount_ratio": ("Amount is {amount_ratio:.0f}x your usual payment", "Amount is normal for you"),
+    "amount_over_10k": ("High-value transfer above ₹10,000", "Small amount"),
+    "live_call": ("You are paying during a {call_minutes:.0f}-minute phone call", "Not paying during a long call"),
+    "screen_share": ("A screen-sharing app is active", "No screen sharing"),
+    "impersonation_text": ("Payee name/note imitates an authority ('{impersonation_hit}')", "No impersonation keywords"),
+    "night_time": ("Unusual time of day", "Normal time of day"),
+    "verified_merchant": ("Unverified payee", "Payee is a verified merchant"),
+}
+
+
+@dataclass
+class PayeeProfile:
+    vpa: str
+    name: str
+    age_days: int
+    distinct_payers_24h: int
+    fraud_reports: int
+    verified_merchant: bool
+    paid_before: bool
+
+
+# Demo payee directory: in production this comes from Paytm's payee graph and the PSP bank / NPCI risk feeds.
+PAYEES: dict[str, PayeeProfile] = {
+    p.vpa: p
+    for p in [
+        PayeeProfile("sharmakirana@ptys", "Sharma Kirana Store", 1460, 38, 0, True, True),
+        PayeeProfile("rohit.sharma@oksbi", "Rohit Sharma (son)", 2100, 2, 0, False, True),
+        PayeeProfile("msedcl.bill@ptybl", "MSEDCL Electricity", 4000, 900, 0, True, True),
+        PayeeProfile("landlord.patil@okhdfc", "Suresh Patil", 1800, 1, 0, False, True),
+        PayeeProfile("rbi.safe.acct9@okaxis", "Safe Custody Account", 2, 31, 3, False, False),
+        PayeeProfile("kyc.update.help@ybl", "KYC Update Desk", 5, 57, 6, False, False),
+        PayeeProfile("task.rewards77@ibl", "Daily Task Rewards", 9, 140, 4, False, False),
+        PayeeProfile("olx.buyer.army@paytm", "Army Officer Buyer", 14, 12, 1, False, False),
+        PayeeProfile("anita.tuition@okicici", "Anita Tuition Classes", 700, 6, 0, False, False),
+    ]
+}
+
+
+def payee_profile(vpa: str, name: str = "") -> PayeeProfile:
+    """Known payees come from the directory; unknown ones get a neutral, deterministic profile."""
+    if vpa in PAYEES:
+        return PAYEES[vpa]
+    h = int(hashlib.sha256(vpa.encode()).hexdigest(), 16)
+    return PayeeProfile(vpa, name or vpa, age_days=200 + h % 1500, distinct_payers_24h=1 + h % 4,
+                        fraud_reports=0, verified_merchant=False, paid_before=False)
+
+
+def featurize(amount: float, payee: PayeeProfile, ctx: dict, usual_amount: float = 900.0, hour: int = 14,
+              note: str = "") -> tuple[np.ndarray, dict]:
+    imp = IMPERSONATION.search(f"{payee.name} {payee.vpa} {note}")
+    call_min = float(ctx.get("call_duration_s", 0) or 0) / 60.0
+    raw = {
+        "payee_age_days": payee.age_days,
+        "payee_distinct_payers_24h": payee.distinct_payers_24h,
+        "payee_fraud_reports": payee.fraud_reports,
+        "amount_ratio": max(amount / max(usual_amount, 1.0), 0.01),
+        "call_minutes": call_min,
+        "impersonation_hit": imp.group(0) if imp else "",
+    }
+    x = np.array([
+        math.log1p(payee.age_days),
+        0.0 if payee.paid_before else 1.0,
+        math.log1p(payee.distinct_payers_24h) if not payee.verified_merchant else 0.0,
+        float(min(payee.fraud_reports, 10)),
+        math.log(raw["amount_ratio"]),
+        1.0 if amount > 10_000 else 0.0,
+        math.log1p(min(call_min, 180.0)) if ctx.get("on_call") else 0.0,
+        1.0 if ctx.get("screen_share") else 0.0,
+        1.0 if imp else 0.0,
+        1.0 if hour < 6 or hour >= 23 else 0.0,
+        1.0 if payee.verified_merchant else 0.0,
+    ])
+    return x, raw
+
+
+def synth_dataset(n: int = 12_000, seed: int = 7) -> tuple[np.ndarray, np.ndarray]:
+    """Synthetic labelled payments. ~6% scams (over-sampled vs reality so the model learns the pattern)."""
+    rng = np.random.default_rng(seed)
+    X, y = [], []
+    for _ in range(n):
+        scam = rng.random() < 0.06
+        usual = float(rng.lognormal(6.6, 0.7))
+        if scam:
+            kind = rng.choice(["digital_arrest", "kyc", "task", "marketplace"])
+            age = int(rng.integers(1, 60) if rng.random() < 0.65 else rng.integers(60, 3000))
+            payers = int(rng.integers(5, 200) if rng.random() < 0.6 else rng.integers(0, 6))
+            reports = int(rng.poisson(1.5)) if rng.random() < 0.5 else 0
+            amount = usual * float(rng.lognormal(2.6, 1.0)) if kind != "task" else usual * float(rng.lognormal(0.8, 0.8))
+            on_call = rng.random() < (0.75 if kind in ("digital_arrest", "kyc") else 0.3)
+            call_s = float(rng.uniform(120, 7200)) if on_call else 0.0
+            screen = rng.random() < (0.35 if kind == "kyc" else 0.08)
+            imp = rng.random() < (0.55 if kind in ("digital_arrest", "kyc") else 0.1)
+            paid_before = rng.random() < 0.05
+            merchant = rng.random() < 0.02
+            hour = int(rng.integers(0, 24))
+        else:
+            age = int(rng.integers(30, 4000) if rng.random() < 0.9 else rng.integers(1, 30))
+            merchant = rng.random() < 0.55
+            payers = int(rng.integers(5, 1000)) if merchant else int(rng.integers(0, 6))
+            reports = int(rng.random() < 0.01)
+            amount = usual * float(rng.lognormal(0.0, 1.1))
+            on_call = rng.random() < 0.15
+            call_s = float(rng.uniform(30, 2400)) if on_call else 0.0
+            screen = rng.random() < 0.01
+            imp = rng.random() < 0.02
+            paid_before = rng.random() < 0.6
+            hour = int(rng.integers(7, 23)) if rng.random() < 0.95 else int(rng.integers(0, 7))
+        p = PayeeProfile("x", "x", age, payers, reports, merchant, paid_before)
+        x, _ = featurize(amount, p, {"on_call": on_call, "call_duration_s": call_s, "screen_share": screen},
+                         usual_amount=usual, hour=hour)
+        x[FEATURES.index("impersonation_text")] = 1.0 if imp else 0.0
+        X.append(x)
+        y.append(int(scam) if rng.random() > 0.01 else int(not scam))  # 1% label noise, as in real fraud data
+    return np.array(X), np.array(y)
+
+
+class RiskModel:
+    def __init__(self) -> None:
+        X, y = synth_dataset()
+        self.scaler = StandardScaler().fit(X)
+        self.clf = LogisticRegression(max_iter=2000).fit(self.scaler.transform(X), y)
+        self.coef = self.clf.coef_[0]
+        # Explanations are relative to a typical genuine payment, not to the dataset mean,
+        # so "why is this risky" reads naturally and absent signals never appear as reasons.
+        self.base_z = self.scaler.transform(np.median(X[y == 0], axis=0).reshape(1, -1))[0]
+        self.base_logit = float(self.clf.intercept_[0] + (self.coef * self.base_z).sum())
+
+    def score(self, amount: float, payee: PayeeProfile, ctx: dict, *, usual_amount: float = 900.0,
+              hour: int = 14, note: str = "") -> dict:
+        x, raw = featurize(amount, payee, ctx, usual_amount, hour, note)
+        z = self.scaler.transform(x.reshape(1, -1))[0]
+        contrib = self.coef * (z - self.base_z)
+        logit = self.base_logit + float(contrib.sum())
+        p = 1.0 / (1.0 + math.exp(-logit))
+        reasons = []
+        for i, f in enumerate(FEATURES):
+            c = float(contrib[i])
+            if abs(c) < 0.15:
+                continue
+            up, down = LABELS[f]
+            reasons.append({"feature": f, "label": (up if c > 0 else down).format(**raw), "contribution": round(c, 2)})
+        reasons.sort(key=lambda r: -r["contribution"])
+        return {"risk_score": round(p, 4), "logit": round(logit, 3), "band": band(p),
+                "reasons": [r for r in reasons if r["contribution"] > 0][:6] or reasons[:3],
+                "model": MODEL_NAME}
+
+
+def band(p: float) -> str:
+    return "low" if p < 0.15 else "medium" if p < 0.35 else "high" if p < 0.75 else "critical"
+
+
+risk_model = RiskModel()

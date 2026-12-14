@@ -125,8 +125,8 @@
     en: "I can't say this payment is safe yet. Let's finish a couple of quick questions first."
   };
   var SIGNAL_DEFS = {
-    authority_claim: { lo: 1.6, label: "Caller claims to be police/CBI/RBI" },
-    on_call_instructed: { lo: 1.4, label: "You were told to pay during a live call", loNo: -0.9, labelNo: "No one on a call is instructing the payment" },
+    authority_claim: { lo: 0.9, label: "Caller claims to be police/CBI/RBI" },
+    on_call_instructed: { lo: 0.6, label: "You were told to pay during a live call", loNo: -0.9, labelNo: "No one on a call is instructing the payment" },
     urgency_pressure: { lo: 0.8, label: "Pressure to pay immediately" },
     secrecy_requested: { lo: 1.2, label: "Told to keep the payment secret", loNo: -0.4, labelNo: "No one asked for secrecy" },
     knows_payee_personally: { lo: -2.2, label: "You know this payee personally", loNo: 0.9, labelNo: "You don't know who is receiving the money" }

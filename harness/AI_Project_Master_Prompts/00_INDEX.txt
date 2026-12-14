@@ -1,0 +1,212 @@
+AI PROJECT MASTER PROMPT LIBRARY — INDEX
+============================================
+Library v2.0 (2026-12-14)
+
+Each prompt follows the standard 18-section v2.0 structure (see 00_README_How_to_Use.txt).
+"Hands off to" lists the prompt numbers that normally receive this prompt's outputs.
+
+-----------------------------------------------------------
+PROMPT CATALOGUE
+-----------------------------------------------------------
+
+01. PROJECT BLUEPRINT, STRATEGIC PLANNING & END-TO-END EXECUTION
+    File: 01_Grand_Project_Blueprint_and_Execution.txt
+    Purpose: Turn an idea or mandate into an end-to-end project blueprint, plan and governance model.
+    Use when: starting a project, re-planning, or you need one prompt to orchestrate the whole lifecycle.
+    Hands off to: 04, 05, 07, 02, 19
+
+02. PROJECT-ADAPTIVE SYSTEM & SOLUTION ARCHITECTURE
+    File: 02_System_Architecture_Design.txt
+    Purpose: Design the system/solution architecture, quality attributes and architecture decisions (ADRs).
+    Use when: requirements are stable enough to choose structure, technology and integration approach.
+    Hands off to: 03, 11, 12, 13, 14, 15, 17
+
+03. INTERACTIVE & ANIMATED SYSTEM ARCHITECTURE VISUALIZATION
+    File: 03_Animated_Interactive_Architecture_Visualizer.txt
+    Purpose: Produce interactive/animated visualisations of the architecture and data flows for communication.
+    Use when: stakeholders, investors, judges or new team members must understand the system quickly.
+    Hands off to: 22, 19, 01
+
+04. BUSINESS INTELLIGENCE & STRATEGIC RESEARCH
+    File: 04_Business_Intelligence_and_Strategic_Research.txt
+    Purpose: Research market, competitors, users and strategic options with sourced evidence.
+    Use when: validating a problem, opportunity or positioning before committing to build.
+    Hands off to: 05, 01, 07
+
+05. PRODUCT MANAGEMENT & PRODUCT STRATEGY
+    File: 05_Product_Management_and_Product_Strategy.txt
+    Purpose: Define product vision, outcomes, prioritised roadmap and MVP scope.
+    Use when: deciding what to build, for whom, and in what order.
+    Hands off to: 07, 08, 06, 19
+
+06. BUSINESS PROCESS ENGINEERING & WORKFLOW ARCHITECTURE
+    File: 06_Business_Process_Engineering_and_Workflow.txt
+    Purpose: Map as-is/to-be business processes, workflows, roles and automation points.
+    Use when: the solution changes how people or systems work, or automates a process.
+    Hands off to: 07, 14, 02, 22
+
+07. REQUIREMENTS ENGINEERING & BUSINESS ANALYSIS
+    File: 07_Requirements_Engineering_and_Business_Analysis.txt
+    Purpose: Elicit and specify traceable functional and non-functional requirements with acceptance criteria.
+    Use when: scope must be made testable and agreed before design and build.
+    Hands off to: 02, 08, 11, 16
+
+08. USER EXPERIENCE & INTERFACE DESIGN
+    File: 08_UI_UX_and_Experience_Design.txt
+    Purpose: Design user journeys, information architecture, wireframes and interface flows.
+    Use when: the product has users and screens or interactions to design.
+    Hands off to: 09, 10, 11
+
+09. DESIGN SYSTEM & FRONTEND EXPERIENCE ENGINEERING
+    File: 09_Design_System_and_Frontend_Experience.txt
+    Purpose: Build design tokens, component libraries and frontend implementation standards.
+    Use when: UI must be consistent, reusable and implemented to a quality standard.
+    Hands off to: 11, 10, 16
+
+10. ACCESSIBILITY & USABILITY ENGINEERING
+    File: 10_Accessibility_and_Usability_Engineering.txt
+    Purpose: Ensure accessibility conformance (e.g. WCAG) and usability through design review and testing.
+    Use when: any user-facing product, especially public, regulated or diverse-audience ones.
+    Hands off to: 08, 09, 16, 18
+
+11. SOFTWARE ENGINEERING & DEVELOPMENT EXECUTION
+    File: 11_Software_Engineering_and_Development_Execution.txt
+    Purpose: Implement features with clean, tested, reviewed code to the agreed architecture.
+    Use when: requirements and design are ready and code must be written or changed.
+    Hands off to: 16, 15, 17, 20
+
+12. API & SYSTEM INTEGRATION ENGINEERING
+    File: 12_API_and_Integration_Engineering.txt
+    Purpose: Design and implement API contracts and integrations with internal/external systems.
+    Use when: systems must exchange data or expose services.
+    Hands off to: 11, 16, 15, 13
+
+13. DATA ENGINEERING, DATA ARCHITECTURE & GOVERNANCE
+    File: 13_Data_Engineering_and_Data_Governance.txt
+    Purpose: Design data models, pipelines, quality controls, lineage and governance.
+    Use when: the project stores, moves, transforms or reports on data.
+    Hands off to: 11, 14, 21, 18
+
+14. AI, MACHINE LEARNING & INTELLIGENT AUTOMATION
+    File: 14_AI_ML_and_Automation_Architecture.txt
+    Purpose: Design and evaluate AI/ML models, LLM features and automations responsibly.
+    Use when: the solution uses ML, LLMs, RAG, agents or intelligent automation.
+    Hands off to: 11, 24, 15, 16, 18
+
+15. CYBERSECURITY ARCHITECTURE & THREAT MANAGEMENT
+    File: 15_Cybersecurity_and_Threat_Intelligence.txt
+    Purpose: Threat-model the system, define and verify security controls, manage vulnerabilities.
+    Use when: always for anything deployed; urgently for sensitive data, auth, payments or public exposure.
+    Hands off to: 11, 17, 18, 20, 25
+
+16. QUALITY ASSURANCE & SOFTWARE TESTING
+    File: 16_Quality_Assurance_and_Software_Testing.txt
+    Purpose: Plan and execute testing; prove requirements are met and defects are controlled.
+    Use when: anything is built; before every release.
+    Hands off to: 20, 11, 19, 25
+
+17. DEVOPS, SRE & INFRASTRUCTURE OPERATIONS
+    File: 17_DevOps_SRE_and_Infrastructure_Operations.txt
+    Purpose: Build CI/CD, infrastructure as code, observability, SLOs and incident response.
+    Use when: the system must be built, deployed and run reliably.
+    Hands off to: 20, 23, 26, 15
+
+18. COMPLIANCE, AUDIT & RISK GOVERNANCE
+    File: 18_Compliance_Audit_and_Risk_Governance.txt
+    Purpose: Map obligations to controls, manage risk and maintain compliance evidence.
+    Use when: regulated data or sectors, contracts with compliance clauses, or formal audits (if relevant).
+    Hands off to: 15, 20, 25, 19
+
+19. PROJECT PERFORMANCE, PMO & DELIVERY INTELLIGENCE
+    File: 19_Project_Performance_and_PMO_Intelligence.txt
+    Purpose: Track schedule, cost, risk and delivery performance; report status and forecasts.
+    Use when: there is a plan to track and stakeholders to report to.
+    Hands off to: 26, 01, 23
+
+20. RELEASE, DEPLOYMENT & CHANGE MANAGEMENT
+    File: 20_Release_Deployment_and_Change_Management.txt
+    Purpose: Plan, gate, deploy and roll back releases under controlled change management.
+    Use when: shipping to any shared environment or users.
+    Hands off to: 17, 22, 26, 19
+
+21. BUSINESS INTELLIGENCE, ANALYTICS & REPORTING
+    File: 21_Business_Intelligence_Analytics_and_Reporting.txt
+    Purpose: Define KPIs, build dashboards and reports with trustworthy metrics.
+    Use when: outcomes, usage or operations must be measured and reported.
+    Hands off to: 26, 05, 19
+
+22. TRAINING, ORGANISATIONAL CHANGE & KNOWLEDGE MANAGEMENT
+    File: 22_Training_Change_Adoption_and_Knowledge_Management.txt
+    Purpose: Drive adoption through training, change management, documentation and knowledge bases.
+    Use when: people must adopt the solution or operators must run it.
+    Hands off to: 26, 21
+
+23. FINOPS, COST OPTIMISATION & RESOURCE INTELLIGENCE
+    File: 23_FinOps_Cost_Optimization_and_Resource_Intelligence.txt
+    Purpose: Forecast, track and optimise cloud, AI/API and resource costs.
+    Use when: there is meaningful spend on cloud, licences, tokens or infrastructure (if relevant).
+    Hands off to: 19, 17, 26, 02
+
+24. AI AGENT ORCHESTRATION & MULTI-AGENT GOVERNANCE
+    File: 24_AI_Agent_Orchestration_and_Multi_Agent_Governance.txt
+    Purpose: Design and govern how multiple AI agents/subagents split, execute and verify work safely.
+    Use when: using several AI agents or subagents on one project, or building agentic systems.
+    Hands off to: 11, 15, 25, 26
+
+25. INDEPENDENT TECHNICAL AUDIT & ARCHITECTURE REVIEW
+    File: 25_Independent_Technical_Audit_and_Architecture_Review.txt
+    Purpose: Give an independent, evidence-based fitness opinion with reproducible, severity-ranked findings.
+    Use when: before go-live/funding gates, after repeated incidents, or when "done" claims lack evidence.
+    Hands off to: 19, 26, 15, 18, 20
+
+26. PROJECT INTELLIGENCE & CONTINUOUS IMPROVEMENT
+    File: 26_Autonomous_Project_Intelligence_and_Continuous_Improvement.txt
+    Purpose: Compare baseline with verified reality, detect drift, and drive measured, approved improvements.
+    Use when: at every UNIFY/phase end, periodic reviews, or when signals of drift appear.
+    Hands off to: 19, 05, 01, 02, 22, 25
+
+-----------------------------------------------------------
+DEPENDENCY MAP – SUGGESTED SEQUENCE BY STAGE
+-----------------------------------------------------------
+The sequence is a guide, not a mandatory workflow. Skip prompts that do not apply.
+Prompts in the same stage can often run in parallel (one owner per output file).
+
+STAGE 1 – DISCOVER / STRATEGY
+    01 Blueprint ──► 04 Research ──► 05 Product Strategy
+                                     └─► 06 Business Process (if processes change)
+        │
+        ▼
+STAGE 2 – REQUIREMENTS
+    07 Requirements (inputs: 04, 05, 06)
+        │
+        ▼
+STAGE 3 – ARCHITECTURE & DESIGN
+    02 Architecture ──► 12 API/Integration
+                   ├─► 13 Data
+                   ├─► 14 AI/ML (if relevant)
+                   ├─► 15 Security (threat model starts here)
+                   └─► 03 Visualiser (communication)
+    08 UX ──► 09 Design System ──► 10 Accessibility
+        │
+        ▼
+STAGE 4 – BUILD
+    11 Software Engineering (inputs: 02, 07, 08, 09, 12, 13, 14)
+    24 Agent Orchestration (when AI agents do the building)
+        │
+        ▼
+STAGE 5 – ASSURE
+    16 QA ── 15 Security verification ── 10 Accessibility testing
+    18 Compliance (if relevant) ── 25 Independent Audit (gate)
+        │
+        ▼
+STAGE 6 – RELEASE / OPERATE
+    17 DevOps/SRE ──► 20 Release & Change ──► 22 Training & Adoption
+    23 FinOps (if relevant) ── 21 BI & Reporting
+        │
+        ▼
+STAGE 7 – IMPROVE (continuous; feeds back to Stage 1–4)
+    19 PMO (runs throughout) ──► 26 Continuous Improvement ──► back to 05 / 07 / 02 / 11
+    25 Independent Audit (periodic) ──► 26
+
+Cross-cutting (any stage): 19 PMO, 15 Security, 24 Agent Orchestration, 26 Continuous Improvement.
+Minimal set for small projects: 01 + 07 + 02 + 11 + 16 + 20 (see README).

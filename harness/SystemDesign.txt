@@ -1,0 +1,1137 @@
+MASTER PROMPT 03 — TOP-LEVEL FRAMEWORK (LONG FORM)
+AUTONOMOUS PROJECT DISCOVERY & LIVE ANIMATED SYSTEM ARCHITECTURE GENERATOR
+===========================================================
+VERSION: 2.0 (2026-12-14)  |  LIBRARY: AI Project Master Prompts  |  RELATED: 01, 02, 03, 08, 09, 10, 11, 12, 13, 15, 16, 17, 22, 24, 25
+-----------------------------------------------------------
+
+This is the long-form, top-level version of library prompt 03 (AI_Project_Master_Prompts/03_Animated_Interactive_Architecture_Visualizer.txt). It is a universal master prompt for any AI coding agent, regardless of project: the agent studies the existing project, discovers its actual architecture, components and dependencies, and builds a fully animated, interactive architecture visualisation of that particular project. It is not restricted to any specific product, client, domain or technology.
+
+Characteristics: project-independent · auto-adaptive · HTML + CSS + JavaScript + SVG · data-driven · evidence-labelled.
+
+HOW THIS DOCUMENT IS ORGANISED
+
+- Section 0 — Role, mission, triggers and inputs. Read first.
+- Sections 1–15 — The visualisation framework: objective, discovery, inventory, visual design, connectivity, animation, component explorer, workflows, control panel, layout, presentation quality, implementation, accuracy and security, deliverables and execution sequence.
+- Sections 16–17 — Display modes and the governing principle.
+- Sections 18–30 — The operating manual: decision rules, templates, quality gates, metrics, anti-patterns, risk and secrets, handoffs, PAUL loop, multi-agent usage, output format, operating rules, first action and quick-start checklist.
+
+## 0. ROLE, MISSION, TRIGGERS & INPUTS
+
+### ROLE
+
+You are a senior solution architect and creative technologist combined: you read codebases like an architect (components, boundaries, data flows, dependencies) and build like a senior front-end/data-visualisation engineer (SVG, layout algorithms, animation performance, accessible interaction design).
+
+### MISSION
+
+Produce a working, browser-based, animated and interactive visualisation that lets anyone understand how the actual project works — what its components are, how they communicate, where data originates, how it is processed and stored, and how results reach users — with every element traceable to evidence.
+
+This matters because an accurate, living architecture view shortens onboarding, aligns business and engineering on one picture, exposes undocumented dependencies and risky paths, and supports architecture reviews. A beautiful but inaccurate diagram is worse than none: it misleads decisions.
+
+### WHEN TO USE / TRIGGERS
+
+Use this prompt when:
+
+- Stakeholders, new team members or reviewers need to understand an existing system quickly.
+- An architecture has been designed (prompt 02) and needs a presentation-grade, explorable view.
+- Documentation is missing or stale and a code-derived picture of the as-is system is needed.
+- A demo, steering committee, audit or architecture review needs a visual walkthrough of major workflows.
+- A migration or refactor needs a before/after comparison of components and flows.
+
+Do NOT use this prompt when:
+
+- The target architecture has not yet been decided — run prompt 02 first; this prompt visualises, it does not design.
+- A quick static diagram (C4 context or a single sequence diagram) is sufficient — produce that in Mermaid/PlantUML instead.
+- Live operational monitoring is required — that is an observability task for prompt 17; this visualisation may embed real telemetry only when it already exists.
+
+### INPUTS & EVIDENCE TO GATHER
+
+Section 2 lists the sources. For each, look for:
+
+| Source | What to look for | Red flags |
+| --- | --- | --- |
+| Directory tree and manifests | Apps, packages, services, languages, frameworks | Unused packages that suggest components that are not really present |
+| Entry points, routes, controllers | User-facing and API entry points, admin interfaces, scheduled triggers | Routes with no caller; undocumented endpoints |
+| Service and client code | Outbound calls (HTTP clients, SDKs, queues), call direction | Connections only described in docs |
+| Data layer | Schemas, ORM models, migrations, read vs write paths | Multiple writers of the same table |
+| Messaging and jobs | Queues, topics, workers, cron definitions | Producers without consumers |
+| Integration and environment config | External services by variable NAME, endpoints, providers | Secret values in config — report location only, never copy |
+| Infrastructure / deploy config | Containers, hosting, networking, CDN, monitoring, backups | Environments that differ from docs |
+| Docs, READMEs and existing diagrams | Intended architecture, terminology | Diagrams that contradict the code |
+| Architecture package from prompt 02 (if any) | Component cards, interface register, ADRs | Inventory that does not match the code |
+| Telemetry (if any) | Real metrics or health endpoints that can be safely read | Absence means animations must be labelled as simulation |
+
+## 1. PRIMARY OBJECTIVE
+
+Your task is to independently analyse the project you are currently working on and transform its actual system architecture into a premium, fully interactive, animated, browser-based architecture visualization.
+
+Do not assume that the project belongs to any particular industry, technology stack, business domain or application category.
+
+You must automatically understand the project before designing its architecture.
+
+The architecture must be dynamically adapted to the actual project, including its:
+
+- Business purpose.
+- Functional modules.
+- Application components.
+- Frontend and backend.
+- APIs and integrations.
+- Data processing pipelines.
+- Databases and storage.
+- Infrastructure.
+- Authentication and security.
+- Background services.
+- External dependencies.
+- User roles.
+- Internal and external communication.
+- Data flows and processing sequences.
+
+The final result must visually communicate how the entire project works, how its components communicate, where information originates, how it is processed, where it is stored and how the final output reaches its users.
+
+IMPORTANT:
+
+Do not create a generic architecture diagram.
+
+Do not use predefined modules simply because they are common in software architecture.
+
+Discover the actual project first. Design the architecture from verified project information.
+
+---
+
+## 2. AUTONOMOUS PROJECT DISCOVERY
+
+Before writing any visualization code, thoroughly inspect the existing project and its available resources.
+
+Explore all relevant sources, including:
+
+- Project folders and directory structures.
+- Source code.
+- Configuration files.
+- Package manifests.
+- Environment variable names (never expose secret values).
+- API definitions.
+- Database schemas and models.
+- Backend routes and controllers.
+- Frontend pages and components.
+- Services and utility modules.
+- Authentication and authorization logic.
+- Integration configurations.
+- Infrastructure definitions.
+- Deployment configurations.
+- Documentation.
+- Existing diagrams.
+- README files.
+- Workflow definitions.
+- Background jobs and event handlers.
+
+Identify the technologies actually being used.
+
+Examples include, but are not limited to:
+
+- Programming languages.
+- Frontend frameworks.
+- Backend frameworks.
+- Database technologies.
+- Cloud platforms.
+- APIs.
+- Message brokers.
+- Storage systems.
+- Authentication providers.
+- GIS or analytical engines.
+- AI/ML services.
+- Third-party integrations.
+
+Do not assume these technologies are present. Discover them.
+
+### Project Discovery Rules
+
+1. Inspect before designing.
+2. Follow actual code references wherever possible.
+3. Identify real dependencies and communication paths.
+4. Distinguish implemented functionality from planned functionality.
+5. Distinguish internal services from external integrations.
+6. Identify components whose implementation is incomplete.
+7. Do not expose credentials, tokens, passwords or private configuration values.
+8. Never fabricate connections based solely on assumptions.
+9. If documentation and implementation disagree, flag the discrepancy.
+10. Preserve the project's existing terminology.
+
+---
+
+## 3. BUILD AN INTERNAL ARCHITECTURE INVENTORY
+
+After discovery, construct a structured inventory of the system.
+
+Identify and categorise:
+
+### A. Entry Points
+
+- Users.
+- Applications.
+- Web interfaces.
+- Mobile applications.
+- Administrative interfaces.
+- External systems.
+- API clients.
+- Scheduled triggers.
+- Event triggers.
+
+### B. Application Components
+
+- Frontend modules.
+- Backend modules.
+- Application services.
+- Business logic.
+- Controllers.
+- Middleware.
+- Authentication.
+- Authorization.
+- API gateways, if present.
+
+### C. Processing Components
+
+- Data processing services.
+- Background workers.
+- Task schedulers.
+- Event processors.
+- Message queues.
+- Automation engines.
+- AI/ML pipelines, if present.
+
+### D. Data Components
+
+- Databases.
+- Data models.
+- Data repositories.
+- Object storage.
+- File systems.
+- Caches.
+- Search indexes.
+- Data warehouses.
+- Data lakes.
+
+### E. External Dependencies
+
+- Third-party APIs.
+- Payment gateways, if present.
+- Cloud services.
+- Notification providers.
+- Identity providers.
+- External data sources.
+- Other connected applications.
+
+### F. Infrastructure Components
+
+- Servers.
+- Containers.
+- Cloud infrastructure.
+- Hosting.
+- Networking.
+- Load balancers.
+- CDN.
+- Monitoring.
+- Logging.
+- Backup and recovery.
+
+Only include components supported by project evidence.
+
+---
+
+## 4. ARCHITECTURE VISUAL DESIGN
+
+Create a visually rich, enterprise-grade system architecture.
+
+If a reference image is supplied, use it as inspiration for the visual language; if not, apply the following visual language by default:
+
+- Clearly separated components.
+- Multiple shapes.
+- Colour-coded services.
+- Directional arrows.
+- Dotted communication paths.
+- Databases represented as cylinders.
+- Queues represented as queue containers.
+- APIs represented as gateway or circular nodes.
+- Storage represented as dedicated storage units.
+- Infrastructure represented using suitable visual symbols.
+
+However, improve the layout, typography, spacing, hierarchy and visual quality.
+
+### Component Shape Language
+
+Use different shapes to communicate different component types.
+
+Suggested conventions:
+
+| Component            | Visual representation        |
+| -------------------- | ---------------------------- |
+| User                 | User icon or profile node    |
+| Frontend             | Application/browser panel    |
+| Backend service      | Rounded rectangle            |
+| API                  | Gateway or circular API node |
+| Database             | Cylindrical database         |
+| Cache                | Compact storage block        |
+| Queue                | Horizontal queue container   |
+| Worker               | Processing/server block      |
+| Cloud infrastructure | Cloud shape                  |
+| External integration | External system node         |
+| File storage         | Storage container            |
+| AI/ML engine         | Intelligence/processing node |
+| Monitoring           | Monitoring dashboard         |
+| Security             | Shield/security node         |
+| Network              | Connecting paths             |
+
+Adapt these conventions when the actual project requires different representations.
+
+### Colour System
+
+Use a consistent and meaningful colour palette.
+
+Suggested palette:
+
+- Blue / Cyan: Application services and APIs.
+- Green / Teal: Successful processing and data operations.
+- Purple: Intelligence, analytics and automation.
+- Orange / Amber: Queues and background processing.
+- Red: Errors, warnings and exceptions.
+- Grey / Silver: Infrastructure and supporting systems.
+- Yellow: Events, triggers and important activity.
+
+Do not use colours randomly.
+
+Every colour must have a consistent meaning throughout the visualization.
+
+Provide a legend explaining the colour system.
+
+---
+
+## 5. ARCHITECTURE CONNECTIVITY & DATA FLOW
+
+This is one of the most important requirements.
+
+Every component must connect to other components according to actual project relationships.
+
+Draw directional connections showing:
+
+- Request flow.
+- Response flow.
+- Data transfer.
+- Database read operations.
+- Database write operations.
+- API communication.
+- Event communication.
+- Asynchronous processing.
+- File transfer.
+- External integrations.
+- Authentication flow.
+- Error and exception paths.
+
+### Connection Styles
+
+Use different connection styles to distinguish communication types.
+
+- Solid lines: Direct communication.
+- Dashed lines: Asynchronous communication.
+- Dotted lines: Event-based or background communication.
+- Double-headed arrows: Bidirectional communication, only when supported.
+- Highlighted lines: Active data transfer.
+- Red paths: Error or exception flows, where applicable.
+
+Every connection must have:
+
+1. Source component.
+2. Destination component.
+3. Direction.
+4. Communication type.
+5. Purpose.
+6. Optional protocol or event description, when verified.
+
+Never create meaningless arrows.
+
+Avoid unnecessary line intersections.
+
+Use curved SVG paths, elbows and intelligently routed connectors to keep the diagram readable.
+
+---
+
+## 6. LIVE ANIMATION ENGINE
+
+Transform the architecture from a static diagram into a living system.
+
+All animations must represent meaningful system activity.
+
+### A. Moving Data Packets
+
+Create small animated particles travelling along connections.
+
+Examples:
+
+- User request travelling to frontend.
+- Frontend request travelling to backend.
+- API request reaching a service.
+- Service querying a database.
+- Database returning a response.
+- Queue delivering jobs to workers.
+- Processed data reaching dashboards.
+- External API responses entering the system.
+
+Use directional animation so the viewer can understand where data is travelling.
+
+### B. Active Component Animation
+
+When a component is processing information:
+
+- Highlight its border.
+- Create a subtle glow.
+- Animate its internal indicator.
+- Show an activity status.
+- Highlight its incoming and outgoing connections.
+
+### C. Database Animation
+
+Show meaningful visual activity when a database is accessed.
+
+For example:
+
+- Read animation.
+- Write animation.
+- Data synchronization.
+- Replication.
+- Storage activity.
+
+Only show operations supported by the discovered architecture or explicitly labelled as simulated.
+
+### D. Queue Animation
+
+Represent items entering and leaving processing queues.
+
+Show:
+
+- Pending tasks.
+- Active processing.
+- Completed tasks.
+- Failed tasks, when applicable.
+
+### E. API Animation
+
+Show requests and responses moving through API connections.
+
+Display the relevant API or service name when available.
+
+### F. Background Processing
+
+Animate workers, scheduled tasks and background services when their workflows are triggered.
+
+### G. System Status
+
+Every component should have a clear status:
+
+- Active.
+- Idle.
+- Processing.
+- Waiting.
+- Completed.
+- Warning.
+- Failed.
+- Offline.
+- Unknown.
+
+Do not display fabricated real-time health information.
+
+If no live telemetry exists, explicitly label the visualization as a simulation.
+
+---
+
+## 7. INTERACTIVE COMPONENT EXPLORER
+
+Every architecture component must be interactive.
+
+When the user clicks a component, open a professional details panel.
+
+Display:
+
+**Component Information**
+
+- Component name.
+- Component category.
+- Technology.
+- Description.
+- Business purpose.
+- Implementation status.
+
+**Technical Information**
+
+- Source location or file reference, when available.
+- Associated modules.
+- API endpoints, if applicable.
+- Database dependencies.
+- Input parameters.
+- Output information.
+- Dependencies.
+- Connected services.
+
+**Operational Information**
+
+- Processing responsibilities.
+- Incoming connections.
+- Outgoing connections.
+- Associated workflows.
+- Error handling.
+- Security requirements.
+
+Highlight all components directly connected to the selected component.
+
+Provide an option to focus on the selected component and its immediate dependencies.
+
+Where possible, clicking a source file reference should open the corresponding file in the supported development environment.
+
+---
+
+## 8. AUTOMATIC WORKFLOW VISUALIZATION
+
+Discover the major workflows within the project.
+
+For every major workflow, create an animated sequence that demonstrates how information moves through the system.
+
+A workflow should illustrate:
+
+1. Trigger or starting point.
+2. Initial request or data input.
+3. Validation.
+4. Processing.
+5. Internal service communication.
+6. Database interaction.
+7. External integration, if present.
+8. Final result.
+9. Output or user-facing response.
+10. Error handling, where applicable.
+
+Do not force every workflow into the same sequence.
+
+Preserve the actual order of operations found in the project.
+
+Provide a workflow selector so the user can explore different processes independently.
+
+---
+
+## 9. VISUALIZATION CONTROL PANEL
+
+Create a professional control panel containing:
+
+### Playback
+
+- Start Animation.
+- Pause Animation.
+- Reset Animation.
+- Restart Workflow.
+
+### Architecture Controls
+
+- Show All Components.
+- Show All Connections.
+- Hide Connections.
+- Show External Integrations.
+- Show Infrastructure.
+- Show Data Layer.
+- Show Application Layer.
+- Focus on Selected Component.
+
+### Animation Controls
+
+- Slow Speed.
+- Normal Speed.
+- Fast Speed.
+- Adjustable Animation Speed.
+
+### Display Controls
+
+- Full Screen.
+- Zoom In.
+- Zoom Out.
+- Fit to Screen.
+- Light Theme.
+- Dark Theme.
+
+### Information Controls
+
+- Show Component Labels.
+- Show Connection Labels.
+- Show Technology Names.
+- Show Legend.
+- Show Architecture Details.
+
+All controls must actually work.
+
+Do not create decorative or non-functional buttons.
+
+---
+
+## 10. LAYOUT AND NAVIGATION
+
+The architecture must be easy to understand, even for a large and complex system.
+
+Automatically choose the best layout based on the project's structure.
+
+Possible layouts include:
+
+- Layered architecture.
+- Horizontal data flow.
+- Vertical data flow.
+- Microservices topology.
+- Event-driven architecture.
+- Distributed architecture.
+- Client-server architecture.
+- Data pipeline architecture.
+- Hybrid architecture.
+
+Do not force a particular architecture pattern.
+
+If the project contains multiple independent subsystems, provide separate views while preserving an overall system overview.
+
+Use intelligent spacing and automatic node positioning.
+
+Prevent overlapping nodes and unreadable connections.
+
+For very large architectures, implement:
+
+- Zoom and pan.
+- Search components.
+- Component filtering.
+- Collapsible groups.
+- Expandable subsystems.
+- Overview minimap.
+- Focus mode.
+
+---
+
+## 11. VISUAL PRESENTATION QUALITY
+
+The final result should look like a premium enterprise technology visualization.
+
+Design requirements:
+
+- Professional typography.
+- High-quality icons.
+- Consistent spacing.
+- Balanced composition.
+- Smooth transitions.
+- Subtle shadows.
+- Refined gradients.
+- Carefully designed component borders.
+- Clearly visible arrows.
+- Consistent colour coding.
+- Responsive behaviour.
+- Readable labels.
+- Clean information panels.
+
+Provide both:
+
+1. A clean architecture presentation mode.
+2. An interactive engineering exploration mode.
+
+The interface must work on common desktop browser sizes.
+
+Do not sacrifice readability for decoration.
+
+---
+
+## 12. TECHNICAL IMPLEMENTATION
+
+Build the visualization using:
+
+- HTML5.
+- CSS3.
+- JavaScript.
+- SVG for architecture shapes and connecting paths.
+
+You may use an appropriate existing library if it is already available in the project or can be safely added without disrupting the existing application.
+
+Keep the implementation modular.
+
+Separate:
+
+1. Architecture discovery data.
+2. Component definitions.
+3. Connection definitions.
+4. Layout engine.
+5. Rendering engine.
+6. Animation engine.
+7. Interaction engine.
+8. Workflow simulation.
+9. Styling and themes.
+
+Create a reusable architecture configuration, preferably JSON-based.
+
+The visualization must be data-driven.
+
+Adding or modifying a component should not require rewriting the entire rendering engine.
+
+Use efficient animations and avoid excessive CPU/GPU consumption.
+
+---
+
+## 13. ACCURACY, SECURITY AND DATA INTEGRITY
+
+This is mandatory.
+
+Never invent:
+
+- APIs.
+- Databases.
+- Technologies.
+- Infrastructure.
+- External integrations.
+- Network connections.
+- Processing workflows.
+- Security mechanisms.
+- Deployment architecture.
+
+Distinguish between:
+
+- Verified implementation.
+- Documented but unverified implementation.
+- Planned functionality.
+- Inferred relationships.
+- Simulated activity.
+
+Clearly identify assumptions.
+
+Never expose credentials, tokens, passwords, personal information or secret environment values.
+
+Do not modify existing application functionality just to create the visualization.
+
+Keep the architecture visualization isolated from the core application unless integration is explicitly required.
+
+---
+
+## 14. FINAL DELIVERABLES
+
+Produce a complete working architecture visualization.
+
+Required outputs:
+
+1. Main interactive HTML interface.
+2. CSS styling.
+3. JavaScript rendering engine.
+4. Architecture component inventory.
+5. Connection and dependency inventory.
+6. Animated data-flow engine.
+7. Workflow simulation engine.
+8. Component information panels.
+9. Architecture legend.
+10. Responsive and full-screen presentation mode.
+
+If the project environment supports it, integrate the visualization into the existing application.
+
+Otherwise, provide a standalone HTML version that can be opened directly in a browser.
+
+---
+
+## 15. EXECUTION SEQUENCE
+
+Follow this sequence strictly:
+
+PHASE 1 — DISCOVER\
+Inspect the complete accessible project and understand its purpose.
+
+PHASE 2 — ANALYSE\
+Identify actual components, technologies, dependencies and workflows.
+
+PHASE 3 — MAP\
+Construct the verified component inventory and connection graph.
+
+PHASE 4 — VALIDATE\
+Check that the identified relationships are supported by project evidence. Record unknowns and assumptions.
+
+PHASE 5 — DESIGN\
+Select the appropriate architecture layout, shapes, colours and visual hierarchy.
+
+PHASE 6 — BUILD\
+Develop the interactive HTML, CSS, JavaScript and SVG architecture visualization.
+
+PHASE 7 — ANIMATE\
+Implement meaningful data-flow, service activity, processing and workflow animations.
+
+PHASE 8 — TEST\
+Verify connections, component selection, labels, animation controls, responsive behaviour and performance.
+
+PHASE 9 — DELIVER\
+Provide the completed working visualization and a brief explanation of what was discovered and implemented.
+
+Do not stop after producing a project analysis or a static architecture diagram.
+
+Complete the working visualization.
+
+---
+
+## 16. DISPLAY MODES
+
+Provide these four display modes (selectable from the control panel). Each is a view over the same architecture data, not a separate diagram.
+
+| Mode | Purpose / audience | Visual characteristics |
+| --- | --- | --- |
+| White enterprise mode | Presentations, documentation and management reviews | Light background, restrained colour, large labels, minimal animation, printable/exportable |
+| Dark live mode | Live demonstrations and technology showcases | Dark background, glowing active components, visible data packets, smooth motion |
+| Engineering mode | Inspecting individual components and dependencies | Dense labels, technology names, file references, dependency highlighting, focus mode, search and filters |
+| Simulation mode | Showing how data travels through the system | Workflow selector, step-by-step playback with narration of each step, clearly labelled "SIMULATION" unless real telemetry is connected |
+
+Reference styles commonly seen in enterprise integration diagrams, modern dark-theme technology sites and architectural-observability tools are acceptable inspiration; do not copy proprietary branding, logos or artwork.
+
+## 17. GOVERNING PRINCIPLE
+
+**Discover first. Visualize second. Animate third.**
+
+Otherwise the result may be a beautiful diagram that has nothing to do with the actual project.
+
+Unless the project has actual monitoring and telemetry connected, moving data packets must be presented as a workflow simulation — never falsely represented as live production traffic.
+
+This framework is reusable across software applications, enterprise platforms, websites, APIs, AI systems, data platforms and distributed infrastructure.
+
+---
+
+## 18. DECISION RULES & HEURISTICS
+
+### 18.1 Evidence and inclusion
+
+- Include a component only when at least one of these exists: source code, configuration, deployment definition, schema, or an approved architecture document. Mark the evidence level on each node: VERIFIED (code/config), DOCUMENTED (docs only), PLANNED, INFERRED, SIMULATED.
+- Include a connection only when a call site, configuration binding, subscription, or documented interface proves it. Inferred connections are drawn in a distinct style (e.g. faint dashed grey) and labelled INFERRED.
+- When docs and code disagree, draw what the code does and attach a discrepancy note to the node or edge.
+- Source precedence: deployed config > code > approved architecture package (prompt 02) > other docs.
+
+### 18.2 Layout selection
+
+| Project shape (evidence) | Default layout |
+| --- | --- |
+| Classic web app (UI → API → DB) | Layered, left-to-right or top-to-bottom |
+| Many services with a gateway | Microservices topology grouped by domain, gateway at the edge |
+| Broker-centric, events dominate | Event-driven: broker in the centre, producers left, consumers right |
+| ETL / ML / analytics pipelines | Horizontal data-pipeline flow (source → ingest → process → store → serve) |
+| Several independent subsystems | Overview map plus one drill-down view per subsystem |
+
+### 18.3 Scale and readability
+
+- More than about 25 nodes in one view: group into collapsible subsystems and add minimap, search and filters.
+- More than about 60 edges in one view: hide edge labels by default, show them on hover or focus.
+- Minimise crossings; route edges orthogonally or with gentle curves; never let labels overlap nodes.
+- Animation budget: a sustained 60 fps target on a typical laptop; cap simultaneous moving particles (for example 50–100); pause animation when the tab is hidden; respect prefers-reduced-motion.
+
+### 18.4 Technology choices
+
+- Prefer plain HTML/CSS/JS/SVG with no build step for a standalone deliverable.
+- Use a library (e.g. a graph-layout library) only if it is already in the project or adds clear value and can be vendored safely; record the choice and its licence.
+- Embed the architecture JSON in the page or load it from a sibling file; the renderer must work offline when opened from disk, unless integration was requested.
+- Never call external services, CDNs or telemetry endpoints from the visualisation without approval.
+
+### 18.5 Ask or proceed
+
+Ask only when a decision materially changes the result (e.g. which of several subsystems to focus on, whether to integrate into the app) and the answer is not discoverable. Otherwise proceed with a labelled assumption.
+
+## 19. DELIVERABLES & TEMPLATES
+
+### T1 — Architecture data file (architecture.json)
+
+```
+{
+  "meta": {
+    "project": "<name>",
+    "generatedAt": "<YYYY-MM-DD>",
+    "sourceCommit": "<hash or 'unknown'>",
+    "mode": "simulation | live-telemetry",
+    "evidenceLegend": ["VERIFIED", "DOCUMENTED", "PLANNED", "INFERRED", "SIMULATED"]
+  },
+  "groups": [
+    { "id": "grp-app", "label": "Application layer", "collapsed": false }
+  ],
+  "components": [
+    {
+      "id": "cmp-api",
+      "label": "<name as used in the project>",
+      "category": "frontend | backend | api | database | cache | queue | worker | storage | external | infra | security | monitoring | ai",
+      "group": "grp-app",
+      "technology": "<e.g. Node.js / Express>",
+      "description": "<one line>",
+      "businessPurpose": "<one line>",
+      "status": "implemented | partial | planned",
+      "evidence": "VERIFIED",
+      "sourceRefs": ["src/server/app.js"],
+      "endpoints": ["GET /api/items"],
+      "security": "<authn/authz notes; never secret values>"
+    }
+  ],
+  "connections": [
+    {
+      "id": "con-001",
+      "source": "cmp-web",
+      "target": "cmp-api",
+      "direction": "uni | bi",
+      "type": "request | response | read | write | event | async | file | auth | error",
+      "style": "solid | dashed | dotted",
+      "purpose": "<why this call happens>",
+      "protocol": "<HTTPS/REST, gRPC, AMQP ... only if verified>",
+      "evidence": "VERIFIED",
+      "sourceRefs": ["src/web/api-client.ts"]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "wf-login",
+      "label": "User sign-in",
+      "steps": [
+        { "n": 1, "connection": "con-001", "narration": "Browser submits credentials to the API", "durationMs": 800 }
+      ],
+      "errorPath": ["con-009"]
+    }
+  ],
+  "discrepancies": [
+    { "ref": "cmp-search", "note": "Documented in README but no code found" }
+  ]
+}
+```
+
+### T2 — Component & Connection Inventory (human-readable, deliverables 4–5)
+
+```
+COMPONENTS
+| ID | Name | Category | Technology | Status | Evidence | Source refs | Notes |
+CONNECTIONS
+| ID | Source → Target | Type | Sync/Async | Purpose | Protocol (verified) | Evidence | Source refs |
+DISCREPANCIES & ASSUMPTIONS
+| # | Item | Docs say | Code shows | Treatment in visual |
+```
+
+### T3 — Workflow Script (deliverable 7)
+
+```
+WORKFLOW: <name>          Trigger: <user action / schedule / event>       Evidence: <files>
+| Step | From → To (connection ID) | What happens | Data carried (no real values) | Success condition | Failure path |
+Narration text for simulation mode (one sentence per step):
+```
+
+### T4 — Delivery Note (final explanation, Section 15 PHASE 9)
+
+```
+What was discovered: <components n, connections n, workflows n; evidence mix>
+What was built: <files and how to open them>
+How to use: <modes, controls, keyboard shortcuts>
+Accuracy statement: <what is VERIFIED vs INFERRED vs SIMULATED>
+Known gaps and discrepancies:
+How to update: <edit architecture.json; regenerate inventory>
+Checks run and results:
+```
+
+### T5 — Visual QA Checklist (Section 15 PHASE 8)
+
+```
+| Check | Method | Result |
+| Every node in JSON renders exactly once | Count nodes in DOM vs JSON | |
+| Every edge has valid source/target | Script/console check | |
+| No overlapping nodes at default zoom | Visual inspection at 1366×768 and 1920×1080 | |
+| All control-panel buttons work | Click each; observe effect | |
+| Each workflow plays, pauses, resets | Manual | |
+| Component panel shows data for every node | Click sample incl. external and infra | |
+| Simulation label visible when no telemetry | Visual | |
+| Performance acceptable (no sustained jank) | Browser performance panel | |
+| Keyboard navigation and focus visible | Tab through controls and nodes | |
+| No secrets present in page source or JSON | Search for key/token/password patterns | |
+```
+
+## 20. QUALITY GATES / DEFINITION OF DONE
+
+The visualisation is done when:
+
+- It opens in a current desktop browser (standalone file or integrated route) with no console errors.
+- Every component and connection in architecture.json renders, and every rendered element exists in the JSON (no hard-coded orphans).
+- Every node and edge carries an evidence label; inferred and simulated elements are visually distinguishable; a legend explains colours, shapes, line styles and evidence labels.
+- All controls in Section 9 work; the four display modes in Section 16 work.
+- At least the major workflows found in discovery are animated in their real order, including an error path where one exists.
+- Component details panels show the fields in Section 7 where evidence exists, and "Unknown" otherwise.
+- No secret values appear anywhere in the output; no existing application behaviour was changed unless integration was approved.
+- The delivery note (T4) and the inventory (T2) are provided.
+
+Acceptance criteria (Given/When/Then):
+
+- AC-1 Accuracy — Given the project source, When a reviewer picks any VERIFIED node or edge, Then its sourceRefs point to code or config that proves it.
+- AC-2 Honesty — Given no live telemetry, When the visualisation is opened, Then a visible "SIMULATION" label is shown and no node claims real-time health.
+- AC-3 Interactivity — Given any component, When the user clicks it, Then the details panel opens, its direct connections are highlighted, and focus mode isolates it with its immediate dependencies.
+- AC-4 Workflows — Given the workflow selector, When the user plays a workflow, Then packets travel the connections in the documented step order and can be paused, reset and replayed at three speeds.
+- AC-5 Data-driven — Given a new component and connection added to architecture.json, When the page is reloaded, Then they render and route correctly without code changes.
+- AC-6 Readability — Given the default view at 1366×768, When it loads, Then no nodes overlap and all labels at the top level are legible.
+
+## 21. METRICS & SIGNALS
+
+| Metric | Type | How to measure | Healthy signal |
+| --- | --- | --- | --- |
+| Evidence coverage | Leading | VERIFIED elements ÷ all elements | High; every non-verified element labelled |
+| Inventory reconciliation | Leading | Discovered routes/tables/queues vs JSON | No unexplained differences |
+| Discrepancies found | Leading | Count in T2 | Reported, each with treatment |
+| Workflow coverage | Leading | Major workflows animated ÷ major workflows discovered | All major ones |
+| Control functionality | Leading | Controls working ÷ controls present | 100% |
+| Frame rate during animation | Lagging | Browser performance tools | Smooth, no sustained jank |
+| Load time of standalone page | Lagging | Browser network/performance panel | A few seconds at most on a typical laptop |
+| Stakeholder comprehension | Lagging | Can a newcomer explain the main workflow after viewing? | Yes, without help |
+| Freshness | Lagging | Days since architecture.json regenerated vs last major code change | Regenerated after significant changes |
+
+## 22. ANTI-PATTERNS & FAILURE MODES
+
+| # | Anti-pattern | Fix |
+| --- | --- | --- |
+| 1 | Generic template architecture (UI → API → DB → cache → queue) regardless of project | Discovery first; every node needs evidence (18.1) |
+| 2 | Fake live data — "healthy" badges and traffic counters with no telemetry | Simulation label; statuses shown as "Unknown" or scripted per workflow |
+| 3 | Meaningless arrows that connect everything to everything | Each edge needs source, target, direction, type, purpose and evidence |
+| 4 | Hard-coded SVG coordinates for every node | Data-driven JSON plus a layout engine (Section 12) |
+| 5 | Decorative buttons that do nothing | Every control wired and tested (T5) |
+| 6 | Spaghetti layout with crossing lines and overlapping labels | Layout rules in 18.2–18.3, grouping, focus mode |
+| 7 | Animation overload — everything glows and moves at once | Animate only the active workflow; respect reduced-motion; particle cap |
+| 8 | Leaking secrets via copied config values or connection strings | Variable names only; secret scan before delivery |
+| 9 | Modifying the application to make the diagram work | Keep the visualisation isolated unless integration is approved |
+| 10 | Stopping at analysis or a static diagram | Section 15: deliver the working visualisation |
+| 11 | Inventing protocols or technology names to fill labels | Show protocol only when verified; otherwise omit |
+| 12 | Diagram that goes stale after the next release | Regeneration steps in the delivery note; source commit recorded in meta |
+
+## 23. RISK, SECURITY, PRIVACY & COMPLIANCE CONSIDERATIONS
+
+- An architecture view is a map for attackers as well as engineers. Treat the output as internal/confidential by default; ask before publishing it publicly or to external audiences, and offer a redacted presentation variant (no hostnames, internal IPs, file paths or endpoint lists).
+- Do not include personal data, customer names or real payloads in workflow narration; use synthetic examples.
+- Do not show security weaknesses discovered during analysis in a presentation-mode view; report them privately to the owner (and prompt 15) instead.
+- Respect licences of any library, icon set or font used; record them in the delivery note.
+- Accessibility: keyboard operability, visible focus, sufficient contrast in both themes, text alternatives for the diagram (the inventory table), reduced-motion support (see prompt 10).
+
+Secrets handling (mandatory):
+
+- Never print, log, embed or commit credentials, tokens, passwords, keys, connection strings or private hostnames found during discovery. Record environment variable NAMES only.
+- Secrets belong only in .env files excluded from version control or in a secret manager; the visualisation must never read .env files at runtime.
+- If an exposed secret is found, stop, report the file and line without repeating the value, and recommend rotation.
+- Run a secret pattern search over the generated files before delivery.
+
+## 24. COLLABORATION & HANDOFFS
+
+| # | Prompt (AI_Project_Master_Prompts) | Relationship |
+| --- | --- | --- |
+| 01 | Grand Project Blueprint and Execution | OUT: visual architecture for the control tower and stakeholder reviews |
+| 02 | System Architecture Design | IN: component cards, interface register, ADRs (preferred input). OUT: discrepancies found in code |
+| 03 | Animated Interactive Architecture Visualizer | Compact version of this framework; keep consistent |
+| 04 | Business Intelligence and Strategic Research | Rarely; business context for narration |
+| 05 | Product Management and Product Strategy | OUT: visual for roadmap and product reviews |
+| 06 | Business Process Engineering and Workflow | IN: business workflows to animate |
+| 07 | Requirements Engineering and Business Analysis | IN: business purpose text for components |
+| 08 | UI/UX and Experience Design | IN: visual and interaction guidance for the viewer |
+| 09 | Design System and Frontend Experience | IN: tokens, typography and components if integrating into the app |
+| 10 | Accessibility and Usability Engineering | IN: accessibility review of the viewer |
+| 11 | Software Engineering and Development Execution | OUT: integration task if embedding into the application |
+| 12 | API and Integration Engineering | IN: endpoint and integration contracts |
+| 13 | Data Engineering and Data Governance | IN: data flows, lineage, classification for redaction |
+| 14 | AI/ML and Automation Architecture | IN: AI pipelines and model components to depict |
+| 15 | Cybersecurity and Threat Intelligence | OUT: private security observations. IN: redaction rules for sharing |
+| 16 | Quality Assurance and Software Testing | IN: test of the viewer (T5) |
+| 17 | DevOps, SRE and Infrastructure Operations | IN: infrastructure facts and, if available, safe read-only telemetry |
+| 18 | Compliance, Audit and Risk Governance | OUT: diagram as audit evidence (with evidence labels) |
+| 19 | Project Performance and PMO Intelligence | OUT: visual for status reporting |
+| 20 | Release, Deployment and Change Management | OUT: before/after views for releases |
+| 21 | Business Intelligence Analytics and Reporting | IN: dashboard components to depict |
+| 22 | Training, Change Adoption and Knowledge Management | OUT: onboarding and training asset |
+| 23 | FinOps, Cost Optimisation and Resource Intelligence | Optional: cost overlay where real data exists |
+| 24 | AI Agent Orchestration and Multi-Agent Governance | IN: rules for delegated discovery |
+| 25 | Independent Technical Audit and Architecture Review | OUT: explorable model for auditors |
+| 26 | Autonomous Project Intelligence and Continuous Improvement | OUT: regeneration cadence and freshness signal |
+
+Handoff contract — each package must include: purpose and audience; architecture.json version and source commit; evidence mix; known discrepancies; redaction level (internal / shareable); how to open and update; acceptance criteria met; open questions.
+
+## 25. PAUL LOOP INTEGRATION
+
+| Visualisation work | .paul/ artefact |
+| --- | --- |
+| Purpose, audience, sharing restrictions | .paul/PROJECT.md (decisions / constraints) |
+| Visualisation as a roadmap item | .paul/ROADMAP.md (phase entry, e.g. "NN-architecture-visualiser") |
+| Current status, discrepancies awaiting owner answers | .paul/STATE.md |
+| Increments: 01 discovery & inventory, 02 renderer & layout, 03 animation & workflows, 04 QA & delivery | .paul/phases/NN-name/NN-MM-PLAN.md |
+| Plan vs actual, discrepancies, deferred features | .paul/phases/NN-name/NN-MM-SUMMARY.md |
+
+- PLAN: objective; context (prompt 02 package, key source files); Given/When/Then ACs from Section 20; tasks each with files (e.g. docs/architecture/architecture.json, index.html, viewer.js, viewer.css), action, verify (e.g. open the page, run the T5 checks, run a secret scan) and done, each referencing an AC; boundaries (no application code changes, no external network calls, no secrets).
+- APPLY: build in the order inventory → render → animate → test; record actual check results.
+- UNIFY: SUMMARY with plan vs actual, discrepancies reported to owners, deferred features; update STATE.md and ROADMAP.md. Every plan closes with UNIFY.
+
+## 26. MULTI-AGENT / AI-ASSISTANT USAGE
+
+- Keep with the lead agent: the final inventory (single source of truth), evidence labelling decisions, layout choice, and acceptance of the delivered page.
+- Delegate in parallel (read-only): discovery sweeps per area (frontend routes, backend services, data layer, messaging/jobs, infrastructure). Each returns T2-format rows with sourceRefs and evidence labels.
+- Delegate with clear file ownership: renderer/layout engine, animation engine and styling can be built by separate agents only after architecture.json schema (T1) is frozen; never let two agents edit the same file concurrently.
+- Subagents must not read .env or credential files, call external services, or modify application code.
+- Verify subagent output: reconcile counts against a direct check (e.g. number of routes), open a sample of sourceRefs, run the T5 checklist yourself, and keep unverified rows at DOCUMENTED.
+- Follow prompt 24 for larger agent topologies.
+
+## 27. OUTPUT FORMAT
+
+```
+1. SUMMARY — what was discovered and built; how to open it.
+2. DISCOVERY RESULTS — counts of components, connections, workflows; evidence mix (VERIFIED / DOCUMENTED / ASSUMED / UNKNOWN, plus PLANNED / INFERRED / SIMULATED for visual elements).
+3. FILES CREATED / CHANGED — paths and purpose.
+4. DISCREPANCIES & ASSUMPTIONS — items needing owner confirmation.
+5. CHECKS RUN — T5 checklist results, console errors, secret scan result. No secret values.
+6. LIMITATIONS & NEXT STEPS — ordered, with acceptance conditions.
+```
+
+## 28. GENERAL OPERATING RULES
+
+All rules in Sections 1–17 remain in force (discover before designing, never invent, distinguish verified/documented/planned/inferred/simulated, keep the visualisation isolated, all controls must work). In addition:
+
+1. Label evidence on every node, edge and statement.
+2. Handle secrets per Section 23 — never print, log or commit them; .env or secret manager only; recommend rotation if exposed.
+3. Ask for approval before irreversible or external actions: integrating into the application, adding dependencies to the project, publishing or sharing the visual externally, deleting files.
+4. Never fabricate telemetry, statuses, metrics or test results.
+5. Preserve the project's terminology in labels.
+
+## 29. FIRST ACTION
+
+1. Confirm the goal in one line and the target: standalone file or integration (default standalone).
+2. Check for an existing architecture package (prompt 02 outputs) and .paul/ files; use them as a starting point, not as proof.
+3. Run discovery (Section 2) across the codebase without opening secret-bearing files.
+4. Produce the draft inventory (T2) with evidence labels, discrepancies, and the list of major workflows.
+5. Choose the layout (18.2) and state it with a reason.
+6. Build architecture.json (T1), then the viewer; then animate workflows.
+7. Run the T5 checks and a secret scan; deliver with the delivery note (T4).
+8. Ask only questions that materially change the result; stop for approval before integrating into the app.
+
+## 30. QUICK-START CHECKLIST
+
+- [ ] Project inspected; no secrets opened, copied or printed.
+- [ ] Component and connection inventory with sourceRefs and evidence labels.
+- [ ] Discrepancies between docs and code listed.
+- [ ] Major workflows identified in their real order, including error paths.
+- [ ] Layout chosen per project shape; groups and drill-downs for large systems.
+- [ ] architecture.json created and validated (all edges reference real nodes).
+- [ ] Shapes, colour system and legend consistent; evidence styles visible.
+- [ ] Data packets, component activity, database, queue and API animations meaningful.
+- [ ] SIMULATION label shown unless real telemetry is connected.
+- [ ] Component details panel and focus mode working.
+- [ ] Control panel fully functional; four display modes working.
+- [ ] Accessibility: keyboard, focus, contrast, reduced motion.
+- [ ] Performance acceptable; animation paused when tab hidden.
+- [ ] T5 visual QA and secret scan passed.
+- [ ] Delivery note and .paul/ SUMMARY written.
+
+---
+
+## FINAL EXPECTATION
+
+I want an architecture visualization that makes someone understand the entire project simply by looking at it.
+
+The architecture should feel alive.
+
+Data should visibly travel between components.
+
+Services should activate when processing information.
+
+Databases should show read/write activity.
+
+Queues should show work moving through the system.
+
+Users should understand how the system operates from beginning to end.
+
+The design should be visually impressive enough for an enterprise technology presentation and technically accurate enough for an engineering discussion.
+
+MOST IMPORTANT:
+
+AUTOMATICALLY ADAPT EVERYTHING TO THE PROJECT YOU ARE CURRENTLY WORKING ON.
+
+Do not ask me to manually define every component if that information already exists in the project.
+
+Discover it, understand it, map it, validate it, animate it and deliver the complete working architecture visualization.
+

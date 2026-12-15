@@ -68,7 +68,7 @@ _KW = {
     ),
     "knows_payee_personally": re.compile(
         r"\b(?:son|beta|bete|daughter|beti|landlord|rent|kirana|grocer|shop|friend|brother|sister|wife|husband|father|mother|family|relative|neighbo?ur)\b"
-        r"|बेटा|बेटे|बेटी|मकान\s*मालिक|किराया|किराना|दुकान|दोस्त|भाई|बहन|पत्नी|पति|पिता|माता|परिवार|रिश्तेदार|जानती|जानता|अपना",
+        r"|\bi\s+know\b|\bwe\s+know\b|बेटा|बेटे|बेटी|मकान\s*मालिक|किराया|किराना|दुकान|दोस्त|भाई|बहन|पत्नी|पति|पिता|माता|परिवार|रिश्तेदार|जानती|जानता|अपना",
         re.I,
     ),
     "on_call_instructed": re.compile(
@@ -86,6 +86,9 @@ TOPIC_SIGNAL = {
     "reward": "reward_or_refund_promise",
 }
 
+# Topics whose question can be answered with a bare yes/no.
+YES_NO_TOPICS = {"on_call", "payee", "secrecy", "credentials"}
+
 
 def keyword_signals(text: str, topic: str = "") -> tuple[dict[str, bool], str | None]:
     """Deterministic Hindi/Hinglish/English extractor. Returns signals and a payment purpose."""
@@ -99,11 +102,13 @@ def keyword_signals(text: str, topic: str = "") -> tuple[dict[str, bool], str | 
             found[name] = False
         else:
             found[name] = True
-    if _DONT_KNOW.search(text) and "knows_payee_personally" not in found:
+    if _DONT_KNOW.search(text):  # an explicit "I don't know" beats a stray "know"
         found["knows_payee_personally"] = False
 
+    # A bare "yes" answers a yes/no question. "Which department are they from?" is not one,
+    # so a leading "Yes" there must not be read as an authority claim.
     signal = TOPIC_SIGNAL.get(topic)
-    if signal and signal not in found:
+    if signal and signal not in found and topic in YES_NO_TOPICS:
         if _YES.search(text):
             found[signal] = True
         elif _NO.search(text):
@@ -111,7 +116,7 @@ def keyword_signals(text: str, topic: str = "") -> tuple[dict[str, bool], str | 
     return found, payment_purpose(text, found)
 
 
-_NEG_WORDS = re.compile(r"(?:nahi|nahin|नहीं|नही|not|never|no\s+one|koi\s+nahi|no\b)", re.I)
+_NEG_WORDS = re.compile(r"(?:nahi|nahin|नहीं|नही|not|never|nobody|none|no\s+one|koi\s+nahi|no\b)", re.I)
 
 
 def _context_negated(text: str, match: re.Match[str]) -> bool:
@@ -501,6 +506,10 @@ class CheckAgent:
             weight = weight_for(name, value)
             if weight is None:
                 continue
+            # A scammer on a live call can coach "he is my son's friend". While the user is
+            # being instructed on a call, knowing the payee lowers risk, but only partly.
+            if name == "knows_payee_personally" and value is True and check.signals.get("on_call_instructed") is True:
+                weight = round(weight * 0.4, 2)
             if weight < 0:
                 # neg_used counts how much risk the conversation has already removed (>= 0).
                 room = max(0.0, MAX_NEGATIVE_LOG_ODDS - check.neg_used)

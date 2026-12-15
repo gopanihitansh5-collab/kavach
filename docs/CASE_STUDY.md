@@ -128,7 +128,7 @@ Without the AI, Kavach is just a delay. **The AI is what makes it work.**
 - A Hindi or English voice check using browser text-to-speech and speech-to-text.
 - A red-team step that pushes an unsafe agent reply into the conversation, so the audience sees the guardrail block it live.
 - An ops dashboard showing the audit chain (`chain_valid`), metrics, the LLM model in use, latency and fallbacks.
-- **Evaluation:** about 300 synthetic scam and genuine scenarios, measuring detection rate, false alarms and latency. These are synthetic data, and **the results do not stand in for field performance.**
+- **Evaluation:** 300 synthetic scenarios (150 scams across four typologies, 150 genuine across five) plus 50 adversarial guardrail cases, run offline against the real modules. **Measured:** scam detection 149/150 (99.3%), genuine payments released 148/150 (98.7%), false blocks 2/150 (1.3%), guardrail 33/33 blocked and 17/17 benign passed, mean 1.6 turns, ~19 ms per full check without network or speech. The risk model alone already decides 147/150 scams before any question, so 99.3% is an upper bound produced by separable synthetic data, not field accuracy; the worst classes are 96.7% (impersonation with a "family friend" cover story) and 93.3% genuine release (unverified billers). Full turn-by-turn analysis: `docs/EVAL_REPORT.md`. **These are synthetic data and the results do not stand in for field performance.**
 
 ---
 
@@ -353,3 +353,19 @@ Without the AI, Kavach is just a delay. **The AI is what makes it work.**
 - The RBI authentication directions date (1 Apr 2026), the Payments Bank cancellation date (24 Apr 2026), the DLG context and the 7–8× conversion figure come from the team brief or company claims. The primary documents were not re-opened.
 - The SEBI verified UPI handle mechanism, the digital arrest figures after 2024, and any NPCI extension after Dec 2026 are unverified.
 - All per-check costs, segment shares, base rates and revenue lines are **team estimates** that need vendor quotes and Paytm's internal data.
+
+## Appendix C: Independent verification (15 December 2026)
+
+An independent news search (Monid, used as a build-time research tool only) re-checked the external
+figures. Full detail and links: `docs/FACT_CHECK.md`. Summary:
+
+- **Confirmed by two or more named outlets with dates:** RBI's April 2026 proposal for a 1-hour hold
+  on transfers above ₹10,000 (Reuters, Hindustan Times, Fortune India, India Today, MediaNama, Indian
+  Express); UPI fraud of ₹805 crore up to November FY26 (Free Press Journal, YourStory, the420.in);
+  digital-arrest losses of ₹1,935 crore in 2024 (Inc42); Paytm's Q2 FY27 PAT of ₹225 crore and 28%
+  revenue growth (Economic Times BFSI, Business Standard, BW Disrupt); DPDP Rules fully operational
+  on 13 May 2027 (Security Boulevard, Legal500, Reed Smith); NPCI's 30% cap deadline extension being
+  reported as likely on 10 December 2026 (MoneyControl).
+- **Still unverified:** the **1.23 lakh digital-arrest case count** and the **10.64 lakh UPI incident
+  count**. The rupee figures that carry the argument are confirmed; if a judge presses on counts,
+  quote the loss figures or re-check the MHA / Parliament reply first.

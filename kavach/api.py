@@ -94,6 +94,7 @@ class AssessRequest(BaseModel):
     payee_name: str = ""
     amount: float = Field(gt=0)
     note: str = ""
+    lang: str = "en"  # "hi" returns the reasons in Hindi for the phone UI
     context: Context = Field(default_factory=Context)
 
 
@@ -137,7 +138,7 @@ async def scenarios() -> dict[str, Any]:
 async def assess(req: AssessRequest) -> dict[str, Any]:
     started = time.perf_counter()
     payee = payee_profile(req.payee_vpa, req.payee_name)
-    scored = risk_model.score(req.amount, payee, req.context.model_dump(), note=req.note)
+    scored = risk_model.score(req.amount, payee, req.context.model_dump(), note=req.note, lang=req.lang)
     action = "release" if float(scored["risk_score"]) < settings.voice_check_threshold else "voice_check"
     payment_id = "pay_" + uuid.uuid4().hex[:12]
     latency_ms = round((time.perf_counter() - started) * 1000, 1)

@@ -40,7 +40,7 @@ Copy-Item .env.example .env
 
 # 5. Run (FastAPI + uvicorn serve the API and the static web/ UI from one process)
 python app.py
-# equivalent, once the API module is present:
+# equivalent:
 #   uvicorn kavach.api:app --reload --port 8000
 ```
 
@@ -51,11 +51,11 @@ Then open **http://127.0.0.1:8000** in Chrome.
 - **Chrome is required for voice.** Speech-to-text uses the browser Web Speech API (`hi-IN` / `en-IN`); text input and quick-reply chips work in every browser.
 - `python app.py` is written to serve the API **and** the contents of `web/` on the same origin, so the UI needs no build step and no second server.
 
-> **Port note:** the UI owns `:8000`. `.env.example` shows `AGENTIC_URL=http://localhost:8000` only as a shape example; point it at the Agentic service's own port, never at Kavach itself, or every LLM call is sent back to the app.
+> **Port note:** Kavach owns `:8000`. `.env.example` shows `AGENTIC_URL=http://localhost:8010` only as a shape example; point it at the Agentic service's own port, never at Kavach itself, or every LLM call is sent back into the app.
 
 ## The demo, screen by screen
 
-1. **Phone (left)** opens on Kamla Devi, 67, Nashik, with preset scenarios and a manual "pay someone else" form. The API contract ships two presets; the in-browser mock adds two more (a transfer to a son's new account, and a "KYC refund" with screen sharing on).
+1. **Phone (left)** opens on Kamla Devi, 67, Nashik, with four preset scenarios and a manual "pay someone else" form: a genuine grocery payment, a "digital arrest" scam, a transfer to the son's new account (checked, then released), and a "KYC refund" with screen sharing on. The in-browser mock serves the same four.
 2. **Confirm** shows payee, amount, note and the simulated phone context (on a call, screen sharing), then the PIN button.
 3. **Assess** — `POST /api/payments/assess` scores the payment in milliseconds. Low risk goes straight to **success**, with the risk percentage shown on the receipt.
 4. **Voice check** — for anything above the threshold the payment is paused and Kavach speaks first (`POST /api/checks/start`), then listens. Each answer is posted to `/answer`; at most 4 turns. The transcript, turn counter and posterior are live.
@@ -121,6 +121,7 @@ Base URL is the same origin as the UI. All bodies are JSON; all amounts are INR.
 | `POST` | `/api/checks/{check_id}/redteam` | Inject a forced agent reply to demonstrate the guardrail blocking it (`G1_NO_UNEARNED_ASSURANCE`) |
 | `GET` | `/api/audit?limit=50` | Newest-first events plus `chain_valid` from a full re-hash of the chain |
 | `GET` | `/api/metrics` | Payments, released, voice checks, held, blocked, guardrail blocks, LLM calls, average latency, fallbacks |
+| `POST` | `/api/demo/reset` | Demo-only convenience: clear the audit chain, payments, live checks and counters between rehearsals |
 
 The console polls `/api/audit` and `/api/metrics` every 2 s and `/api/health` every 10 s — see `web/app.js`.
 
@@ -177,10 +178,11 @@ Kavach/
 │  │                      per-feature log-odds reasons, demo payee directory
 │  ├─ llm.py              multi-provider LLM client: chain, cooldown, stats, JSON parsing
 │  ├─ api.py              the eight endpoints in docs/API_CONTRACT.md            (phase 03)
-│  ├─ agent.py            voice-check state machine, signal extraction, log-odds  (phase 02)
-│  ├─ guardrail.py        rules G1–G7 plus safe template fallbacks                (phase 02)
-│  ├─ decision.py         release / hold / block, headline, explanation           (phase 02)
-│  └─ audit.py            SQLite append + sha256 hash chain + verify()            (phase 02)
+│  ├─ signals.py          seven signals with fixed, explainable log-odds weights
+│  ├─ agent.py            voice-check state machine, signal extraction, log-odds
+│  ├─ guardrail.py        rules G1–G7 plus safe template fallbacks
+│  ├─ decision.py         release / hold / block, headline, explanation
+│  └─ audit.py            SQLite append + sha256 hash chain + verify()
 ├─ web/                   static UI, no build step
 │  ├─ index.html          phone on the left, explainability & audit console on the right
 │  ├─ app.js              screen flow, API calls, polling, console rendering
@@ -191,9 +193,12 @@ Kavach/
 │  ├─ API_CONTRACT.md     request/response shapes — the build contract
 │  ├─ CASE_STUDY.md       problem, market, regulation, pilot design, risks
 │  ├─ PITCH_SCRIPT.md     5-minute script, demo beats, 12 judge Q&As
+│  ├─ EVAL_REPORT.md      offline evaluation: every number MEASURED, failures analysed
+│  ├─ FACT_CHECK.md       independent check of the external figures in the pitch
 │  └─ SHIP_CHECKLIST.md   submission checklist with per-item evidence status
-├─ tests/                 pytest suite (offline)                                 (phase 04)
-├─ eval/                  300 synthetic scenarios + red-team cases, EVAL_REPORT    (phase 04)
+├─ tests/                 pytest suite (offline): 89 passed, 1 skipped
+├─ eval/                  300 synthetic scenarios + 50 red-team cases + runner, EVAL_REPORT
+├─ pytest.ini             test paths + pytest-asyncio loop scope
 ├─ .paul/                 PAUL project state: PROJECT, ROADMAP, STATE, phase plans
 ├─ harness/               AI project master-prompt library used as build scaffolding
 ├─ New/                   pitch PDF and the script that generates it
@@ -205,7 +210,7 @@ Kavach/
 
 ## What is real, what is mock
 
-Read this before quoting anything from the demo. **Build status on 15 December 2026:** the risk model, settings layer and LLM client are committed and measured; the API layer, agent, guardrail, decision policy, audit chain, tests and eval suite are landing now (phases 02–04) and were **not in the pushed commit** when this was written. The UI and the in-browser mock are runnable today.
+Read this before quoting anything from the demo. **Build status on 15 December 2026:** the whole backend is in the public repo and verified — risk model, settings, LLM client, guardrail, signal/decision policy, hash-chained audit, FastAPI, the 89-test suite and the web UI. The demo runs from a fresh clone both with a NIM key and with no keys at all (offline). See [Tests and evaluation](#tests-and-evaluation) for the exact evidence.
 
 **Real — verified by reading the code in this repository**
 
@@ -215,6 +220,11 @@ Read this before quoting anything from the demo. **Build status on 15 December 2
 - Static phone UI plus explainability/audit console with no build step, real risk/guardrail/audit/metrics panels and a working red-team control (`web/index.html`, `web/app.js`).
 - Browser voice I/O wrapper over `speechSynthesis` / `SpeechRecognition` (`web/voice.js`).
 - A complete in-browser mock of all eight endpoints, so the UI runs with no backend at all (`web/mock.js`).
+- The explainable signal and decision policy: seven signals with fixed log-odds weights, posterior = sigmoid(logit(prior) + Σ log-odds), release / hold 60 min / block-and-alert thresholds (`kavach/signals.py`, `kavach/agent.py`, `kavach/decision.py`).
+- The guardrail G1–G7 in Hindi and English, with clause-aware negation and an import-time self-check that every safe template passes (`kavach/guardrail.py`).
+- The tamper-evident audit chain: SQLite + sha256 over canonical JSON, newest-first reads and a full `verify()` that fails on any edited row (`kavach/audit.py`).
+- The FastAPI layer: all eight contract endpoints, the static UI on the same origin, and a demo reset (`kavach/api.py`, `app.py`).
+- A 89-test pytest suite that runs offline with no provider calls (`tests/`).
 
 **Mock or illustrative — do not quote as results**
 
@@ -235,14 +245,25 @@ Read this before quoting anything from the demo. **Build status on 15 December 2
 
 ## Tests and evaluation
 
-- `tests/` — pytest suite (guardrail rules, audit tamper test, decision thresholds, agent flow offline, risk model sanity). Empty at the time of writing; run `pytest` once it lands.
-- `eval/` — about 300 synthetic scam/genuine scenarios plus 50 red-team guardrail cases, summarised in `docs/EVAL_REPORT.md`. Planned and empty at the time of writing.
-- Everything in both is synthetic, and the report must say so.
+**Verified on 15 December 2026 (offline unless stated).**
+
+| Check | Command | Result |
+|---|---|---|
+| Unit + API suite | `KAVACH_OFFLINE=1 python -m pytest -q` | **89 passed, 1 skipped** (the skip is the opt-in live-provider test) |
+| Live check, NIM | scripted digital-arrest conversation | start 401–748 ms, answers 774–1377 ms, whole check **2.5–3.7 s**, ends `block_and_alert` |
+| Fresh clone | `git clone` → `python app.py` with no `.env` | server boots in offline mode, UI + all endpoints answer |
+| Secret scan | key-shaped regex over the working tree **and every commit** | no matches; `.env` and `mygithub.txt` never tracked |
+| Repository | GitHub API as an anonymous reader | public, README reachable |
+
+- `tests/` — 6 files: guardrail (38 tests), agent (15), API (12), audit (9), decision (15), shared fixtures. It pins `KAVACH_OFFLINE=1` and a temp audit DB before importing the app, so no test can reach a provider or the repo's `data/`.
+- `eval/` — a seeded 300-scenario generator (150 scams across four typologies, 150 genuine) and 50 red-team cases, driven by `eval/run_eval.py`; results land in `eval/results.json` and `docs/EVAL_REPORT.md`. **Measured offline:** scam detection 149/150 (99.3%), genuine released 148/150 (98.7%), false blocks 2/150 (1.3%), guardrail 33/33 and 17/17 benign, mean 1.6 turns. The report explains why 99.3% is an upper bound on separable synthetic data, and analyses the one released scam and the two false blocks turn by turn.
+- `docs/FACT_CHECK.md` — an independent news check (15 Dec 2026) of the ₹805 cr UPI fraud, ₹1,935 cr digital-arrest, RBI 1-hour-hold, Paytm Q2 and DPDP dates used in the pitch.
+- Everything in both is synthetic, and both say so.
 
 ## Limits we are not hiding
 
 - Thresholds are uncalibrated against real traffic; the pilot exists to calibrate them.
-- A coached victim can answer "no one is calling". Device context and payee signals do not depend on the answer, and the planned design caps how far answers can *lower* risk — but that control is designed, not shipped.
+- A coached victim can answer "no one is calling". Device context and payee signals do not depend on the answer, and the shipped policy caps how far answers can *lower* risk (3.0 log-odds in total) and floors any payment already in the critical band at 0.75, so a coached "no" can never turn a critical payment into a release.
 - False positives cost conversions. The pilot's guardrail is under 1.5% genuine-payment abandonment, killed above 3%.
 - Only Hindi and English, only Android-shaped context signals, browser speech only.
 - Model quality is measured on synthetic data, so the AUC above says nothing about field performance.
@@ -252,6 +273,8 @@ Read this before quoting anything from the demo. **Build status on 15 December 2
 - [docs/CASE_STUDY.md](docs/CASE_STUDY.md) — problem, evidence, market, regulatory route, DPDP consent design, risks, 45-day pilot.
 - [docs/PITCH_SCRIPT.md](docs/PITCH_SCRIPT.md) — 5-minute pitch, timed demo beats, backup plan, 12 judge Q&As.
 - [docs/API_CONTRACT.md](docs/API_CONTRACT.md) — the eight endpoints and their exact shapes.
+- [docs/EVAL_REPORT.md](docs/EVAL_REPORT.md) — the offline evaluation, with every number labelled MEASURED and the failures analysed.
+- [docs/FACT_CHECK.md](docs/FACT_CHECK.md) — independent verification of the external figures used in the pitch.
 - [docs/SHIP_CHECKLIST.md](docs/SHIP_CHECKLIST.md) — submission checklist with evidence status for every item.
 - [.paul/PROJECT.md](.paul/PROJECT.md) — scope, API inventory (which provider models were actually verified), constraints.
 

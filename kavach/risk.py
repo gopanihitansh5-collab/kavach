@@ -43,17 +43,52 @@ FEATURES = [
 ]
 
 LABELS = {
-    "log_payee_age_days": ("Payee account is only {payee_age_days} days old", "Payee account is well established"),
-    "first_time_payee": ("You have never paid this payee before", "You have paid this payee before"),
-    "payee_distinct_payers_24h": ("Payee received money from {payee_distinct_payers_24h} unrelated people in 24h (mule pattern)", "Normal incoming activity for payee"),
-    "payee_fraud_reports": ("Payee has {payee_fraud_reports} prior fraud reports", "No fraud reports on payee"),
-    "log_amount_ratio": ("Amount is {amount_ratio:.0f}x your usual payment", "Amount is normal for you"),
-    "amount_over_10k": ("High-value transfer above ₹10,000", "Small amount"),
-    "live_call": ("You are paying during a {call_minutes:.0f}-minute phone call", "Not paying during a long call"),
-    "screen_share": ("A screen-sharing app is active", "No screen sharing"),
-    "impersonation_text": ("Payee name/note imitates an authority ('{impersonation_hit}')", "No impersonation keywords"),
-    "night_time": ("Unusual time of day", "Normal time of day"),
-    "verified_merchant": ("Unverified payee", "Payee is a verified merchant"),
+    "log_payee_age_days": {
+        "en": ("Payee account is only {payee_age_days} days old", "Payee account is well established"),
+        "hi": ("पाने वाला खाता सिर्फ़ {payee_age_days} दिन पुराना है", "पाने वाला खाता पुराना और भरोसेमंद है"),
+    },
+    "first_time_payee": {
+        "en": ("You have never paid this payee before", "You have paid this payee before"),
+        "hi": ("आपने इस पाने वाले को पहले कभी भुगतान नहीं किया", "आपने पहले भी इसे भुगतान किया है"),
+    },
+    "payee_distinct_payers_24h": {
+        "en": ("Payee received money from {payee_distinct_payers_24h} unrelated people in 24h (mule pattern)",
+               "Normal incoming activity for payee"),
+        "hi": ("पाने वाले को 24 घंटे में {payee_distinct_payers_24h} अनजान लोगों से पैसा मिला (म्यूल पैटर्न)",
+               "पाने वाले की आमद सामान्य है"),
+    },
+    "payee_fraud_reports": {
+        "en": ("Payee has {payee_fraud_reports} prior fraud reports", "No fraud reports on payee"),
+        "hi": ("पाने वाले के खिलाफ़ {payee_fraud_reports} शिकायतें दर्ज हैं", "पाने वाले पर कोई शिकायत नहीं"),
+    },
+    "log_amount_ratio": {
+        "en": ("Amount is {amount_ratio:.0f}x your usual payment", "Amount is normal for you"),
+        "hi": ("राशि आपके सामान्य भुगतान का {amount_ratio:.0f} गुना है", "राशि आपके लिए सामान्य है"),
+    },
+    "amount_over_10k": {
+        "en": ("High-value transfer above ₹10,000", "Small amount"),
+        "hi": ("₹10,000 से अधिक का भुगतान", "छोटी राशि"),
+    },
+    "live_call": {
+        "en": ("You are paying during a {call_minutes:.0f}-minute phone call", "Not paying during a long call"),
+        "hi": ("आप {call_minutes:.0f} मिनट की फ़ोन कॉल के दौरान भुगतान कर रही हैं", "लंबी कॉल के दौरान भुगतान नहीं"),
+    },
+    "screen_share": {
+        "en": ("A screen-sharing app is active", "No screen sharing"),
+        "hi": ("स्क्रीन शेयरिंग ऐप चालू है", "स्क्रीन शेयरिंग चालू नहीं है"),
+    },
+    "impersonation_text": {
+        "en": ("Payee name/note imitates an authority ('{impersonation_hit}')", "No impersonation keywords"),
+        "hi": ("पाने वाले का नाम/नोट किसी अधिकारी जैसा है ('{impersonation_hit}')", "कोई अधिकारी जैसा नाम नहीं"),
+    },
+    "night_time": {
+        "en": ("Unusual time of day", "Normal time of day"),
+        "hi": ("असामान्य समय", "सामान्य समय"),
+    },
+    "verified_merchant": {
+        "en": ("Unverified payee", "Payee is a verified merchant"),
+        "hi": ("पाने वाला सत्यापित व्यापारी नहीं है", "पाने वाला सत्यापित व्यापारी है"),
+    },
 }
 
 
@@ -176,7 +211,8 @@ class RiskModel:
         self.base_logit = float(self.clf.intercept_[0] + (self.coef * self.base_z).sum())
 
     def score(self, amount: float, payee: PayeeProfile, ctx: dict, *, usual_amount: float = 900.0,
-              hour: int = 14, note: str = "") -> dict:
+              hour: int = 14, note: str = "", lang: str = "en") -> dict:
+        lang = "hi" if lang == "hi" else "en"
         x, raw = featurize(amount, payee, ctx, usual_amount, hour, note)
         z = self.scaler.transform(x.reshape(1, -1))[0]
         contrib = self.coef * (z - self.base_z)
@@ -187,7 +223,7 @@ class RiskModel:
             c = float(contrib[i])
             if abs(c) < 0.15:
                 continue
-            up, down = LABELS[f]
+            up, down = LABELS[f][lang]
             reasons.append({"feature": f, "label": (up if c > 0 else down).format(**raw), "contribution": round(c, 2)})
         # ISSUE-1: the "mule pattern" wording only makes sense for a payee with many
         # unrelated payers. A normal small merchant with 1-6 payers must not be labelled

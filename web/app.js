@@ -318,7 +318,7 @@
     resetConsole();
     const minShow = sleep(reduceMotion() ? 300 : 1300); // keep "checking" visible long enough to read
     try {
-      const res = await api("/api/payments/assess", { method: "POST", body: state.pending });
+      const res = await api("/api/payments/assess", { method: "POST", body: Object.assign({ lang: state.lang }, state.pending) });
       await minShow;
       state.assess = res;
       applyAssess(res);

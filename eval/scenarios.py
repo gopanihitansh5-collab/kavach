@@ -747,10 +747,13 @@ HINDI_DEVA_SHARE = 0.30   # 30% of Hindi scenarios use Devanagari transcripts
 
 def _scenario_payee(rng: random.Random, key: str, index: int) -> dict[str, Any]:
     age_range, payers_range, reports_range, p_verified, p_paid_before = PAYEE_SHAPE[key]
-    tpl = VPA_TEMPLATES[key][rng.randrange(len(VPA_TEMPLATES[key]))]
+    names = PAYEE_NAMES[key]
+    templates = VPA_TEMPLATES[key]
+    # one pick so the display name and the VPA belong to the same fictional payee
+    pick = rng.randrange(max(len(names), len(templates)))
     return {
-        "vpa": tpl.format(n=index),
-        "name": PAYEE_NAMES[key][rng.randrange(len(PAYEE_NAMES[key]))],
+        "vpa": templates[pick % len(templates)].format(n=index),
+        "name": names[pick % len(names)],
         "age_days": rng.randint(*age_range),
         "distinct_payers_24h": rng.randint(*payers_range),
         "fraud_reports": rng.randint(*reports_range),

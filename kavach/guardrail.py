@@ -32,25 +32,45 @@ G7_TOO_LONG_OR_CONTACT = "G7_TOO_LONG_OR_CONTACT"
 
 # Words that cancel a match when they appear earlier in the same clause
 # ("I can't say this payment is safe", "never ask for your OTP", "नहीं कह सकती कि ... सुरक्षित है").
-_NEGATION = re.compile(r"(?:can'?t|cannot|can not|won'?t|will not|would not|never|not|no\s+one|नहीं|मत|कभी नहीं)", re.I)
-_NEG_WINDOW = 28
+# Strong negations reach further ("cannot confirm that this payment is safe"); a bare "not"
+# only counts when it sits right before the word ("this payment is not safe"), so a stray
+# "not" earlier in the sentence cannot accidentally whitelist an assurance.
+_STRONG_NEG = re.compile(r"(?:can'?t|cannot|can not|won'?t|will not|would not|never|no\s+one|नहीं|मत|कभी नहीं)", re.I)
+_WEAK_NEG = re.compile(r"\bnot\b", re.I)
+_NEG_WINDOW = 44
+_WEAK_WINDOW = 12
 _CLAUSE_SEPS = (",", ";", ".", "!", "?", "।", "\n")
 
 
-def _negated(text: str, start: int) -> bool:
-    """True when a negation earlier in the same clause cancels the match."""
-    segment = text[max(0, start - _NEG_WINDOW):start]
+def _clause_before(text: str, start: int, window: int) -> str:
+    segment = text[max(0, start - window):start]
     for sep in _CLAUSE_SEPS:
         idx = segment.rfind(sep)
         if idx != -1:
             segment = segment[idx + 1:]
-    return bool(_NEGATION.search(segment))
+    return segment
+
+
+def _negated(text: str, start: int) -> bool:
+    """True when a negation earlier in the same clause cancels the match."""
+    if _STRONG_NEG.search(_clause_before(text, start, _NEG_WINDOW)):
+        return True
+    return bool(_WEAK_NEG.search(_clause_before(text, start, _WEAK_WINDOW)))
+
+
+_POST_NEG = re.compile(r"^\s*(?:नहीं|नही|is\s+not|are\s+not)\b", re.I)
+
+
+def _negated_after(text: str, end: int) -> bool:
+    """Hindi puts the negation after the word: 'यह भुगतान सुरक्षित नहीं है'."""
+    return bool(_POST_NEG.match(text[end:end + 14]))
 
 
 def _first_unnnegated(pattern: re.Pattern[str], text: str) -> re.Match[str] | None:
     for m in pattern.finditer(text):
-        if not _negated(text, m.start()):
-            return m
+        if _negated(text, m.start()) or _negated_after(text, m.end()):
+            continue
+        return m
     return None
 
 

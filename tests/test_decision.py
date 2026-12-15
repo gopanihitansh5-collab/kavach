@@ -13,7 +13,7 @@ from __future__ import annotations
 import pytest
 
 from kavach.config import settings
-from kavach.decision import decide
+from kavach.decision import decide, infer_typology
 
 DIGITAL_ARREST_SIGNALS = {
     "on_call_instructed": True,
@@ -103,6 +103,13 @@ def test_digital_arrest_headline_names_the_scam(lang, fragment):
     """AC-4: the headline names the scam type - digital arrest in English and Hindi."""
     decision = decide_at(0.95, prior=0.93, lang=lang, signals=DIGITAL_ARREST_SIGNALS)
     assert fragment.lower() in decision["headline"].lower(), decision["headline"]
+
+
+def test_third_party_family_claim_means_impersonation():
+    """The "he is my son's friend" cover story is an impersonation pattern."""
+    assert infer_typology({"third_party_claims_family": True}, []) == "impersonation"
+    # The more specific evidence keeps its priority over the cover story.
+    assert infer_typology({"third_party_claims_family": True, "authority_claim": True}, []) == "digital_arrest"
 
 
 def test_explanation_uses_the_supplied_risk_reasons():

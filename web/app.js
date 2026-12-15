@@ -726,10 +726,12 @@
       pts.forEach((p, i) => {
         const col = { low: "#16a34a", medium: "#d97706", high: "#dc2626", critical: "#a3190f" }[bandOf(p.p)];
         kids.push(mk("circle", { cx: x(i), cy: y(p.p), r: 4.5, fill: col, stroke: "#fff", "stroke-width": 1.5 }));
-        const tx = mk("text", { x: x(i), y: Math.max(10, y(p.p) - 7), "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#334155" });
+        // Edge labels anchor inward so they can never clip against the panel edge.
+        const anchor = i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle";
+        const tx = mk("text", { x: x(i), y: Math.max(10, y(p.p) - 7), "text-anchor": anchor, "font-size": 10, "font-weight": 700, fill: "#334155" });
         tx.textContent = pct(p.p);
         kids.push(tx);
-        const lx = mk("text", { x: x(i), y: H - 2, "text-anchor": "middle", "font-size": 9, fill: "#566173" });
+        const lx = mk("text", { x: x(i), y: H - 2, "text-anchor": anchor, "font-size": 9, fill: "#566173" });
         lx.textContent = p.label;
         kids.push(lx);
       });
@@ -886,7 +888,7 @@
 
   function initRedteamPresets() {
     const ta = $("#redteam-text");
-    const wrap = el("div", { class: "chips", role: "group", "aria-label": "Red-team presets" },
+    const wrap = el("div", { class: "chips chips-wrap", role: "group", "aria-label": "Red-team presets" },
       ...REDTEAM_PRESETS.map((p) => el("button", { type: "button", class: "chip", onclick: () => { ta.value = p.text; ta.focus(); } }, p.label)));
     ta.before(wrap);
   }

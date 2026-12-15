@@ -43,6 +43,15 @@ SIGNALS: dict[str, dict[str, Any]] = {
             False: {"en": "You do not know who is receiving the money", "hi": "आप नहीं जानतीं कि पैसा किसे जा रहा है"},
         },
     },
+    "third_party_claims_family": {
+        "weights": {True: 1.2},
+        "labels": {
+            True: {
+                "en": "A caller claims to know your family",
+                "hi": "कॉलर कह रहा है कि वह आपके परिवार को जानता है",
+            },
+        },
+    },
     "reward_or_refund_promise": {
         "weights": {True: 0.9},
         "labels": {

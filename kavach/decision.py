@@ -100,6 +100,8 @@ def infer_typology(signals: dict[str, Any], reasons: list[str] | None = None) ->
         return "kyc_remote_access"
     if s.get("reward_or_refund_promise"):
         return "task_reward"
+    if s.get("third_party_claims_family"):
+        return "impersonation"
     if s.get("secrecy_requested") and s.get("on_call_instructed"):
         return "digital_arrest"
     for reason in reasons or []:

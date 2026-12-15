@@ -75,6 +75,19 @@ _KW = {
         r"\bon\s+(?:the\s+)?(?:phone|call)\b|\bphone\s+par\b|\bcall\s+par\b|फोन\s*पर|कॉल\s*पर|बात\s*कर\s*रहे|बात\s*हो\s*रही",
         re.I,
     ),
+    # "He is my son's friend" / "beta ka dost" is the cover story a stranger uses to
+    # borrow the family's trust. A plain "I know my son" or "ye mere bete ka account hai"
+    # must not match: the claim has to link a relative to a third person.
+    "third_party_claims_family": re.compile(
+        r"\b(?:son|daughter|beta|bete|beti|bhai|behen|brother|sister|mama|mami|uncle|aunt|cousin|family)"
+        r"\s*(?:'s|s'|ka|ki|ke|unka|unki)?\s*(?:friend|dost)\b"
+        r"|\bfamily\s+friend\b"
+        r"|\bknows\s+(?:my|our)\s+(?:son|daughter|family|parents?|mother|father|beta|beti)\b"
+        r"|(?:मेरे|मेरी|हमारे|हमारी)?\s*(?:बेटा|बेटे|बेटी|भाई|बहन|मामा|मामी|चाचा|परिवार)"
+        r"\s*(?:का|की|के|उनका|उनकी)?\s*दोस्त"
+        r"|(?:बेटा|बेटे|बेटी|परिवार|माता|पिता|भाई|बहन)\s*को\s*(?:जानता|जानती|जानते)",
+        re.I,
+    ),
 }
 
 TOPIC_SIGNAL = {
@@ -218,8 +231,9 @@ LANGUAGE_NAME = {"hi": "Hindi", "en": "English"}
 EXTRACT_SYSTEM = (
     "You extract scam-risk signals from a UPI user's answer. "
     "Return ONE JSON object only, with exactly these keys: on_call_instructed, authority_claim, "
-    "urgency_pressure, secrecy_requested, knows_payee_personally, reward_or_refund_promise, "
-    "credential_or_app_request, payment_purpose. Every signal is true, false, or null "
+    "urgency_pressure, secrecy_requested, knows_payee_personally, third_party_claims_family, "
+    "reward_or_refund_promise, credential_or_app_request, payment_purpose. "
+    "Every signal is true, false, or null "
     "(null means the answer does not say). payment_purpose is a short lowercase English phrase or null. "
     "Judge only what the answer states or clearly implies. Understand Hindi, Hinglish and English."
 )

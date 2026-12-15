@@ -47,6 +47,7 @@ SIGNAL_KEYS = [
     "urgency_pressure",
     "secrecy_requested",
     "knows_payee_personally",
+    "third_party_claims_family",
     "reward_or_refund_promise",
     "credential_or_app_request",
 ]

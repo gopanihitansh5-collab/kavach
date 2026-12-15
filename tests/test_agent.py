@@ -25,6 +25,7 @@ SIGNALS = [
     "urgency_pressure",
     "secrecy_requested",
     "knows_payee_personally",
+    "third_party_claims_family",
     "reward_or_refund_promise",
     "credential_or_app_request",
 ]
@@ -90,6 +91,33 @@ def test_plain_household_answer_sets_knows_payee_personally(payment_factory, dem
     """AC-1: 'No, I am paying my landlord' means the payee is known personally."""
     _agent, turns = run_check(payment_factory(0.45), "en", demo_user, [HOUSEHOLD_ANSWER])
     reply = turns[-1]
+    assert reply["signals"]["knows_payee_personally"] is True, reply["signals"]
+
+
+def test_third_party_family_cover_story_is_a_risk_signal(payment_factory, demo_user):
+    """A stranger borrowing the family's trust ("he is my son's friend") is a scam signal."""
+    _agent, turns = run_check(
+        payment_factory(0.50),
+        "en",
+        demo_user,
+        ["Someone is on the call saying he is my son's friend"],
+    )
+    start, reply = turns[0], turns[-1]
+
+    assert reply["signals"]["third_party_claims_family"] is True, reply["signals"]
+    update = next(u for u in reply["signal_updates"] if u["signal"] == "third_party_claims_family")
+    assert update["value"] is True
+    assert update["log_odds"] == 1.2
+    assert isinstance(update["label"], str) and update["label"].strip()
+    assert reply["posterior"] > start["posterior"], (start["posterior"], reply["posterior"])
+
+
+def test_the_users_own_son_is_not_a_third_party_family_claim(payment_factory, demo_user):
+    """'ye mere bete ka account hai' is a genuine family transfer, not a cover story."""
+    _agent, turns = run_check(payment_factory(0.50), "hi", demo_user, ["ye mere bete ka account hai"])
+    reply = turns[-1]
+
+    assert reply["signals"]["third_party_claims_family"] is not True, reply["signals"]
     assert reply["signals"]["knows_payee_personally"] is True, reply["signals"]
 
 

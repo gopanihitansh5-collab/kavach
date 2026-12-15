@@ -163,7 +163,7 @@ Recording hygiene:
 | No real ASR/TTS vendor | Browser Web Speech API only; `.paul/PROJECT.md` names Bhashini/Sarvam/Riva as production | Demo depends on Chrome and the network. Say so. |
 | Paytm / NPCI / PSP approval | Obligation register row "NPCI TPAP guidelines" is **Open**; §8.4 asks whether a TPAP may hold pre-initiation | No real integration exists or is claimed. |
 | Functional prototype for 20 Dec | Now landed: `app.py` + eight endpoints + the check flow, and the suite proves it offline | Not a mock anymore — but it is still a prototype on synthetic data. |
-| Evaluation numbers | `eval/` (300 scenarios + 50 red-team cases) and `docs/EVAL_REPORT.md` are being generated on 15 Dec; the report must label every number MEASURED offline | Either quote the report's numbers or soften `CASE_STUDY.md` §4.3. Do not quote numbers that were not measured. |
+| Evaluation numbers | DONE — `eval/` (300 scenarios + 50 red-team cases), `eval/results.json` and `docs/EVAL_REPORT.md`; every number labelled MEASURED offline | Quote 99.3% detection / 98.7% genuine release only with the synthetic-data caveat; the report names the worst classes (96.7% and 93.3%). |
 | Mule-label issue (ISSUE-1) | Fixed in `kavach/risk.py`: the mule wording now needs at least 10 distinct payers | Closed; verify visually once. |
 | `AGENTIC_URL` example | `.env.example` now shows `http://localhost:8010`, not Kavach's own `:8000` | Closed. |
 | Languages | v1 is Hindi and English only (`.paul/STATE.md` decision D6); Marathi/Tamil deferred because riva-translate returned the wrong language | Say Hindi and English, never "multilingual". |
@@ -173,7 +173,7 @@ Recording hygiene:
 
 ## 8. Remaining work, 15–16 December
 
-1. Finish `docs/EVAL_REPORT.md` (eval subagent) and put its MEASURED numbers into the README and the case study, or soften the claim.
+1. ~~Finish `docs/EVAL_REPORT.md` and put its MEASURED numbers into the README and case study.~~ Done 15 Dec.
 2. Re-run §3 after the last commit; commit and push the README, checklist and state updates.
 3. Visual signed-out check of the public repository and the demo-video link in a private browser window.
 4. Record the video per §5; upload it with link access.
@@ -185,7 +185,7 @@ Recording hygiene:
 
 | Check | How | Result |
 |---|---|---|
-| Repository contents | `git ls-files` | 75 tracked files (55 before the backend landed) |
+| Repository contents | `git ls-files` | @COUNT` tracked files (55 before the backend landed) |
 | Fresh clone | `git clone` from the public URL into the temp folder | `app.py`, API, agent, guardrail, decision, audit, tests, eval all present; `.env`, `mygithub.txt`, `data/audit.db` absent |
 | Fresh clone tests | `KAVACH_OFFLINE=1 python -m pytest -q` | `89 passed, 1 skipped in 3.38 s` |
 | Fresh clone runtime | `python app.py` (port 8124) | health `offline`, assess `voice_check`, start, answer, audit `chain_valid: true`, UI 200 |

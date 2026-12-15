@@ -1,47 +1,56 @@
 # STATE: Kavach
 
 **Milestone:** M1 Submission-ready (due 16 Dec 2026)
-**Loop position:** Phases 02 + 03 UNIFY done · 04 eval in progress · 05 ship in progress
+**Loop position:** Phases 01-04 UNIFY done · 05 ship done except the user's video/form
 **Last updated:** 15 Dec 2026
 
 ## Phase status
 - 01-foundation: UNIFY done (01-01-SUMMARY.md).
-- 02-agent-core: UNIFY done (02-01-SUMMARY.md). Guardrail G1-G7, signals, log-odds agent,
-  decision policy, hash-chained audit and the pytest suite are in the tree; 89 passed, 1 skipped
-  offline. Live NIM smoke test: a full digital-arrest check in 2.5-3.7 s ends in block_and_alert.
-- 03-api-ui: UNIFY done (03-01-SUMMARY.md). FastAPI serves all eight contract endpoints plus
-  web/ at "/"; verified offline and against a running live server on NIM.
-- 04-eval-qa: pytest suite done (QA subagent). The 300-scenario + 50 red-team evaluation and
-  docs/EVAL_REPORT.md are being written by the eval subagent (eval/scenarios.py landed).
-- 05-ship: README.md and docs/SHIP_CHECKLIST.md delivered (they still describe phases 02-04 as
-  "landing"; update once eval numbers exist). Secret scan + commit + push pending.
-- 06-case-study: draft done (CASE_STUDY.md ~5.8k words, needs trimming to ~3.5k; PITCH_SCRIPT.md
-  with 12 judge Q&As). It adds a planned control (capped answer influence), reads the pilot at
-  day 75, flags power at ~70%, and flags the data-localisation gap.
+- 02-agent-core: UNIFY done (02-01-SUMMARY.md). Guardrail G1-G7, signals, log-odds agent, decision
+  policy, hash-chained audit, pytest suite. Live NIM check: 2.5-3.7 s end to end, block_and_alert.
+- 03-api-ui: UNIFY done (03-01-SUMMARY.md). FastAPI serves all eight contract endpoints plus web/ on
+  one origin; verified offline, on a live server and in a real (headless Chrome) browser walkthrough.
+- 04-eval-qa: UNIFY done (04-01-SUMMARY.md). 89 passed / 1 skipped offline. Evaluation MEASURED:
+  scam detection 149/150 (99.3%), genuine released 148/150 (98.7%), false blocks 2/150 (1.3%),
+  guardrail 33/33 and 17/17 benign, 1.57 turns mean, 19 ms per offline check. Worst classes 96.7%
+  and 93.3%; docs/EVAL_REPORT.md analyses each failure turn by turn.
+- 05-ship: IN PROGRESS (05-01-SUMMARY.md). README, SHIP_CHECKLIST, API contract notes, secrets scan,
+  public repo, fresh-clone run and browser verification are done. The demo video, the Paytm
+  screenshot and the submission form are the user's.
+- 06-case-study: draft done (CASE_STUDY.md; §4.3 now carries the MEASURED numbers). Appendix C links
+  the independent fact check.
+- 07-hardening: not started (rehearsal x3, offline venue plan in docs/SHIP_CHECKLIST.md §6).
 
-- Repo: PRIVATE https://github.com/gopanihitansh5-collab/kavach. It must be made accessible to
-  judges before submitting (public, or collaborator access). **Not flipped yet: this needs the
-  user's explicit go-ahead because it publishes the full history.**
-- Harness v2.0: verified byte-identical to Project50/Master harness (31 files, 789,858 bytes).
+- Repo: **PUBLIC** https://github.com/gopanihitansh5-collab/kavach (flipped 15 Dec 2026; anonymous
+  API returns private: false). Commits 0ec980c (backend) and 5b14f9e (eval + docs) pushed.
+- Harness v2.0: byte-identical to Project50/Master harness (31 files, 789,858 bytes); an independent
+  audit is in docs/HARNESS_AUDIT.md (23 of 29 prompts lack a stop condition per phase; fixes listed).
 
 ## Decisions
-- D1 logistic regression for explainability (01). D2 synthetic data made realistic, AUC 0.937 (01).
-- D4 LLMs never decide. They extract signals and phrase questions; the posterior math and the
-  code guardrail decide.
-- D5 Primary LLM is NIM nemotron-3.5-lightning with thinking off. Chain: inkling-2-mini, then
-  DeepSeek via TokenRouter, then offline templates.
-- D6 v1 languages are Hindi and English only.
-- D7 PAUL is followed by hand in .paul/ (npx installer not run).
-- D8-D12 (phase 02): fixed explainable signal weights; the decision sentence is deterministic;
-  LLM questions are only accepted if they are real, in-script questions; guardrail is
-  clause-aware; the httpx client follows the active event loop.
+- D1 logistic regression for explainability (01). D2 synthetic data, AUC 0.937 (01).
+- D4 LLMs never decide; they extract signals and phrase questions.
+- D5 NIM nemotron-3.5-lightning (thinking off) -> inkling-2-mini -> DeepSeek/TokenRouter -> templates.
+- D6 v1 languages Hindi + English. D7 PAUL followed by hand in .paul/.
+- D8 fixed, explainable signal weights in one table.
+- D9 the decision sentence is a deterministic table, not an LLM output.
+- D10 an LLM question is only accepted if it is a real question, in the requested script, <= 45 words
+  and does not start with a yes/no answer.
+- D11 guardrail is clause-aware, distinguishes strong from weak negation and handles post-verbal
+  Hindi negation.
+- D12 httpx client follows the active event loop.
+- D13 the "you know the payee" credit is x0.4 while a caller is instructing the payment (the
+  "family friend" scam cover story).
+- D14 a bare yes/no only answers topics whose question is a yes/no question.
+- D15 risk reasons are returned in Hindi or English with the request's lang.
+- D16 Monid was used only as a build-time research tool (fact check); the product has no dependency
+  on it.
 
 ## Blockers / needs user
-- Paytm referral task screenshot (user only).
-- **Make the GitHub repo public (or add judges as collaborators)** before the 16 Dec deadline.
-- Recording the demo video and uploading it to Google Drive (phase 05).
-- Rehearsal x3 with the network on and with KAVACH_OFFLINE=1.
+- Record the demo video and upload it to Google Drive with link access.
+- Paytm referral task screenshot.
+- Submit the form before 16 Dec 23:59 and keep the confirmation.
+- Rehearse the 5-minute script at least twice, once with KAVACH_OFFLINE=1.
 
 ## Deferred
-- Marathi/Tamil, PII redaction with gliner2-pii, the safety-guard second layer, real Indic
-  ASR/TTS (Bhashini/Sarvam/Riva), and a demo preset that ends in "hold".
+- Marathi/Tamil, PII redaction, the safety-guard second layer, real Indic ASR/TTS, a demo preset that
+  ends in "hold", and a "third party claims to know your family" signal.

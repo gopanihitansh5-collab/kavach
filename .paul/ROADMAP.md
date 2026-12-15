@@ -7,8 +7,8 @@
 | 01 | foundation | Repo, config, multi-provider LLM client, explainable risk model on synthetic data | Claude | UNIFY done |
 | 02 | agent-core | Voice-check agent (signal extraction + log-odds), guardrail, decision policy, hash-chained audit | Lead + QA subagent | UNIFY done |
 | 03 | api-ui | FastAPI endpoints per docs/API_CONTRACT.md, static serving, integration with web/ | Lead + frontend subagent | UNIFY done |
-| 04 | eval-qa | 300 synthetic scenarios (detection, false alarms, latency), 50 red-team guardrail cases, pytest suite, docs/EVAL_REPORT.md | QA + eval subagents | pytest done; eval in progress |
-| 05 | ship | README, .env.example, secret scan, public GitHub repo, demo video script -> user records -> Drive link, form submitted | Lead + user | in progress (repo still private) |
+| 04 | eval-qa | 300 synthetic scenarios (detection, false alarms, latency), 50 red-team guardrail cases, pytest suite, docs/EVAL_REPORT.md | QA + eval subagents | UNIFY done |
+| 05 | ship | README, .env.example, secret scan, public GitHub repo, demo video script -> user records -> Drive link, form submitted | Lead + user | repo public + code shipped; video and form are the user's |
 
 **M1 exit criteria:** demo runs end to end from a fresh clone with only NVIDIA_API_KEY, and also
 with no keys (offline mode). The video shows a genuine payment, a scam caught by voice, and the

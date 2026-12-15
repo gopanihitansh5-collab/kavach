@@ -275,6 +275,7 @@ Read this before quoting anything from the demo. **Build status on 15 December 2
 - [docs/API_CONTRACT.md](docs/API_CONTRACT.md) — the eight endpoints and their exact shapes.
 - [docs/EVAL_REPORT.md](docs/EVAL_REPORT.md) — the offline evaluation, with every number labelled MEASURED and the failures analysed.
 - [docs/FACT_CHECK.md](docs/FACT_CHECK.md) — independent verification of the external figures used in the pitch.
+- [docs/HARNESS_AUDIT.md](docs/HARNESS_AUDIT.md) — independent conformance audit of the prompt library in `harness/`.
 - [docs/SHIP_CHECKLIST.md](docs/SHIP_CHECKLIST.md) — submission checklist with evidence status for every item.
 - [.paul/PROJECT.md](.paul/PROJECT.md) — scope, API inventory (which provider models were actually verified), constraints.
 

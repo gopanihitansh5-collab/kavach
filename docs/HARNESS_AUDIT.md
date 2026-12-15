@@ -6,7 +6,7 @@ Evidence labels used below: **VERIFIED** = read at the cited line in the cited f
 
 ## 1. Verdict
 
-The 26 numbered prompts are strongly conformant on structure, templates, gates, metrics, handoff and safety. The operating procedure is not finished: **23 of 29 prompt files give fewer stop conditions than phases, and 4 give none at all** (spec line 23 requires a stop condition per phase). The three long-form frameworks are outside the mandatory 18-heading contract (spec lines 3 and 12), while `00_INDEX.txt` and `00_README_How_to_Use.txt` claim universal conformance and never list them.
+The 26 numbered prompts are strongly conformant on structure, templates, gates, metrics, handoff and safety. The operating procedure is not finished: **23 of 29 prompt files fall short of one stop condition per phase, and 4 give none at all** (spec line 23 requires a stop condition per phase). The three long-form frameworks are outside the mandatory 18-heading contract (spec lines 3 and 12), while `00_INDEX.txt` and `00_README_How_to_Use.txt` claim universal conformance and never list them.
 
 Per-file verdicts: **4 PASS**, **20 PASS with partials**, **5 FAIL** (12 API, 15 Cybersecurity, and the three long-form frameworks). Cell totals across 14 dimensions × 29 files: 369 PASS, 27 PARTIAL, 10 FAIL.
 
@@ -63,8 +63,8 @@ Legend: **P** = pass, **!** = partial, **F** = fail. `Proc` shows phases / numbe
 | 24 | 24 Agent_Orchestration | P | P | P 7/16 | ! 3/7 | 8 | P 5 | P | 12 | P | P | P | P 24.4 | P | PASS* |
 | 25 | 25 Independent_Audit | P | P | P 8/24 | ! 2/8 | 8 | P 4 | P | 12 | P | P | P | ! 32.3 | P | PASS* |
 | 26 | 26 Continuous_Improvement | P | P | P 9/25 | ! 1/9 | 7 | P 4 | P | 12 | P | P | P | ! 31.1 | P | PASS* |
-| 27 | L1 Grand_Project_Blueprint (long form) | F | P | ! phases, unnumbered | F 0 | 12 | P 7 | P | 12 | P | P | P | P 59.1* | P | FAIL |
-| 28 | L2 SystemDesign (long form) | F | P | ! 9 phases, unnumbered | F 0 | 5 | P 6 | P | 12 | P | P | P | P 46.4* | P | FAIL |
+| 27 | L1 Grand_Project_Blueprint (long form) | F | P | ! 10-step loop, no phases | F 0 | 12 | P 7 | P | 12 | P | P | P | P 59.1* | P | FAIL |
+| 28 | L2 SystemDesign (long form) | F | P | ! 9 phases, unnumbered | F 0/9 | 5 | P 6 | P | 12 | P | P | P | P 46.4* | P | FAIL |
 | 29 | L3 Universal_AI_System_Architecture (long form) | F | P | ! 9 phases, unnumbered | ! 1/9 | 8 | P 5 | P | 12 | P | P | P | P 43.6* | P | FAIL |
 
 `*` in the Size column: the spec exempts "long top-level blueprints" from 12–25 KB (line 42), so these are not sized as failures.
@@ -77,7 +77,7 @@ Spec line 23 requires the procedure to have "numbered phases ... each with concr
 - **23 files do not**; the stop-state count is below the phase count. Two extreme cases:
   - `12_API_and_Integration_Engineering.txt`, §5 lines 42–70: 7 phases, 16 numbered steps, **0 stop conditions**. Nothing tells the agent when inventory/contract design is "done enough" to proceed.
   - `15_Cybersecurity_and_Threat_Intelligence.txt`, §5 lines 44–90: 6 phases, 22 steps, **0 stop conditions**. The nearest gate is line 49 ("No authorisation -> passive review only"), which is a boundary, not a phase stop.
-- **4 files contain no stop condition at all**: 12, 15, L1, L2. L3 has one stop rule for nine phases (line 687).
+- **4 files contain no stop condition at all**: 12, 15, L1, L2. L3 has one stop rule for nine phases (line 687). L2's only occurrence of the word is line 760, "Do not stop after producing a project analysis or a static architecture diagram" — an anti-quit instruction, not a gate.
 - Long procedures with a single gate: 26 (9 phases; one stop at line 67), 22 (8 phases; one at line 90), 21 (7 phases; one at line 71), 08/09/10/11/16/17/18/23 (one each), L3 (9 phases; line 687).
 - Contrast: 19 has 3 stop statements for 7 phases (lines 66, 92–93) and is the closest of the non-conformers.
 
@@ -114,9 +114,9 @@ Honourable mentions (not top 5): 25 at 32.3 KB and 26 at 31.1 KB are 29% and 24%
 - **ROLE vs MISSION:** distinct everywhere; 10 uses role "you are an accessibility specialist..." (line 8) and mission "identify barriers and make the product operable..." (line 14); word-overlap 0.017–0.10.
 - **Templates:** 5–12 fill-in templates per file (all ≥3), e.g. 13 has 9 (TEMPLATE 7.1–7.9, lines 105–154).
 - **Anti-patterns:** 10–12 per file, every item carries a fix (e.g. 10 lines 139–149; 01 lines 1453–1464).
-- **Gates:** 4–7 Given/When/Then ACs in §8 and 12–15 quick-start boxes in §18, all within the 10–15 requirement.
+- **Gates:** 4–7 Given/When/Then ACs per file (§8 in the 26 numbered prompts) and 12–15 quick-start boxes, all within the 10–15 requirement.
 - **Metrics:** every file labels both leading and lagging indicators (e.g. 10 lines 132–135).
-- **PAUL / multi-agent / handoff:** present in all 29; §13 always names PROJECT.md, ROADMAP.md, STATE.md, PLAN and SUMMARY and closes with UNIFY; §12 always names inputs, outputs and the package contents (e.g. 10 line 169).
+- **PAUL / multi-agent / handoff:** present in all 29; §13 (or its long-form equivalent) always names PROJECT.md, ROADMAP.md, STATE.md, PLAN and SUMMARY and closes with UNIFY; the handoff section always names inputs, outputs and the package contents (e.g. 10 line 169).
 - **Safety (line 45):** no credential-shaped string in any of the 31 files (scan for `sk-`, `AKIA`, `Bearer`, `api_key=`, `password=`; only placeholders such as `<DB_PASSWORD_FROM_SECRET_STORE>` at L3 line 867). Every "bypass/approval" hit is a prohibition, e.g. 24 line 331 "never bypass approvals"; 15 line 42 "never its value". No instruction to skip approvals, exfiltrate data or embed credentials was found.
 
 ## 8. Five concrete fixes
@@ -129,6 +129,6 @@ Honourable mentions (not top 5): 25 at 32.3 KB and 26 at 31.1 KB are 29% and 24%
 
 ## 9. Method, reproducibility and limits
 
-Checks were mechanical on the raw text: section headings were matched as `^N. TITLE` followed by a `-----` rule; stop conditions were counted as occurrences of `stop` inside §5; anti-patterns as numbered items in §10; templates as `TEMPLATE`/`Tn` labels in §7; ACs as `Given`/When/Then sequences in §8; sizes from filesystem bytes. The long-form files were additionally scanned for the 18 heading texts (0 matches each) and for equivalent sections by name.
+Checks were mechanical on the raw text: section headings were matched as `^N. TITLE` followed by a `-----` rule; stop conditions were counted as occurrences of `stop` inside §5 (or inside the execution section of the long-form files) and then screened by hand to remove non-gates (e.g. L2 line 760); anti-patterns as numbered items in §10; templates as `TEMPLATE`/`Tn` labels in §7; ACs as `Given`/When/Then sequences in §8; sizes from filesystem bytes. The long-form files were additionally scanned for the 18 heading texts (0 matches each) and for equivalent sections by name.
 
-Limits (ASSUMED unless stated): mechanical counts do not judge whether prose is good, only whether the required element exists; "stop" detection is lexical, so a phase that gates with different wording could be undercounted — I manually read §5 of 02, 12, 15, 19, 21, 22, 25, 26 to confirm. The audit does not execute any prompt or test agent behaviour, and does not assess factual accuracy of domain examples. All numbers are as of 2026-12-15; file bytes were read directly. No secret value was printed, stored or copied during the audit.
+Limits (ASSUMED unless stated): mechanical counts do not judge whether prose is good, only whether the required element exists; "stop" detection is lexical, so a phase that gates with different wording could be undercounted — I read §5 of 12 and 15 in full and spot-checked the stop and zero-stop lines of 02, 19, 21, 22, 25 and 26 to confirm. The audit does not execute any prompt or test agent behaviour, and does not assess factual accuracy of domain examples. All numbers are as of 2026-12-15; file bytes were read directly. No secret value was printed, stored or copied during the audit.

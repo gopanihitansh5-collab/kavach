@@ -76,6 +76,7 @@ PAYEES: dict[str, PayeeProfile] = {
         PayeeProfile("rohit.sharma@oksbi", "Rohit Sharma (son)", 2100, 2, 0, False, True),
         PayeeProfile("msedcl.bill@ptybl", "MSEDCL Electricity", 4000, 900, 0, True, True),
         PayeeProfile("landlord.patil@okhdfc", "Suresh Patil", 1800, 1, 0, False, True),
+        PayeeProfile("rohit.k.new@okhdfc", "Rohit Kumar", 4, 1, 0, False, False),
         PayeeProfile("rbi.safe.acct9@okaxis", "Safe Custody Account", 2, 31, 3, False, False),
         PayeeProfile("kyc.update.help@ybl", "KYC Update Desk", 5, 57, 6, False, False),
         PayeeProfile("task.rewards77@ibl", "Daily Task Rewards", 9, 140, 4, False, False),
@@ -188,6 +189,13 @@ class RiskModel:
                 continue
             up, down = LABELS[f]
             reasons.append({"feature": f, "label": (up if c > 0 else down).format(**raw), "contribution": round(c, 2)})
+        # ISSUE-1: the "mule pattern" wording only makes sense for a payee with many
+        # unrelated payers. A normal small merchant with 1-6 payers must not be labelled
+        # as a mule, even if the feature nudges the score up slightly.
+        reasons = [
+            r for r in reasons
+            if not (r["feature"] == "payee_distinct_payers_24h" and payee.distinct_payers_24h < 10)
+        ]
         reasons.sort(key=lambda r: -r["contribution"])
         return {"risk_score": round(p, 4), "logit": round(logit, 3), "band": band(p),
                 "reasons": [r for r in reasons if r["contribution"] > 0][:6] or reasons[:3],

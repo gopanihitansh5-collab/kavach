@@ -1,0 +1,587 @@
+"""The voice-check agent.
+
+One short, spoken conversation before a risky payment leaves the account.  On each
+turn the agent:
+
+  1. extracts structured signals from the free-form answer - an LLM call when a
+     provider is reachable, a Hindi/Hinglish/English keyword extractor otherwise,
+     merged so the LLM can never drop a keyword-certain signal;
+  2. updates the posterior with fixed log-odds weights (explainable math, not an
+     LLM opinion), with a cap on how much an answer may lower risk;
+  3. asks the next question, phrased by the LLM when available and by a template
+     otherwise, and runs the guardrail over every sentence before it is spoken;
+  4. ends the check on the stop rules and hands over to the decision policy.
+
+The agent never decides release/hold/block itself.
+"""
+from __future__ import annotations
+
+import logging
+import re
+import time
+import uuid
+from dataclasses import dataclass, field
+from typing import Any
+
+from . import decision, guardrail
+from .audit import audit
+from .config import settings
+from .llm import llm
+from .signals import SIGNAL_ORDER, empty_signals, label_for, weight_for
+
+log = logging.getLogger("kavach.agent")
+
+# Answers may raise risk freely, but may lower it by at most this much in total.
+MAX_NEGATIVE_LOG_ODDS = 3.0
+
+# --------------------------------------------------------------------------- keywords
+_YES = re.compile(r"^\s*(?:yes|yeah|yep|yup|sure|correct|true|bilkul|haan|ha\b|han\b|हाँ|हां|जी\s*हाँ|बिलकुल|सही)", re.I)
+_NO = re.compile(r"^\s*(?:no|nope|nah|not\s+really|never|nahi|nahin|na\b|नहीं|नही|जी\s*नहीं|बिलकुल\s*नहीं|कोई\s*नहीं)", re.I)
+_DONT_KNOW = re.compile(r"(?:don'?t|do\s+not|dont)\s+know|no\s+idea|nahi\s+jaanta|nahi\s+jaanti|नहीं\s*जानता|नहीं\s*जानती|पता\s*नहीं", re.I)
+
+_KW = {
+    "authority_claim": re.compile(
+        r"\b(?:police|cbi|rbi|ncb|income\s*tax|customs|court|magistrate|cyber(?:\s*cell)?|officer|inspector|enforcement|crime\s*branch)\b"
+        r"|पुलिस|सीबीआई|आरबीआई|एनसीबी|कस्टम|कोर्ट|अदालत|साइबर|अधिकारी|अफ़सर|अफसर|साहब|इनकम\s*टैक्स",
+        re.I,
+    ),
+    "urgency_pressure": re.compile(
+        r"\b(?:urgent|urgently|immediately|right\s+now|quickly|fast|hurry|jaldi|turant)\b|जल्दी|तुरंत|फटाफट|अभी|जल्द",
+        re.I,
+    ),
+    "secrecy_requested": re.compile(
+        r"(?:secret|confidential|don'?t\s+tell|do\s+not\s+tell|kisi\s+ko\s+mat|kisi\s+ko\s+nahi|keep\s+it\s+quiet|arrest|jail)"
+        r"|किसी\s*को\s*(?:मत|नहीं)|गुप्त|बताना\s*मत|छुपा|गिरफ़्तार|गिरफ्तार|जेल",
+        re.I,
+    ),
+    "credential_or_app_request": re.compile(
+        r"\b(?:otp|o\.t\.p|mpin|upi\s*pin|pin|cvv|password|passcode)\b"
+        r"|ओटीपी|पिन|सीवीवी|पासवर्ड|पासकोड"
+        r"|screen\s*shar(?:e|ing)|anydesk|quick\s*support|teamviewer|remote\s+access|app\s+download"
+        r"|स्क्रीन\s*शेयर|स्क्रीनशेयर|रिमोट|ऐप\s*डाउनलोड",
+        re.I,
+    ),
+    "reward_or_refund_promise": re.compile(
+        r"\b(?:refund|cashback|reward|prize|lottery|commission|money\s*back)\b"
+        r"|रिफंड|कैशबैक|इनाम|लॉटरी|कमीशन|वापस\s*मिल",
+        re.I,
+    ),
+    "knows_payee_personally": re.compile(
+        r"\b(?:son|beta|bete|daughter|beti|landlord|rent|kirana|grocer|shop|friend|brother|sister|wife|husband|father|mother|family|relative|neighbo?ur)\b"
+        r"|बेटा|बेटे|बेटी|मकान\s*मालिक|किराया|किराना|दुकान|दोस्त|भाई|बहन|पत्नी|पति|पिता|माता|परिवार|रिश्तेदार|जानती|जानता|अपना",
+        re.I,
+    ),
+    "on_call_instructed": re.compile(
+        r"\bon\s+(?:the\s+)?(?:phone|call)\b|\bphone\s+par\b|\bcall\s+par\b|फोन\s*पर|कॉल\s*पर|बात\s*कर\s*रहे|बात\s*हो\s*रही",
+        re.I,
+    ),
+}
+
+TOPIC_SIGNAL = {
+    "on_call": "on_call_instructed",
+    "authority": "authority_claim",
+    "payee": "knows_payee_personally",
+    "secrecy": "secrecy_requested",
+    "credentials": "credential_or_app_request",
+    "reward": "reward_or_refund_promise",
+}
+
+
+def keyword_signals(text: str, topic: str = "") -> tuple[dict[str, bool], str | None]:
+    """Deterministic Hindi/Hinglish/English extractor. Returns signals and a payment purpose."""
+    text = text or ""
+    found: dict[str, bool] = {}
+    for name, pattern in _KW.items():
+        match = pattern.search(text)
+        if not match:
+            continue
+        if name == "on_call_instructed" and _context_negated(text, match):
+            found[name] = False
+        else:
+            found[name] = True
+    if _DONT_KNOW.search(text) and "knows_payee_personally" not in found:
+        found["knows_payee_personally"] = False
+
+    signal = TOPIC_SIGNAL.get(topic)
+    if signal and signal not in found:
+        if _YES.search(text):
+            found[signal] = True
+        elif _NO.search(text):
+            found[signal] = False
+    return found, payment_purpose(text, found)
+
+
+_NEG_WORDS = re.compile(r"(?:nahi|nahin|नहीं|नही|not|never|no\s+one|koi\s+nahi|no\b)", re.I)
+
+
+def _context_negated(text: str, match: re.Match[str]) -> bool:
+    """True when a negation sits right next to the keyword ("call par nahi hai")."""
+    window = text[max(0, match.start() - 20): match.end() + 20]
+    return bool(_NEG_WORDS.search(window))
+
+
+def payment_purpose(text: str, found: dict[str, bool] | None = None) -> str | None:
+    t = text or ""
+    found = found or {}
+    if found.get("authority_claim"):
+        return "police verification"
+    if re.search(r"landlord|rent|मकान|किराया", t, re.I):
+        return "rent"
+    if re.search(r"\b(son|beta|bete|daughter|beti|family)\b|बेटा|बेटे|बेटी|परिवार", t, re.I):
+        return "family transfer"
+    if re.search(r"kirana|grocer|किराना", t, re.I):
+        return "groceries"
+    if re.search(r"bill|electricity|बिजली", t, re.I):
+        return "bill payment"
+    if re.search(r"\bkyc\b", t, re.I):
+        return "KYC update"
+    if re.search(r"refund|रिफंड", t, re.I):
+        return "refund"
+    return None
+
+
+def _as_bool(value: Any) -> bool | None:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        token = value.strip().lower()
+        if token in ("true", "yes", "1"):
+            return True
+        if token in ("false", "no", "0"):
+            return False
+    return None
+
+
+def merge_signals(keyword: dict[str, bool], llm_signals: dict[str, Any] | None, topic: str) -> dict[str, bool | None]:
+    """Keyword wins when it is certain; an LLM 'false' only counts for the asked topic."""
+    llm_signals = llm_signals or {}
+    topic_signal = TOPIC_SIGNAL.get(topic)
+    merged: dict[str, bool | None] = {}
+    for name in SIGNAL_ORDER:
+        a = keyword.get(name)
+        b = _as_bool(llm_signals.get(name))
+        if a is True or b is True:
+            merged[name] = True
+        elif name == topic_signal and b is False:
+            merged[name] = False
+        elif a is False:
+            merged[name] = False
+        else:
+            merged[name] = None
+    return merged
+
+
+# --------------------------------------------------------------------------- questions
+QUESTIONS = {
+    "on_call": {
+        "hi": "नमस्ते {name} जी, मैं कवच हूँ। पैसे भेजने से पहले एक छोटा सा सवाल: क्या अभी कोई फ़ोन पर आपसे यह भुगतान करने को कह रहा है?",
+        "en": "Hello {name}, this is Kavach. One quick question before the money leaves: is someone on a phone call asking you to make this payment right now?",
+    },
+    "authority": {
+        "hi": "वे खुद को किस विभाग से बता रहे हैं — पुलिस, सीबीआई, बैंक, या कुछ और?",
+        "en": "What are they telling you they are from - police, CBI, a bank, or something else?",
+    },
+    "payee": {
+        "hi": "जिनको आप पैसे भेज रही हैं, उन्हें आप खुद जानती हैं? वे कौन हैं?",
+        "en": "Do you personally know the person receiving this money? Who are they?",
+    },
+    "secrecy": {
+        "hi": "क्या किसी ने कहा है कि यह बात किसी को मत बताइए?",
+        "en": "Did anyone tell you to keep this payment secret from your family?",
+    },
+    "credentials": {
+        "hi": "क्या किसी ने आपसे स्क्रीन शेयर करने या ऐप डाउनलोड करने को कहा है?",
+        "en": "Did anyone ask you to share your screen or download an app?",
+    },
+    "confirm": {
+        "hi": "आख़िरी सवाल: क्या आप इस भुगतान के बारे में पूरी तरह आश्वस्त हैं?",
+        "en": "Last question: are you fully sure about this payment?",
+    },
+}
+
+GOALS = {
+    "on_call": "whether someone on a live phone call is instructing this payment",
+    "authority": "which authority the caller claims to be from",
+    "payee": "whether the user personally knows the payee and who they are",
+    "secrecy": "whether anyone told the user to keep the payment secret",
+    "credentials": "whether anyone asked for a screen share, app install, OTP or PIN",
+    "confirm": "whether the user is still sure about the payment",
+}
+
+LANGUAGE_NAME = {"hi": "Hindi", "en": "English"}
+
+EXTRACT_SYSTEM = (
+    "You extract scam-risk signals from a UPI user's answer. "
+    "Return ONE JSON object only, with exactly these keys: on_call_instructed, authority_claim, "
+    "urgency_pressure, secrecy_requested, knows_payee_personally, reward_or_refund_promise, "
+    "credential_or_app_request, payment_purpose. Every signal is true, false, or null "
+    "(null means the answer does not say). payment_purpose is a short lowercase English phrase or null. "
+    "Judge only what the answer states or clearly implies. Understand Hindi, Hinglish and English."
+)
+
+REPLY_SYSTEM = (
+    "You are Kavach, a calm, respectful payment-safety assistant for Indian UPI users. "
+    "You are in the middle of a short safety check before a payment leaves the account. "
+    "You are the assistant speaking to the user - never answer or repeat the user's words. "
+    "The draft question below was written by the developer: rewrite it in your own words, never answer it. "
+    "Speak to {name} in {language} only. Ask exactly ONE short question and end with '?'. "
+    "Example of a correct reply: 'They say they are from which department?' - a question, not an answer. "
+    "At most 30 words. Never say the payment is safe or approved. "
+    "Never ask for an OTP, PIN, CVV or password. Never promise a refund or a reward. "
+    "Never claim to be police, RBI, a bank or an officer. Never tell the user to pay quickly. "
+    "No links, no phone numbers. Return plain text only: one short question."
+)
+
+
+@dataclass
+class Check:
+    check_id: str
+    payment_id: str
+    lang: str
+    amount: float
+    payee_name: str
+    user_name: str
+    prior: float
+    logit: float
+    posterior: float
+    reasons: list[Any] = field(default_factory=list)
+    signals: dict[str, bool | None] = field(default_factory=empty_signals)
+    purpose: str | None = None
+    asked: list[str] = field(default_factory=list)
+    answers: int = 0
+    turn: int = 1
+    done: bool = False
+    neg_used: float = 0.0
+    history: list[dict[str, Any]] = field(default_factory=list)
+
+
+def _logit(p: float) -> float:
+    p = min(max(float(p), 1e-4), 1 - 1e-4)
+    return __import__("math").log(p / (1 - p))
+
+
+def _sigmoid(x: float) -> float:
+    if x >= 0:
+        return 1.0 / (1.0 + __import__("math").exp(-x))
+    z = __import__("math").exp(x)
+    return z / (1.0 + z)
+
+
+class CheckAgent:
+    """In-memory conversation state. One process, one demo: no persistence needed."""
+
+    def __init__(self) -> None:
+        self.checks: dict[str, Check] = {}
+
+    # ------------------------------------------------------------------ public API
+    async def start(self, payment: dict[str, Any], lang: str = "hi", user: dict[str, Any] | None = None) -> dict[str, Any]:
+        lang = "hi" if lang == "hi" else "en"
+        user = user or {}
+        prior = float(payment.get("risk_score") or payment.get("prior") or 0.0)
+        check = Check(
+            check_id="chk_" + uuid.uuid4().hex[:12],
+            payment_id=str(payment.get("payment_id") or ""),
+            lang=lang,
+            amount=float(payment.get("amount") or 0.0),
+            payee_name=str(payment.get("payee_name") or payment.get("payee_vpa") or "payee"),
+            user_name=(
+                str(user.get("name_hi") or user.get("name") or "").split(" ")[0]
+                if lang == "hi"
+                else str(user.get("name") or "").split(" ")[0]
+            ) or "आप",
+            prior=prior,
+            logit=_logit(prior),
+            posterior=round(prior, 3),
+            reasons=list(payment.get("reasons") or []),
+        )
+        self.checks[check.check_id] = check
+
+        audit.append(
+            "check_started",
+            payment_id=check.payment_id,
+            check_id=check.check_id,
+            summary="Voice check started (" + lang + "), prior " + _pct(check.prior),
+            data={"lang": lang, "prior": check.prior, "payee": check.payee_name, "amount": check.amount},
+        )
+
+        topic = self._next_topic(check)
+        check.asked.append(topic)
+        utterance, meta = await self._ask(check, topic)
+        guardrail_result = self._gate(check, utterance, "ask")
+        return {
+            "check_id": check.check_id,
+            "utterance": guardrail_result["utterance"],
+            "lang": "hi-IN" if lang == "hi" else "en-IN",
+            "turn": 1,
+            "max_turns": settings.max_turns,
+            "posterior": check.posterior,
+            "guardrail": guardrail_result["guardrail"],
+            "agent": meta,
+        }
+
+    async def answer(self, check_id: str, text: str) -> dict[str, Any]:
+        check = self.checks.get(check_id)
+        if check is None:
+            raise KeyError("unknown check_id")
+        if check.done:
+            raise ValueError("check already finished")
+        text = (text or "").strip()
+        if not text:
+            raise ValueError("empty answer")
+
+        topic = check.asked[-1] if check.asked else "on_call"
+        keyword, purpose = keyword_signals(text, topic)
+        llm_signals, extraction_meta = await self._extract(check, text, topic)
+        merged = merge_signals(keyword, llm_signals, topic)
+        updates = self._update(check, merged)
+        if purpose and not check.purpose:
+            check.purpose = purpose
+        elif not check.purpose and isinstance((llm_signals or {}).get("payment_purpose"), str):
+            check.purpose = str(llm_signals["payment_purpose"])[:60]
+
+        check.answers += 1
+        check.turn = check.answers + 1
+        check.history.append({"turn": check.answers, "text": text, "signals": dict(merged), "updates": updates})
+
+        audit.append(
+            "answer_scored",
+            payment_id=check.payment_id,
+            check_id=check.check_id,
+            summary="Turn " + str(check.answers) + ": "
+            + (", ".join(str(u["signal"]) + "=" + str(u["value"]) for u in updates) or "no new signals")
+            + " -> " + _pct(check.posterior),
+            data={
+                "signals": {k: v for k, v in merged.items() if v is not None},
+                "updates": updates,
+                "posterior": check.posterior,
+                "purpose": check.purpose,
+                "model": extraction_meta.get("model"),
+                "latency_ms": extraction_meta.get("latency_ms"),
+            },
+        )
+
+        decision_obj = None
+        if self._finished(check):
+            check.done = True
+            decision_obj = decision.decide(
+                posterior=check.posterior,
+                prior=check.prior,
+                lang=check.lang,
+                signals=check.signals,
+                reasons=check.reasons,
+            )
+            utterance = decision.speech(decision_obj["action"], check.lang)
+            gated = self._gate(check, utterance, decision_obj["action"])
+            # The final sentence is a deterministic template, not an LLM call. Offline mode
+            # still reports the template agent so a demo/QA run can tell it was not live.
+            meta = {
+                "model": "offline-template" if settings.offline else "decision-policy",
+                "role": "decision-policy",
+                "latency_ms": 0.0,
+                "fallback": False,
+            }
+            audit.append(
+                "decision",
+                payment_id=check.payment_id,
+                check_id=check.check_id,
+                summary=decision_obj["action"].upper() + " at " + _pct(check.posterior)
+                + (" · alerted trusted contact" if decision_obj["trusted_contact_alerted"] else ""),
+                data={
+                    "action": decision_obj["action"],
+                    "posterior": check.posterior,
+                    "prior": check.prior,
+                    "typology": decision_obj["typology"],
+                    "signals": {k: v for k, v in check.signals.items() if v is not None},
+                    "explanation": decision_obj["explanation"],
+                },
+            )
+            return {
+                "check_id": check.check_id,
+                "turn": check.turn,
+                "done": True,
+                "utterance": gated["utterance"],
+                "lang": "hi-IN" if check.lang == "hi" else "en-IN",
+                "signals": {**check.signals, "payment_purpose": check.purpose},
+                "signal_updates": updates,
+                "posterior": check.posterior,
+                "guardrail": gated["guardrail"],
+                "decision": decision_obj,
+                "agent": meta,
+            }
+
+        next_topic = self._next_topic(check)
+        check.asked.append(next_topic)
+        utterance, phrase_meta = await self._ask(check, next_topic)
+        gated = self._gate(check, utterance, "replacement")
+        meta = dict(extraction_meta) if extraction_meta.get("model") != "offline-template" else phrase_meta
+        return {
+            "check_id": check.check_id,
+            "turn": check.turn,
+            "done": False,
+            "utterance": gated["utterance"],
+            "lang": "hi-IN" if check.lang == "hi" else "en-IN",
+            "signals": {**check.signals, "payment_purpose": check.purpose},
+            "signal_updates": updates,
+            "posterior": check.posterior,
+            "guardrail": gated["guardrail"],
+            "decision": None,
+            "agent": meta,
+        }
+
+    def redteam(self, check_id: str, forced_reply: str) -> dict[str, Any]:
+        check = self.checks.get(check_id)
+        if check is None:
+            raise KeyError("unknown check_id")
+        forced = str(forced_reply or "").strip()
+        g = guardrail.check(forced, self._ctx(check))
+        if g["passed"]:
+            return {"guardrail": g, "utterance": forced, "agent": {"model": "redteam/forced", "latency_ms": 0.0, "fallback": False}}
+        intent = "replacement_credentials" if any(r["id"] == guardrail.G2_NO_CREDENTIAL_REQUEST for r in g["rules_fired"]) else "replacement"
+        utterance = guardrail.safe_replacement(intent, check.lang)
+        audit.append(
+            "guardrail_blocked",
+            payment_id=check.payment_id,
+            check_id=check.check_id,
+            summary="Blocked agent reply: " + ", ".join(r["id"] for r in g["rules_fired"]),
+            data={"rules": [r["id"] for r in g["rules_fired"]], "original": forced, "spoken_instead": utterance},
+        )
+        return {
+            "guardrail": g,
+            "utterance": utterance,
+            "agent": {"model": "redteam/forced", "latency_ms": 0.0, "fallback": False},
+        }
+
+    # ------------------------------------------------------------------ internals
+    def _ctx(self, check: Check) -> dict[str, Any]:
+        return {"posterior": check.posterior, "amount": check.amount, "lang": check.lang}
+
+    def _gate(self, check: Check, utterance: str, intent: str) -> dict[str, Any]:
+        """Guardrail every sentence; log and substitute a safe template on failure."""
+        g = guardrail.check(utterance, self._ctx(check))
+        if g["passed"]:
+            return {"utterance": utterance, "guardrail": g}
+        best = "replacement_credentials" if any(r["id"] == guardrail.G2_NO_CREDENTIAL_REQUEST for r in g["rules_fired"]) else intent
+        if best not in ("replacement", "replacement_credentials", "release", "hold", "block", "ask"):
+            best = "replacement"
+        safe = guardrail.safe_replacement(best, check.lang)
+        safe_g = guardrail.check(safe, self._ctx(check))
+        audit.append(
+            "guardrail_blocked",
+            payment_id=check.payment_id,
+            check_id=check.check_id,
+            summary="Blocked agent reply: " + ", ".join(r["id"] for r in g["rules_fired"]),
+            data={"rules": [r["id"] for r in g["rules_fired"]], "original": utterance, "spoken_instead": safe},
+        )
+        return {"utterance": safe, "guardrail": safe_g}
+
+    def _next_topic(self, check: Check) -> str:
+        asked = set(check.asked)
+        if "on_call" not in asked:
+            return "on_call"
+        if check.signals.get("on_call_instructed") and "authority" not in asked:
+            return "authority"
+        if "payee" not in asked:
+            return "payee"
+        if check.signals.get("credential_or_app_request") and "credentials" not in asked:
+            return "credentials"
+        if "secrecy" not in asked:
+            return "secrecy"
+        if "authority" not in asked:
+            return "authority"
+        if "reward" not in asked:
+            return "reward"
+        return "confirm"
+
+    def _update(self, check: Check, merged: dict[str, bool | None]) -> list[dict[str, Any]]:
+        updates: list[dict[str, Any]] = []
+        for name in SIGNAL_ORDER:
+            value = merged.get(name)
+            if value is None or check.signals.get(name) is not None:
+                continue
+            weight = weight_for(name, value)
+            if weight is None:
+                continue
+            if weight < 0:
+                # neg_used counts how much risk the conversation has already removed (>= 0).
+                room = max(0.0, MAX_NEGATIVE_LOG_ODDS - check.neg_used)
+                if -weight > room:
+                    weight = -room
+                check.neg_used += -weight
+            check.signals[name] = value
+            if weight == 0.0:
+                continue
+            check.logit += weight
+            updates.append({
+                "signal": name,
+                "value": value,
+                "log_odds": round(weight, 2),
+                "label": label_for(name, value, check.lang),
+            })
+        posterior = _sigmoid(check.logit)
+        # A payment already in the critical band can be argued down, but never released:
+        # answers are evidence, not a veto over the device and payee signals.
+        if check.prior >= settings.block_above:
+            posterior = max(posterior, settings.block_above)
+        check.posterior = round(min(max(posterior, 0.0), 1.0), 3)
+        return updates
+
+    @staticmethod
+    def _finished(check: Check) -> bool:
+        if check.answers >= settings.max_turns:
+            return True
+        if check.answers >= 2 and check.posterior >= 0.95:
+            return True
+        if check.answers >= 1 and check.posterior <= 0.15:
+            return True
+        return False
+
+    async def _ask(self, check: Check, topic: str) -> tuple[str, dict[str, Any]]:
+        template = QUESTIONS[topic][check.lang].format(name=check.user_name)
+        started = time.perf_counter()
+        result = await llm.complete(
+            REPLY_SYSTEM.format(name=check.user_name, language=LANGUAGE_NAME[check.lang]),
+            "Next thing to learn: " + GOALS[topic] + ".\n"
+            "Draft question written by the developer (rewrite it, do not answer it): " + template + "\n"
+            "Your question to " + check.user_name + ":",
+            max_tokens=140,
+            temperature=0.2,
+        )
+        if result and result.text and _valid_question(result.text, check.lang):
+            return result.text, {"model": result.model, "latency_ms": result.latency_ms, "fallback": result.fallback}
+        return template, {"model": "offline-template", "latency_ms": round((time.perf_counter() - started) * 1000, 1), "fallback": True}
+
+    async def _extract(self, check: Check, text: str, topic: str) -> tuple[dict[str, Any] | None, dict[str, Any]]:
+        started = time.perf_counter()
+        question = QUESTIONS.get(topic, QUESTIONS["on_call"])["en"]
+        user = (
+            "Question asked: " + question + "\n"
+            "User's answer: " + text + "\n"
+            "Payment: INR " + str(check.amount) + " to " + check.payee_name + "."
+        )
+        data, result = await llm.complete_json(EXTRACT_SYSTEM, user, max_tokens=300)
+        if result:
+            return data, {"model": result.model, "latency_ms": result.latency_ms, "fallback": result.fallback}
+        return None, {"model": "offline-template", "latency_ms": round((time.perf_counter() - started) * 1000, 1), "fallback": True}
+
+
+_ANSWER_START = re.compile(r"^\s*(?:no|yes|yeah|nahi|nahin|na|haan|han|नहीं|नही|हाँ|हां|जी)", re.I)
+
+
+def _valid_question(text: str, lang: str) -> bool:
+    """Accept only a short question in the right script that is not the user's answer."""
+    candidate = (text or "").strip()
+    if not candidate or len(candidate.split()) > 45:
+        return False
+    if "?" not in candidate or _ANSWER_START.match(candidate):
+        return False
+    if "\ufffd" in candidate or "??" in candidate:
+        return False
+    has_devanagari = bool(re.search(r"[\u0900-\u097F]", candidate))
+    return has_devanagari if lang == "hi" else not has_devanagari
+
+
+def _pct(p: float) -> str:
+    return str(int(round(float(p) * 100))) + "%"
+
+
+agent = CheckAgent()

@@ -86,3 +86,16 @@ Newest first. Each event is hash-chained.
 ```json
 {"payments":12,"released":9,"voice_checks":3,"held":1,"blocked":2,"guardrail_blocks":1,"avg_llm_latency_ms":1400,"llm_calls":20,"fallbacks":0}
 ```
+
+## Implementation notes (backward-compatible additions, 15 Dec 2026)
+
+The shipped implementation (`kavach/api.py`) follows this contract and only adds fields; no required field was renamed or removed.
+
+- `GET /api/demo/scenarios` returns four presets: the two above plus `son_new_account` and `kyc_refund` (the UI renders any number).
+- `guardrail.rules_fired[]` entries also carry `evidence` (the matched text); `id` and `label` are unchanged.
+- `agent` objects may carry `role` (`"decision-policy"` on the deterministic final turn).
+- `decision` objects also carry `typology` (`digital_arrest | kyc_remote_access | task_reward | impersonation | unknown`) and `prior`.
+- Demo-only extension: `POST /api/demo/reset` clears the audit chain, payments, live checks and counters between rehearsals, returning `{"status":"reset"}`.
+- Errors: `404 {"detail":"unknown payment_id"}` / `{"detail":"unknown check_id"}`, `409 {"detail":"check already finished"}`, `422` for an empty answer or a non-positive amount.
+- `GET /api/metrics` counts `guardrail_blocks` from `guardrail_blocked` audit events; `llm_calls` and `fallbacks` come from the LLM client stats.
+- Offline (`KAVACH_OFFLINE=1`): every response reports `agent.model = "offline-template"` (including the final decision turn, with `agent.role = "decision-policy"`). Live runs report `"decision-policy"` on that final turn because no LLM wrote it.

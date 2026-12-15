@@ -10,11 +10,13 @@ deterministic fallback, so the product keeps working without any LLM.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
 import time
 from dataclasses import dataclass, field
+from typing import Any
 
 import httpx
 
@@ -63,7 +65,8 @@ class LLMClient:
     def __init__(self) -> None:
         self.stats = LLMStats()
         self._cooldown: dict[str, float] = {}
-        self._http = httpx.AsyncClient(timeout=settings.llm_timeout_s)
+        self._http: httpx.AsyncClient | None = None
+        self._http_loop: Any = None
         self.targets: list[_Target] = []
         if settings.nvidia_api_key:
             for m in settings.nim_models:
@@ -74,6 +77,14 @@ class LLMClient:
         if settings.fallback_api_key and settings.fallback_base_url:
             for m in settings.fallback_models:
                 self.targets.append(_Target("fallback", settings.fallback_base_url, settings.fallback_api_key, m))
+
+    def _client(self) -> httpx.AsyncClient:
+        """One pooled client per event loop (recreated after a loop closes, e.g. in tests)."""
+        loop = asyncio.get_running_loop()
+        if self._http is None or self._http.is_closed or self._http_loop is not loop:
+            self._http = httpx.AsyncClient(timeout=settings.llm_timeout_s)
+            self._http_loop = loop
+        return self._http
 
     @property
     def mode(self) -> str:
@@ -138,7 +149,7 @@ class LLMClient:
         }
         started = time.perf_counter()
         try:
-            r = await self._http.post(f"{t.base_url.rstrip('/')}/chat/completions", json=body,
+            r = await self._client().post(f"{t.base_url.rstrip('/')}/chat/completions", json=body,
                                       headers={"Authorization": f"Bearer {t.api_key}"})
             if r.status_code != 200:
                 self._fail(t.name, f"HTTP {r.status_code}")
@@ -163,7 +174,7 @@ class LLMClient:
             "options": {"max_tokens": max_tokens},
         }
         try:
-            r = await self._http.post(f"{settings.agentic_url.rstrip('/')}/v1/orchestrate", json=payload, headers=headers)
+            r = await self._client().post(f"{settings.agentic_url.rstrip('/')}/v1/orchestrate", json=payload, headers=headers)
             data = r.json()
             ex = data.get("execution") or {}
             text = strip_think(ex.get("text") or "")

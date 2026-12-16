@@ -42,7 +42,7 @@ _DONT_KNOW = re.compile(r"(?:don'?t|do\s+not|dont)\s+know|no\s+idea|nahi\s+jaant
 _KW = {
     "authority_claim": re.compile(
         r"\b(?:police|cbi|rbi|ncb|income\s*tax|customs|court|magistrate|cyber(?:\s*cell)?|officer|inspector|enforcement|crime\s*branch)\b"
-        r"|पुलिस|सीबीआई|आरबीआई|एनसीबी|कस्टम|कोर्ट|अदालत|साइबर|अधिकारी|अफ़सर|अफसर|साहब|इनकम\s*टैक्स",
+        r"|पुलिस|पूलिस|सीबीआई|सीबीआय|आरबीआई|आरबीआय|एनसीबी|कस्टम|कोर्ट|अदालत|साइबर|अधिकारी|अफ़सर|अफसर|साहब|इनकम\s*टैक्स",
         re.I,
     ),
     "urgency_pressure": re.compile(

@@ -14,6 +14,9 @@
   scam detection 150/150 (100%), genuine released 150/150 (100%), false blocks 0/150,
   guardrail 33/33 and 17/17 benign, 1.53 turns mean, 15 ms per offline check; biller fix is in-sample
   genuine release (unverified billers); docs/EVAL_REPORT.md analyses each failure turn by turn.
+- 08-voice: optional Pipecat voice agent service (voice/, :8010) with local Whisper + Piper, a
+  strict API (docs/VOICE_API.md) and a redesigned voice page (web/voice.html). Verified in a real
+  browser and with Hindi/English audio round trips; see voice/README.md.
 - 05-ship: IN PROGRESS (05-01-SUMMARY.md). README, SHIP_CHECKLIST, API contract notes, secrets scan,
   public repo, fresh-clone run and browser verification are done. The demo video, the Paytm
   screenshot and the submission form are the user's.

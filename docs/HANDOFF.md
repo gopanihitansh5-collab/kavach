@@ -62,6 +62,10 @@ block, and one genuine payment from a block to a release.
   kept at 25 % and the biller flag is negative, which cleared both utility false blocks. A scam that
   borrows the wording ("Prepaid Task Wallet") was caught while tightening the pattern, so the
   trade-off is documented, not hidden. AUC on a 6k holdout: 0.923 (0.937 before the feature).
+- **Voice agent service.** A separate Pipecat service (voice/, port 8010) runs the same check as a
+  spoken conversation with local Whisper STT and Piper TTS, in Hindi and English, with a strict API
+  (docs/VOICE_API.md) and a redesigned voice-first page (web/voice.html). Verified with audio round
+  trips and a headless-browser run; the text demo is untouched.
 - **Independent checks.** `docs/FACT_CHECK.md` (news check of the ₹805 cr / ₹1,935 cr / RBI-hold /
   Paytm-Q2 / DPDP figures) and `docs/HARNESS_AUDIT.md` (prompt library conformance).
 

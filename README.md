@@ -277,6 +277,7 @@ Read this before quoting anything from the demo. **Build status on 15 December 2
 - [docs/FACT_CHECK.md](docs/FACT_CHECK.md) — independent verification of the external figures used in the pitch.
 - [docs/HARNESS_AUDIT.md](docs/HARNESS_AUDIT.md) — independent conformance audit of the prompt library in `harness/`.
 - [docs/HANDOFF.md](docs/HANDOFF.md) — the build hand-off: what is verified, what is deliberately unfinished, and where to continue.
+- [docs/VOICE_API.md](docs/VOICE_API.md) — strict API for the optional voice agent service (Pipecat + Whisper + Piper). Run `python -m voice.server` and open http://127.0.0.1:8010/.
 - [docs/SHIP_CHECKLIST.md](docs/SHIP_CHECKLIST.md) — submission checklist with evidence status for every item.
 - [.paul/PROJECT.md](.paul/PROJECT.md) — scope, API inventory (which provider models were actually verified), constraints.
 

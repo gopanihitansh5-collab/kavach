@@ -29,7 +29,19 @@ from .session import SCENARIOS, USER, VoiceRegistry
 
 MAX_AUDIO_BYTES = 3 * 1024 * 1024
 
-app = FastAPI(title="Kavach voice agent", version="1.0.0")
+from contextlib import asynccontextmanager
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    # Load Whisper/Piper before serving. It costs ~15-25 s on the first run (model download) and a
+    # few seconds afterwards, but it removes the ~20 s first-turn stall measured when the warm-up
+    # competed with a live request.
+    await services.warm()
+    yield
+
+
+app = FastAPI(title="Kavach voice agent", version="1.0.0", lifespan=_lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:8000", "http://localhost:8000", "http://127.0.0.1:8127"],

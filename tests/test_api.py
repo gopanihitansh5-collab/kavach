@@ -162,6 +162,26 @@ def test_unknown_check_id_returns_404(client):
     assert response.status_code == 404
 
 
+def test_answering_a_finished_check_returns_409(client):
+    payment = assess(client, DIGITAL_ARREST)
+    start = start_check(client, payment["payment_id"], "hi")
+    final = walk_check(client, start["check_id"], start)
+    assert final["done"] is True
+
+    response = client.post("/api/checks/" + start["check_id"] + "/answer", json={"text": "haan"})
+    assert response.status_code == 409, response.text
+
+
+def test_invalid_bodies_return_422(client):
+    empty_answer = client.post("/api/checks/chk_anything/answer", json={"text": ""})
+    assert empty_answer.status_code == 422
+    zero_amount = client.post(
+        "/api/payments/assess",
+        json={"payee_vpa": "someone@okaxis", "payee_name": "Someone", "amount": 0},
+    )
+    assert zero_amount.status_code == 422
+
+
 # --------------------------------------------------------------------------- redteam
 def test_redteam_shows_the_guardrail_blocking_g1(client):
     payment = assess(client, DIGITAL_ARREST)

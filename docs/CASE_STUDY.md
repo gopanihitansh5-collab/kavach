@@ -123,7 +123,7 @@ Payment intent ──► [1] Risk model (explainable logistic, ms)
 Without the AI, Kavach is just a delay. **The AI is what makes it work.**
 
 ### 4.3 What the prototype shows (built for the hackathon)
-- A phone UI with two preset scenarios: a ₹480 genuine grocery payment, and a ₹48,000 "digital arrest" payment to "Safe Custody Account".
+- A phone UI with four preset scenarios: a ₹480 genuine grocery payment, a ₹48,000 "digital arrest" payment to "Safe Custody Account", a ₹15,000 transfer to the son's new account, and a ₹9,999 "KYC refund" with screen sharing.
 - Live risk scoring with the reasons shown.
 - A Hindi or English voice check using browser text-to-speech and speech-to-text.
 - A red-team step that pushes an unsafe agent reply into the conversation, so the audience sees the guardrail block it live.

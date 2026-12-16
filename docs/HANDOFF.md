@@ -14,7 +14,7 @@ measured, what is deliberately unfinished, and where to start next.
 | Public repository | https://github.com/gopanihitansh5-collab/kavach — anonymous API returns `private: false` |
 | Backend | `kavach/`: risk model, LLM chain, signals, agent, guardrail G1–G7, decision policy, SHA-256 chained SQLite audit, FastAPI |
 | API | all 8 endpoints from `docs/API_CONTRACT.md`, static `web/` on the same origin |
-| Tests | `KAVACH_OFFLINE=1 python -m pytest -q` → **92 passed, 1 skipped** (the skip is the opt-in live-LLM test) |
+| Tests | `KAVACH_OFFLINE=1 python -m pytest -q` → **94 passed, 1 skipped** (the skip is the opt-in live-LLM test) |
 | Evaluation | 300 synthetic scenarios + 50 red-team cases → `docs/EVAL_REPORT.md` (every number MEASURED offline) |
 | Live NIM | a full digital-arrest check in **2.5–3.7 s** on `nemotron-3.5-lightning-30b-a3b`, ends `block_and_alert` |
 | Fresh clone | clone → `python app.py` with no `.env` boots offline and serves UI + API; the same 92 tests pass |
@@ -92,7 +92,7 @@ block, and one genuine payment from a block to a release.
 cd D:\Workarea\Desktop\Project50\Kavach
 python app.py                          # http://127.0.0.1:8000 (API + UI)
 
-$env:KAVACH_OFFLINE = "1"; python -m pytest -q        # 92 passed, 1 skipped
+$env:KAVACH_OFFLINE = "1"; python -m pytest -q        # 94 passed, 1 skipped
 $env:KAVACH_OFFLINE = "1"; python eval/run_eval.py    # regenerates eval/results.json
 `@
 

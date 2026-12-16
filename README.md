@@ -81,7 +81,7 @@ One process, five stages. Two hard rules: **the LLMs never make the decision**, 
 payment intent
       │
       ▼
-[1] Risk model ......... kavach/risk.py — logistic regression, 11 features, ~ms
+[1] Risk model ......... kavach/risk.py — logistic regression, 12 features, ~ms
       │  reasons = per-feature log-odds vs a typical genuine payment
       │
       ├── low  ──────────────────────────────────► release (no friction)
@@ -185,11 +185,11 @@ Kavach/
 ├─ app.py                 entry point: FastAPI + uvicorn, serves the API and web/ (phase 03)
 ├─ kavach/
 │  ├─ config.py           settings from env/.env: providers, thresholds, audit path
-│  ├─ risk.py             synthetic generator, logistic-regression risk model, 11 features,
+│  ├─ risk.py             synthetic generator, logistic-regression risk model, 12 features,
 │  │                      per-feature log-odds reasons, demo payee directory
 │  ├─ llm.py              multi-provider LLM client: chain, cooldown, stats, JSON parsing
 │  ├─ api.py              the eight endpoints in docs/API_CONTRACT.md            (phase 03)
-│  ├─ signals.py          seven signals with fixed, explainable log-odds weights
+│  ├─ signals.py          eight signals with fixed, explainable log-odds weights
 │  ├─ agent.py            voice-check state machine, signal extraction, log-odds
 │  ├─ guardrail.py        rules G1–G7 plus safe template fallbacks
 │  ├─ decision.py         release / hold / block, headline, explanation
@@ -207,7 +207,7 @@ Kavach/
 │  ├─ EVAL_REPORT.md      offline evaluation: every number MEASURED, failures analysed
 │  ├─ FACT_CHECK.md       independent check of the external figures in the pitch
 │  └─ SHIP_CHECKLIST.md   submission checklist with per-item evidence status
-├─ tests/                 pytest suite (offline): 89 passed, 1 skipped
+├─ tests/                 pytest suite (offline): 94 passed, 1 skipped
 ├─ eval/                  300 synthetic scenarios + 50 red-team cases + runner, EVAL_REPORT
 ├─ pytest.ini             test paths + pytest-asyncio loop scope
 ├─ .paul/                 PAUL project state: PROJECT, ROADMAP, STATE, phase plans
@@ -225,13 +225,13 @@ Read this before quoting anything from the demo. **Build status on 15 December 2
 
 **Real — verified by reading the code in this repository**
 
-- Explainable risk model: logistic regression over 11 features, trained on a synthetic generator at import, reasons expressed as log-odds against a *typical genuine payment* (`kavach/risk.py`).
+- Explainable risk model: logistic regression over 12 features, trained on a synthetic generator at import, reasons expressed as log-odds against a *typical genuine payment* (`kavach/risk.py`).
 - Multi-provider LLM client with ordered fallback, per-target cooldown, latency and call stats, `think`-block stripping and lenient JSON parsing (`kavach/llm.py`).
 - Configuration and thresholds from environment/`.env`, including the offline switch and the audit DB path (`kavach/config.py`).
 - Static phone UI plus explainability/audit console with no build step, real risk/guardrail/audit/metrics panels and a working red-team control (`web/index.html`, `web/app.js`).
 - Browser voice I/O wrapper over `speechSynthesis` / `SpeechRecognition` (`web/voice.js`).
 - A complete in-browser mock of all eight endpoints, so the UI runs with no backend at all (`web/mock.js`).
-- The explainable signal and decision policy: seven signals with fixed log-odds weights, posterior = sigmoid(logit(prior) + Σ log-odds), release / hold 60 min / block-and-alert thresholds (`kavach/signals.py`, `kavach/agent.py`, `kavach/decision.py`).
+- The explainable signal and decision policy: eight signals with fixed log-odds weights, posterior = sigmoid(logit(prior) + Σ log-odds), release / hold 60 min / block-and-alert thresholds (`kavach/signals.py`, `kavach/agent.py`, `kavach/decision.py`).
 - The guardrail G1–G7 in Hindi and English, with clause-aware negation and an import-time self-check that every safe template passes (`kavach/guardrail.py`).
 - The tamper-evident audit chain: SQLite + sha256 over canonical JSON, newest-first reads and a full `verify()` that fails on any edited row (`kavach/audit.py`).
 - The FastAPI layer: all eight contract endpoints, the static UI on the same origin, and a demo reset (`kavach/api.py`, `app.py`).
@@ -260,7 +260,7 @@ Read this before quoting anything from the demo. **Build status on 15 December 2
 
 | Check | Command | Result |
 |---|---|---|
-| Unit + API suite | `KAVACH_OFFLINE=1 python -m pytest -q` | **89 passed, 1 skipped** (the skip is the opt-in live-provider test) |
+| Unit + API suite | `KAVACH_OFFLINE=1 python -m pytest -q` | **94 passed, 1 skipped** (the skip is the opt-in live-provider test) |
 | Live check, NIM | scripted digital-arrest conversation | start 401–748 ms, answers 774–1377 ms, whole check **2.5–3.7 s**, ends `block_and_alert` |
 | Fresh clone | `git clone` → `python app.py` with no `.env` | server boots in offline mode, UI + all endpoints answer |
 | Secret scan | key-shaped regex over the working tree **and every commit** | no matches; `.env` and `mygithub.txt` never tracked |
@@ -291,6 +291,17 @@ Read this before quoting anything from the demo. **Build status on 15 December 2
 - [docs/VOICE_API.md](docs/VOICE_API.md) — strict API for the optional voice agent service (Pipecat + Whisper + Piper). Run `python -m voice.server` and open http://127.0.0.1:8010/.
 - [docs/SHIP_CHECKLIST.md](docs/SHIP_CHECKLIST.md) — submission checklist with evidence status for every item.
 - [.paul/PROJECT.md](.paul/PROJECT.md) — scope, API inventory (which provider models were actually verified), constraints.
+
+## Licence
+
+- **MIT** for the project: `app.py`, `kavach/`, `web/`, `tests/`, `eval/`, `scripts/` and the docs. See [LICENSE](LICENSE).
+- **GPL-3.0-or-later for `voice/`**, because the optional voice service uses `piper-tts`, which
+  resolves to the GPL fork (the MIT `rhasspy/piper` repository is archived). The full corresponding
+  source is this public repository. See [voice/LICENSE](voice/LICENSE) and
+  [docs/RESEARCH_REGISTER.md](docs/RESEARCH_REGISTER.md) for the licence audit and the sherpa-onnx
+  (Apache-2.0) migration path.
+- Third-party components and their licences (Pipecat BSD-2-Clause, faster-whisper MIT, scikit-learn
+  BSD-3-Clause, and the rest) are listed in the research register.
 
 ## Credits
 

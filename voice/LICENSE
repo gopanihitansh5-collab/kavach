@@ -1,0 +1,19 @@
+The Kavach voice service (this directory) is distributed under the
+GNU General Public License, version 3 or (at your option) any later version
+(GPL-3.0-or-later).
+
+Why: this service uses piper-tts, which is licensed GPL-3.0-or-later
+(OHF-Voice/piper1-gpl). The MIT-licensed rhasspy/piper repository is archived, and
+the PyPI package resolves to the GPL fork. Distributing a combined work with a
+GPL library requires the combined work to be GPL-compatible, so this directory is
+GPL while the rest of Kavach stays MIT. The complete corresponding source is this
+public repository.
+
+The GPL applies to this directory only. The text demo (app.py, kavach/, web/,
+tests/, eval/) does not import piper-tts and remains MIT-licensed.
+
+If you need a permissive voice stack, the migration path is sherpa-onnx
+(Apache-2.0), which can load the same VITS/Piper voice models; it is not wired
+yet (docs/RESEARCH_REGISTER.md, docs/TECHNICAL_DECISIONS.md).
+
+Full GPL-3.0 text: https://www.gnu.org/licenses/gpl-3.0.txt

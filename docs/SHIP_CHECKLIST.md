@@ -65,7 +65,7 @@ python app.py                            # serves the API and web/ on http://127
 | `GET /api/audit` | `chain_valid: true`, five event types present | **VERIFIED** — `chain_valid: true` after 15 events; the tamper test in the suite flips it to false |
 | `GET /api/metrics` | Counters move after each payment; `llm_calls` and `avg_llm_latency_ms` populated in Run A | **VERIFIED** — live run: 4 LLM calls, 603 ms average, 0 fallbacks |
 | UI with no backend at all | `...?mock=1` renders the whole demo | **DOCUMENTED** — `web/mock.js` overrides `window.fetch` for `/api/*` when `mock=1`; not executed by the lead |
-| `pytest` | Green with no network | **VERIFIED** — `89 passed, 1 skipped in 3.3 s`, both in the working tree and in the fresh clone |
+| `pytest` | Green with no network | **VERIFIED** — `94 passed, 1 skipped`, both in the working tree and in the fresh clone |
 
 Record the outcome of each row here before submitting. Do not mark a row VERIFIED from memory of an earlier run.
 
@@ -187,10 +187,10 @@ Recording hygiene:
 |---|---|---|
 | Repository contents | `git ls-files` | @COUNT` tracked files (55 before the backend landed) |
 | Fresh clone | `git clone` from the public URL into the temp folder | `app.py`, API, agent, guardrail, decision, audit, tests, eval all present; `.env`, `mygithub.txt`, `data/audit.db` absent |
-| Fresh clone tests | `KAVACH_OFFLINE=1 python -m pytest -q` | `89 passed, 1 skipped in 3.38 s` |
+| Fresh clone tests | `KAVACH_OFFLINE=1 python -m pytest -q` | `94 passed, 1 skipped` |
 | Fresh clone runtime | `python app.py` (port 8124) | health `offline`, assess `voice_check`, start, answer, audit `chain_valid: true`, UI 200 |
 | Live runtime | `python app.py` (port 8123, NIM key) | health `direct`; the Hindi check was written by `nvidia/nemotron-3.5-lightning-30b-a3b`; turn 1 748 ms, turn 2 1361 ms; blocked at turn 3 |
-| Unit suite | `KAVACH_OFFLINE=1 python -m pytest -q` | `89 passed, 1 skipped in 3.23 s` |
+| Unit suite | `KAVACH_OFFLINE=1 python -m pytest -q` | `94 passed, 1 skipped` |
 | Public visibility | anonymous GitHub API + raw download | `private: false`; README 200 |
 | Ignore rules | `git check-ignore -v .env` and `... mygithub.txt` | `.gitignore:1` and `.gitignore:8` |
 | Secret-shaped strings | regex over the working tree **and every commit** | no matches; no commit adds a key |

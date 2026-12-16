@@ -23,6 +23,9 @@ _VOICES = {
     "en": os.getenv("KAVACH_VOICE_EN", "en_US-amy-medium"),
 }
 WHISPER_MODEL = os.getenv("KAVACH_WHISPER_MODEL", "small")
+# Measured on this machine (Hindi clip): small+default 5.0 s, small+int8 3.2 s, base+int8 0.8 s but
+# the base transcript degraded to romanised Hindi. int8 keeps the small model's accuracy.
+WHISPER_COMPUTE = os.getenv("KAVACH_WHISPER_COMPUTE", "int8")
 PIPER_DIR = Path(os.getenv("KAVACH_PIPER_DIR", str(Path(os.getenv("TEMP", ".")) / "kavach-piper")))
 _INITIAL_PROMPT = {
     "hi": "कवच, UPI, पुलिस, सीबीआई, ओटीपी, पिन, भुगतान, बैंक, फ़ोन, बेटा, दोस्त।",
@@ -42,8 +45,11 @@ def _whisper(lang: str) -> Any:
         if key not in _state:
             _state[key] = WhisperSTTService(
                 model=WHISPER_MODEL,
-                language=Language.HI if lang == "hi" else Language.EN,
-                initial_prompt=_INITIAL_PROMPT.get(lang),
+                compute_type=WHISPER_COMPUTE,
+                settings=WhisperSTTService.Settings(
+                    language=Language.HI if lang == "hi" else Language.EN,
+                    initial_prompt=_INITIAL_PROMPT.get(lang),
+                ),
             )
         return _state[key]
 
@@ -55,7 +61,10 @@ def _piper(lang: str) -> Any:
         key = "tts_" + lang
         if key not in _state:
             PIPER_DIR.mkdir(parents=True, exist_ok=True)
-            _state[key] = PiperTTSService(voice_id=_VOICES[lang], download_dir=PIPER_DIR)
+            _state[key] = PiperTTSService(
+                download_dir=PIPER_DIR,
+                settings=PiperTTSService.Settings(voice=_VOICES[lang]),
+            )
         return _state[key]
 
 
@@ -71,18 +80,52 @@ async def transcribe(pcm16: bytes, lang: str) -> str:
     return text
 
 
+_TTS_CACHE: dict[tuple[str, str], tuple[bytes, int]] = {}
+_TTS_CACHE_MAX = 128
+
+
 async def synthesize(text: str, lang: str) -> tuple[bytes, int]:
-    """Return (pcm16, sample_rate) for the reply in the session language."""
+    """Return (pcm16, sample_rate) for the reply in the session language.
+
+    The agent's questions repeat across sessions, so the last 128 (language, text) pairs are cached;
+    measured: first synthesis ~1.4 s, cached ~0 ms, which matters more than it looks because the
+    decision sentence and every follow-up question are fixed templates.
+    """
     from pipecat.frames.frames import AudioRawFrame
 
-    tts = _piper("hi" if lang == "hi" else "en")
+    key = ("hi" if lang == "hi" else "en", text)
+    cached = _TTS_CACHE.get(key)
+    if cached is not None:
+        return cached
+    tts = _piper(key[0])
     pcm = bytearray()
     rate = 22050
     async for frame in tts.run_tts(text, str(uuid.uuid4())):
         if isinstance(frame, AudioRawFrame):
             pcm.extend(frame.audio)
             rate = int(frame.sample_rate)
-    return bytes(pcm), rate
+    value = (bytes(pcm), rate)
+    if len(_TTS_CACHE) >= _TTS_CACHE_MAX:
+        _TTS_CACHE.pop(next(iter(_TTS_CACHE)))
+    _TTS_CACHE[key] = value
+    return value
+
+
+async def warm() -> None:
+    """Load the Piper voices and download them if needed; the Whisper model loads on first use (~2 s).
+
+    Deliberately does not transcribe silence: a silent clip made faster-whisper spend ~50 s on
+    no-speech handling, which delayed startup more than it saved.
+    """
+    for lang in ("hi", "en"):
+        try:
+            _piper(lang)
+        except Exception:  # warm-up is best effort; a missing download must not stop the service
+            pass
+    try:
+        await synthesize("।", "hi")
+    except Exception:
+        pass
 
 
 def info() -> dict[str, Any]:

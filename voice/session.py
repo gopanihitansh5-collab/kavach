@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from kavach.agent import CheckAgent
+from kavach.config import settings
 from kavach.risk import payee_profile, risk_model
 
 SCENARIOS: dict[str, dict[str, Any]] = {
@@ -100,7 +101,7 @@ class VoiceRegistry:
             "payee_vpa": spec["payee_vpa"], "payee_name": spec["payee_name"],
             "amount": spec["amount"], "note": spec["note"], "context": spec["context"],
             "risk_score": scored["risk_score"], "band": scored["band"],
-            "action": "voice_check" if scored["risk_score"] >= 0.35 else "release",
+            "action": "voice_check" if scored["risk_score"] >= settings.voice_check_threshold else "release",
             "reasons": scored["reasons"],
         }
         start = await self.agent.start(payment, lang, USER)

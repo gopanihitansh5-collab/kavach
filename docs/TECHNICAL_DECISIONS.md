@@ -29,6 +29,7 @@ data is in `docs/EVAL_REPORT.md`, `docs/PERFORMANCE.md` or `docs/bench.json`.
 | D22 | Google Stitch evaluated for UI generation | use it to generate the new UI | no way to verify designs visually at speed; hand-built redesign was faster and testable | rejected for now |
 | D23 | MIT for the project, GPL-3.0-or-later for `voice/` | MIT everywhere, or swap piper | piper-tts resolves to GPL-3.0-or-later; the MIT piper repo is archived. Source is public, so GPL compliance is possible; sherpa-onnx (Apache-2.0) is the migration path | shipped |
 | D24 | No pickled models / no auto-retraining at runtime | save trained model | training is deterministic at import (~3.6 s); a pickle would add a supply-chain risk for no gain | shipped |
+| D25 | OpenJarvis evaluated, not integrated | replace Pipecat+agent with OpenJarvis; borrow its eval harness | Apache-2.0 and excellent, but it is an agent-loop framework (ReAct/CodeAct) requiring Python <3.14, a Rust extension, Node and Ollama; that conflicts with the deterministic-payment-decision constraint | evaluated |
 
 ## Open questions for the next phase
 

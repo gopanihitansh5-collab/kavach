@@ -215,3 +215,39 @@ The demo venv is **3.15.2**; the voice venv is **3.13** (`voice/README.md`, DOCU
 | 5 | Note in `docs/ARCHITECTURE.md` that the chain has no external witness | Prevents an "immutable" overclaim | ~15 min |
 
 *All repository metadata above is a snapshot taken on 16 Dec 2026 and will age; the decision columns, not the star counts, are the part worth keeping.*
+
+## 16. Late addition (16 Dec 2026): OpenJarvis
+
+Researched after the main register was written, because it was proposed as a possible voice/agent
+stack. Metadata read directly from the GitHub API and the repository's `pyproject.toml`.
+
+| Field | Value |
+|---|---|
+| Repository | https://github.com/open-jarvis/OpenJarvis |
+| What it provides | A local-first personal-AI framework: 8 built-in agents (ReAct, CodeAct, orchestrator, scheduled/continuous), a skills catalog (agentskills.io, imports Hermes/OpenClaw skills), an evaluation harness that treats energy, FLOPs, latency and dollar cost as first-class, TTS digests, tool execution (shell/code/files), a local API server and a browser GUI |
+| Licence | **Apache-2.0** (verified from the repo `LICENSE` / GitHub metadata) |
+| Maintenance | Very active: 22,084 stars, 5,460 forks, 148 open issues, last push 16 Dec 2026; Stanford Hazy Research / Scaling Intelligence Lab; arXiv 2605.17172 |
+| Python | **>=3.11,<3.14** (from `pyproject.toml`) - **incompatible with the demo's Python 3.15** |
+| Dependency weight | Heavy: `datasets`, `pyarrow`, `python-telegram-bot`, `posthog`, `nvidia-ml-py`, `lxml`, `openai`, plus a **Rust extension** (maturin) and a **Node 22+ frontend** |
+| Maturity | PyPI classifier **Development Status :: 3 - Alpha**; installed via its own uv/Ollama installer |
+| Integration strategy considered | (a) replace Pipecat + our agent with OpenJarvis agents; (b) borrow only its eval harness; (c) borrow its skills catalog |
+| Decision | **EVALUATE - do not integrate before the deadline.** |
+
+**Why not integrate (a).** Kavach's core promise is that the LLM never decides: risk is a logistic
+model, the decision is a table, the guardrail is code. OpenJarvis is an agent-loop framework
+(ReAct/CodeAct with tool execution); adopting it would put a non-deterministic planning loop on the
+critical path of a payment decision, and require Python <3.14 plus a Rust extension, Node and
+Ollama in the demo environment. That is the opposite of the project's constraints.
+
+**Why not (b) or (c) now.** Its evaluation harness measures energy/FLOPs/latency/cost, which is
+genuinely interesting for choosing a model, but Kavach already records per-stage latency
+(`docs/PERFORMANCE.md`) and has no model-selection search to run. Its skills catalog solves
+tool discovery for general assistants; Kavach's tools are one audited API.
+
+**What is worth borrowing.** (1) The local-first default matches Kavach's offline mode - same
+principle, implemented independently. (2) Cost/energy as a first-class evaluation axis should appear
+in a post-pilot GPU/hosted-STT comparison. (3) Its agent taxonomy is a useful reference if Kavach
+ever grows a "talk to the bank" assistant beyond the fixed check.
+
+**Revisit only if** Kavach becomes a general personal-finance assistant rather than a pre-payment
+guardrail, and then on a Python 3.13 venv with the heavy dependencies isolated from the demo.

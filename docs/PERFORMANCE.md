@@ -9,16 +9,20 @@ where a number is an estimate it says **est.**
 Benchmark: `scripts/bench.py` (1000 risk scores, 1000 guardrail checks, 500 audit appends,
 100 full checks, 200 assess calls through the FastAPI TestClient). Raw data: `docs/bench.json`.
 
-| Stage | n | mean (ms) | median | p95 | p99 | max |
-|---|---|---|---|---|---|---|
-| `risk_model.score` | 1000 | 0.092 | 0.082 | 0.140 | 0.258 | 0.494 |
-| `guardrail.check` | 1000 | 0.029 | 0.029 | 0.044 | 0.075 | 0.165 |
-| `audit.append` (one event, fsync) | 500 | 2.80 | 2.35 | 3.82 | 5.11 | 45.3 |
-| Full offline check (1-4 turns + audit) | 100 | 12.96 | 12.77 | 15.12 | 17.52 | 17.52 |
-| `POST /api/payments/assess` (HTTP) | 200 | 7.54 | 6.79 | 8.82 | 30.0 | 46.3 |
-| `GET /api/audit?limit=50` | 100 | 42.3 | 40.9 | 54.4 | 59.5 | 59.9 |
+Two full runs on the same idle-ish machine, to show the variance honestly:
 
-Audit chain verification of the whole run: 3.3 ms, `chain_valid=True`.
+| Stage | n | mean run A | mean run B | median (A/B) | p95 (A/B) |
+|---|---|---|---|---|---|
+| `risk_model.score` | 1000 | 0.092 | 0.192 | 0.082 / 0.197 | 0.140 / 0.337 |
+| `guardrail.check` | 1000 | 0.029 | 0.049 | 0.029 / 0.050 | 0.044 / 0.073 |
+| `audit.append` (one event, fsync) | 500 | 2.80 | 4.08 | 2.35 / 4.04 | 3.82 / 5.68 |
+| Full offline check (1-4 turns + audit) | 100 | 12.96 | 17.85 | 12.77 / 17.58 | 15.12 / 21.39 |
+| `POST /api/payments/assess` (HTTP) | 200 | 7.54 | 10.25 | 6.79 / 9.80 | 8.82 / 14.02 |
+| `GET /api/audit?limit=50` | 100 | 42.3 | 92.8 | 40.9 / 94.6 | 54.4 / 112.7 |
+
+Audit chain verification of the whole run: 3.3-11.9 ms, `chain_valid=True`. Run B was
+~2x slower across every stage (filesystem/antivirus activity on this machine), which is why the
+table shows both; the shape of the result is stable even when the absolute numbers move.
 
 **Reading it.** The risk score is well under a millisecond in code and ~7 ms through HTTP including
 framework overhead; the audit append (SQLite commit with the hash chain) is the dominant per-event

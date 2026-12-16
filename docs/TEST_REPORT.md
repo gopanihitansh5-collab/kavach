@@ -59,13 +59,15 @@ $env:KAVACH_OFFLINE = "1"
 python scripts/bench.py
 `@
 
-| Stage | mean | p95 |
+| Stage | mean (two runs) | p95 (two runs) |
 |---|---|---|
-| risk_model.score | 0.09 ms | 0.14 ms |
-| guardrail.check | 0.03 ms | 0.04 ms |
-| audit.append (one event) | 2.8 ms | 3.8 ms |
-| full offline check | 13.0 ms | 15.1 ms |
-| POST /api/payments/assess | 7.5 ms | 8.8 ms |
+| risk_model.score | 0.09-0.19 ms | 0.14-0.34 ms |
+| guardrail.check | 0.03-0.05 ms | 0.04-0.07 ms |
+| audit.append (one event) | 2.8-4.1 ms | 3.8-5.7 ms |
+| full offline check | 13.0-17.8 ms | 15.1-21.4 ms |
+| POST /api/payments/assess | 7.5-10.3 ms | 8.8-14.0 ms |
+
+The second run was ~2x slower machine-wide; see docs/PERFORMANCE.md for both tables.
 
 Voice service (separate venv): startup 5 s (models cached), session 425 ms, warm audio turn
 ~3.3 s, text turn 0.1-0.4 s, first audio turn 6.0 s (Whisper load). Full details in

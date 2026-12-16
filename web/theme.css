@@ -1,0 +1,102 @@
+/* =====================================================================
+   Kavach theme layer — aligns the text demo with the voice agent's
+   paper / indigo / marigold system without touching layout or behaviour.
+   Loaded after styles.css so these token overrides win.
+   ===================================================================== */
+:root {
+  --brand: #122b52;
+  --brand-strong: #0d1f3c;
+  --brand-50: #eef0f5;
+  --brand-100: #d9dfea;
+
+  --ink: #10203a;
+  --ink-2: #3c4a63;
+  --muted: #555f70;
+
+  --line: #d8cdb8;
+  --line-soft: #e7ddc9;
+  --surface: #fffdf7;
+  --surface-2: #f6f1e6;
+  --stage: #f1eadb;
+
+  --ok: #1f6f5c;      --ok-bg: #d9ece4;      --ok-strong: #2f8a72;
+  --warn: #8a5a12;    --warn-bg: #f3d9b0;    --warn-strong: #d9821f;
+  --danger: #a6341b;  --danger-bg: #f6dcd4;  --danger-strong: #c2410c;
+  --conv: #4c3a8a;    --conv-bg: #e9e3f5;
+
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 24px;
+
+  --shadow-1: 0 1px 0 rgba(16, 32, 58, .05), 0 4px 14px -10px rgba(16, 32, 58, .45);
+  --shadow-2: 0 1px 0 rgba(16, 32, 58, .06), 0 16px 34px -22px rgba(16, 32, 58, .55);
+  --shadow-phone: 0 28px 60px -24px rgba(16, 32, 58, .55), 0 0 0 2px #25324a inset;
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, #fbf7ee 0%, transparent 60%),
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(16, 32, 58, .03) 31px 32px),
+    var(--stage);
+}
+
+/* Type: serif for headings, sans for controls and body. */
+.stage-header h1,
+.col-title,
+.card-head h3,
+.section-label,
+.hero-name {
+  font-family: var(--serif);
+  letter-spacing: -.01em;
+}
+.stage-header h1 { font-size: 1.75rem; }
+.card-head h3 { font-size: 1.25rem; }
+.col-title { font-size: 1.0625rem; letter-spacing: .01em; }
+.col-sub { font-family: var(--font); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+/* Surfaces: warm paper, hairline rules, softer elevation. */
+.card {
+  background: var(--surface);
+  border-color: var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+}
+.card-head {
+  border-bottom: 1px solid var(--line-soft);
+  padding-bottom: 8px;
+}
+.console-head { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.console { background: transparent; }
+
+/* Phone: deeper bezel and paper screen. */
+.phone { border-radius: 28px; }
+.phone-screen { background: var(--surface-2); }
+
+/* Pills: flatter, warmer. */
+.pill { background: #fffdf8; border-color: var(--line); }
+.lang-toggle { background: #fffdf8; }
+.lang-btn[aria-pressed="true"] { background: var(--indigo, #122b52); }
+
+/* Buttons: indigo primary, hairline secondary; marigold for hold. */
+.btn-primary, .icon-btn-solid { background: var(--brand); }
+.btn-primary:hover:not(:disabled) { background: var(--brand-strong); }
+.btn-secondary { border-color: var(--line); color: var(--ink-2); background: #fffdf8; }
+.btn-secondary:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); background: #fff; }
+
+/* Gauge + sparkline read in ink on paper. */
+.gauge-track { stroke: var(--line-soft); }
+.spark .grid { stroke: var(--line); }
+.spark .thr { stroke: var(--warn-strong); }
+.spark .line { stroke: var(--ink-2); }
+.spark .area { fill: rgba(18, 43, 82, .08); }
+
+/* Decision panel: stamped verdict feel. */
+.decision { border-radius: var(--r-lg); }
+.decision-kicker { letter-spacing: .18em; }
+
+/* Audit rows: ledger rules. */
+.ev { border-bottom: 1px solid var(--line-soft); }
+.ev-type { border-radius: 4px; }
+
+/* Focus ring stays visible on paper. */
+:focus-visible { outline-color: var(--warn-strong); }

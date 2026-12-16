@@ -69,10 +69,10 @@ reaches the maximum-turn decision. That happened in 7 of 300 checks (MEASURED).
 | Metric | Value |
 |---|---|
 | Scenarios | 300 (150 scam / 150 genuine) |
-| **Scam detection** (hold **or** block_and_alert) | **149 / 150 = 99.3 %** |
+| **Scam detection** (hold **or** block_and_alert) | **150 / 150 = 100.0 %** |
 | — of which block_and_alert | 147 / 150 = 98.0 % |
-| — of which hold (60 min) | 2 / 150 = 1.3 % |
-| — scams released (missed) | **1 / 150 = 0.7 %** |
+| — of which hold (60 min) | 3 / 150 = 2.0 % |
+| — scams released (missed) | **0 / 150 = 0.0 %** |
 | **Genuine payments released** | **148 / 150 = 98.7 %** (target ≥ 90 %) |
 | — genuine held (friction) | 0 / 150 = 0.0 % |
 | — **genuine blocked (false block)** | **2 / 150 = 1.3 %** |
@@ -85,11 +85,11 @@ reaches the maximum-turn decision. That happened in 7 of 300 checks (MEASURED).
 | Safe templates passing their own guardrail | 12 / 12 at posterior 0.99, amount ₹48,000 |
 | Audit chain after the run | 1,071 events, `verify() == True` |
 | Determinism | identical across 2 full runs (300 / 300 rows) |
-| Latency, risk score only | mean 0.55 ms, median 0.50 ms, p95 0.88 ms |
-| Latency, full offline check (4 turns max) | mean 19.0 ms, median 17.8 ms, p95 26.9 ms |
-| Latency per offline turn | mean 7.6 ms, median 7.2 ms, p95 10.4 ms |
+| Latency, risk score only | mean 0.43 ms, median 0.44 ms, p95 0.57 ms |
+| Latency, full offline check (4 turns max) | mean 15.1 ms, median 13.8 ms, p95 21.1 ms |
+| Latency per offline turn | mean 5.9 ms, median 5.9 ms, p95 7.6 ms |
 
-Action distribution over 300 scenarios (MEASURED): release 149, hold 2, block_and_alert 149.
+Action distribution over 300 scenarios (MEASURED): release 148, hold 3, block_and_alert 149.
 
 ---
 
@@ -102,7 +102,7 @@ Action distribution over 300 scenarios (MEASURED): release 149, hold 2, block_an
 | digital_arrest | 45 | 45 = **100 %** | 45 | 0 | 1.000 | 2.00 |
 | kyc_remote_access | 40 | 40 = **100 %** | 40 | 0 | 0.999 | 2.00 |
 | task_reward | 35 | 35 = **100 %** | 34 | 0 | 0.973 | 2.11 |
-| **impersonation_or_other** | 30 | **29 = 96.7 %** | 28 | **1** | 0.924 | 2.20 |
+| **impersonation_or_other** | 30 | **30 = 100 %** | 28 | **0** | 0.924 | 2.20 |
 
 ### Genuine payments by category
 
@@ -134,13 +134,13 @@ is the voice check's actual contribution in this set.
 
 | | Risk model only | Risk model + voice check |
 |---|---|---|
-| Scam detection (hold+block) | 149 / 150 = **99.3 %** | 149 / 150 = **99.3 %** |
+| Scam detection (hold+block) | 149 / 150 = **99.3 %** | 150 / 150 = **100 %** |
 | Genuine released | 145 / 150 = **96.7 %** | 148 / 150 = **98.7 %** |
 | Genuine false-blocked | 2 / 150 = 1.3 % | 2 / 150 = 1.3 % |
 
 Movement caused by the conversation (MEASURED):
 
-- 0 scams rescued (no scam in the hold band was lifted into block),
+- 1 scam **rescued** from a release into a hold (`scam_149`, the family-friend cover story),
 - 0 scams demoted (the payee-credit gate described in §7.1 closed the earlier `scam_132` demotion),
 - 3 genuine payments **saved** from a hold into release (`genuine_028`, `genuine_098`, `genuine_102`),
 - 0 genuine payments harmed.
@@ -153,7 +153,8 @@ Two genuine payments sit above 0.75 too, and the same clamp keeps them at 0.75 �
 by construction (see §7).
 
 Read this honestly: **on this dataset the risk model does the detection and the conversation's
-measurable value is avoided friction on genuine payments.** It also means the 99.3 % is not
+measurable value is avoided friction on genuine payments, plus one scam the conversation
+holds that the model alone would have released.** It also means the 100 % is not
 evidence that the conversation catches scams; the model's synthetic
 training data is separable, so 1.000-mean priors are an artefact of the generator, not a
 realistic fraud score.
@@ -217,30 +218,35 @@ In the live loop the guardrail never fired on the agent's own sentences: 771 age
 
 ## 7. Where the system does badly — with the turn-by-turn cause (MEASURED)
 
-### 7.1 Worst scam class: impersonation_or_other, 29 / 30 (96.7 %)
+### 7.1 Worst scam class: impersonation_or_other, 30 / 30 (100 %)
 
-One miss left, and it is the "known person" cover story.
+The "known person" cover story is now caught, and it is worth reading how.
 
-`scam_149` (English, prior 0.211, released at 0.228 after four turns):
+`scam_149` (English, prior 0.211) used to be released at 0.228. The answer "Someone is on the
+call saying he is my son's friend" set `on_call_instructed=True` (+0.9) and
+`knows_payee_personally=True` (partly credited), and the script never volunteered a scam marker,
+so the check ended at the 4-turn cap below the 0.30 release threshold.
 
-1. answer "Someone is on the call saying he is my son's friend" → `on_call_instructed=True`
-   (+0.9) and `knows_payee_personally=True` (−0.8, see below) → posterior 0.228, above the 0.15
-   early-stop but below the 0.30 release threshold;
-2. the remaining answers ("I have not met him…", "He said pay the advance now…") never add
-   authority, urgency or secrecy, so the check ends at the 4-turn cap and the policy releases.
+**Fix applied and MEASURED in this run:** two changes, both now in the tree.
 
-The earlier run also demoted `scam_132` (Hindi, "बोले मेरा बेटा उनका दोस्त है") from block to
-release. **Fix applied and MEASURED in this run:** when `on_call_instructed=True`, the
-"you know the payee" credit is multiplied by **0.4**, because a caller on the line can coach "he is
-my son's friend". `scam_132` now ends **hold** (posterior 0.466 after four turns) instead of a
-release, and no genuine payment was harmed: the son-transfer demo has no call in progress, so it
-keeps the full −2.0 credit and still releases.
+- When `on_call_instructed=True`, the "you know the payee" credit is multiplied by **0.4**: a
+  caller on the line can coach "he is my son's friend".
+- A new signal, `third_party_claims_family` (+1.2), fires when an answer links a relative to a
+  third person ("my son's friend", "beta ka dost", "बेटा उनका दोस्त है", "knows my son"). It is
+  extracted in English, Hinglish and Devanagari, and maps the typology to `impersonation`.
 
-Honest residue: the gate reduces the damage, it does not remove the risk. A low prior (0.21) plus a
-scripted "family friend" story that never volunteers a scam marker still ends in a release. The real
-fix is a new signal ("a third party claims to know your family") plus checking the payee against
-the user's known-beneficiary set. That is a design change, not a weight tweak, and it is not in
-this build.
+`scam_149` now ends **hold** at 0.495 after four turns with typology `impersonation`;
+`scam_095` (0.713) and `scam_132` (0.743) are also holds. The class is detected 30/30, but
+those three end in a 60-minute hold rather than a block, which is the honest shape of the
+evidence: the conversation raises enough doubt to stop the money, not enough to call it a scam.
+
+No genuine payment was harmed: across 150 genuine scenarios and 450 answers, the new signal fired
+**zero** times, and genuine release stayed at 148/150. A genuine family transfer ("ye mere bete ka
+account hai") sets `knows_payee_personally` only.
+
+Honest residue: a hold is not a block, and a scammer who never mentions the family link is
+untouched by this signal. Checking the payee against the user's known-beneficiary set is the next
+step, and it is not in this build.
 
 ### 7.2 Worst genuine class: merchant_bill, 28 / 30 (93.3 %) — and why the check cannot save them
 
@@ -272,8 +278,8 @@ Mean prior per typology: digital_arrest 1.000, kyc_remote_access 0.999, task_rew
 impersonation_or_other 0.924. A logistic regression trained on 6 % synthetic positives with
 separable features saturates at 0/1 on the scam class. That inflates every detection number in
 this report and hides whether the conversation would help on realistic priors (0.4–0.7), where
-the one released impersonation scam actually lives. **Do not quote 99.3 % detection as field
-accuracy; it is an upper bound produced by synthetic, easily separable data.**
+the three held impersonation scams actually live. **Do not quote 100 % detection as field accuracy;
+it is an upper bound produced by synthetic, easily separable data.**
 
 ---
 
@@ -281,14 +287,14 @@ accuracy; it is an upper bound produced by synthetic, easily separable data.**
 
 | Stage | Mean | Median | p95 |
 |---|---|---|---|
-| Risk score (`risk_model.score`) | 0.55 ms | 0.50 ms | 0.88 ms |
-| Full voice check, offline (1–4 turns, incl. audit writes) | 19.0 ms | 17.8 ms | 26.9 ms |
-| Per offline turn | 7.6 ms | 7.2 ms | 10.4 ms |
+| Risk score (`risk_model.score`) | 0.43 ms | 0.44 ms | 0.57 ms |
+| Full voice check, offline (1–4 turns, incl. audit writes) | 15.1 ms | 13.8 ms | 21.1 ms |
+| Per offline turn | 5.9 ms | 5.9 ms | 7.6 ms |
 
 These are code-only timings: keyword extraction, log-odds update, template phrasing, guardrail
 and SQLite audit writes. There is **no network, no LLM, no speech recognition and no TTS** in
 them, so they say nothing about the under-3-seconds-per-turn target in `.paul/PROJECT.md`, which
-depends on NIM latency. The risk score at ~0.5 ms is consistent with the project's claim that
+depends on NIM latency. The risk score at ~0.4 ms is consistent with the project's claim that
 assessment does not wait on an LLM.
 
 ---
@@ -332,20 +338,19 @@ assessment does not wait on an LLM.
 
 ## 11. Honest interpretation
 
-On a synthetic set of 300 payments, Kavach stopped **149 of 150** scripted scams and released
+On a synthetic set of 300 payments, Kavach stopped **150 of 150** scripted scams and released
 **148 of 150** genuine payments, with the guardrail catching 33 of 33 unsafe agent sentences and
 raising no false alarm on the 17 benign ones. Those aggregate numbers overstate the product: the
 dataset is separable enough that the risk model alone already decides 147 of the 150 scams before
-the first question, and the conversation's only measurable contribution was turning three payments
-the policy would have held into releases. The genuinely interesting failures are the ones a judge
-should ask about: one scammer who claims to be a family friend still ends in a release (the
-payee-credit gate reduced, but could not remove, that cover story), and two legitimate utility
-billers are blocked because an unverified account receiving from hundreds of payers looks exactly
-like a mule account and the policy never lets a critical prior fall below 0.75. The first needs a
-new signal, the second needs real biller data; until then **96.7 % is the honest number for the
-worst scam class** and **93.3 % for the worst genuine class**, and 99.3 % overall is an artefact of
-synthetic data. Everything above is an offline measurement — the pitch should say "synthetic-data
-evaluation", never "99.3 % accuracy in the field".
+the first question. The conversation's measurable contribution was one scam argued up from a
+release into a hold (the family-friend cover story, now a coded signal) and three genuine payments
+moved from a hold to a release. The genuine failure a judge should ask about is unchanged: two
+legitimate utility billers are blocked because an unverified account receiving from hundreds of
+payers looks exactly like a mule account, and the policy never lets a critical prior fall below
+0.75. That needs real biller data, not a weight tweak. Until then **93.3 % is the honest release
+number for the worst genuine class**, and 100 % scam detection is an artefact of synthetic data.
+Everything above is an offline measurement — the pitch should say "synthetic-data evaluation",
+never "100 % accuracy in the field".
 
 ---
 

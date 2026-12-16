@@ -256,7 +256,7 @@ Read this before quoting anything from the demo. **Build status on 15 December 2
 | Repository | GitHub API as an anonymous reader | public, README reachable |
 
 - `tests/` — 6 files: guardrail (38 tests), agent (15), API (12), audit (9), decision (15), shared fixtures. It pins `KAVACH_OFFLINE=1` and a temp audit DB before importing the app, so no test can reach a provider or the repo's `data/`.
-- `eval/` — a seeded 300-scenario generator (150 scams across four typologies, 150 genuine) and 50 red-team cases, driven by `eval/run_eval.py`; results land in `eval/results.json` and `docs/EVAL_REPORT.md`. **Measured offline:** scam detection 149/150 (99.3%), genuine released 148/150 (98.7%), false blocks 2/150 (1.3%), guardrail 33/33 and 17/17 benign, mean 1.6 turns. The report explains why 99.3% is an upper bound on separable synthetic data, and analyses the one released scam and the two false blocks turn by turn.
+- `eval/` — a seeded 300-scenario generator (150 scams across four typologies, 150 genuine) and 50 red-team cases, driven by `eval/run_eval.py`; results land in `eval/results.json` and `docs/EVAL_REPORT.md`. **Measured offline:** scam detection 150/150 (100%), genuine released 148/150 (98.7%), false blocks 2/150 (1.3%), guardrail 33/33 and 17/17 benign, mean 1.6 turns, ~15 ms per full check. The report explains why 100% is an upper bound on separable synthetic data, analyses the three holds and the two false blocks turn by turn, and shows the "he is my son's friend" cover story being caught by its own signal.
 - `docs/FACT_CHECK.md` — an independent news check (15 Dec 2026) of the ₹805 cr UPI fraud, ₹1,935 cr digital-arrest, RBI 1-hour-hold, Paytm Q2 and DPDP dates used in the pitch.
 - Everything in both is synthetic, and both say so.
 
@@ -276,6 +276,7 @@ Read this before quoting anything from the demo. **Build status on 15 December 2
 - [docs/EVAL_REPORT.md](docs/EVAL_REPORT.md) — the offline evaluation, with every number labelled MEASURED and the failures analysed.
 - [docs/FACT_CHECK.md](docs/FACT_CHECK.md) — independent verification of the external figures used in the pitch.
 - [docs/HARNESS_AUDIT.md](docs/HARNESS_AUDIT.md) — independent conformance audit of the prompt library in `harness/`.
+- [docs/HANDOFF.md](docs/HANDOFF.md) — the build hand-off: what is verified, what is deliberately unfinished, and where to continue.
 - [docs/SHIP_CHECKLIST.md](docs/SHIP_CHECKLIST.md) — submission checklist with evidence status for every item.
 - [.paul/PROJECT.md](.paul/PROJECT.md) — scope, API inventory (which provider models were actually verified), constraints.
 

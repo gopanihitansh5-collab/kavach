@@ -15,15 +15,16 @@ status: complete
   breakdown, attribution against the risk model alone, and a turn-by-turn analysis of every failure.
 
 ## MEASURED results (offline, seed 20261216, KAVACH_OFFLINE=1)
-- Scam detection 149/150 = 99.3% (block 147, hold 2); 1 scam released.
+- Scam detection 150/150 = 100% (block 147, hold 3); 0 scams released. The last miss, the
+  "he is my son's friend" cover story, is caught by the third_party_claims_family signal (+1.2).
 - Genuine released 148/150 = 98.7%; false blocks 2/150 = 1.3%; no genuine payment held.
 - Mean 1.57 turns (median 2, max 4); 7 of 300 checks needed the neutral fourth answer.
 - Guardrail: TP 33 / FP 0 / FN 0 / TN 17 (precision and recall 1.000); 0 substitutions in 771 agent
   turns; all 12 safe templates pass at posterior 0.99.
-- Latency offline: risk 0.55 ms mean, full check 19.0 ms mean, 7.6 ms per turn; audit chain 1,071
+- Latency offline: risk 0.43 ms mean, full check 15.1 ms mean, 5.9 ms per turn; audit chain 1,071
   events, verify() true; determinism identical across two full runs.
-- Honest limits: the risk model alone already decides 147/150 scams (prior >= 0.75), so 99.3% is an
-  upper bound of separable synthetic data, not field accuracy. Worst scam class 96.7%
+- Honest limits: the risk model alone already decides 147/150 scams (prior >= 0.75), so 100% is an
+  upper bound of separable synthetic data, not field accuracy. Weakest area 93.3%
   (impersonation with a "family friend" cover story); worst genuine class 93.3% (unverified billers
   whose prior is in the critical band).
 

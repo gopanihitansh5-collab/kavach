@@ -62,6 +62,17 @@ Then open **http://127.0.0.1:8000** in Chrome.
 5. **Decision** — release / hold (60 minutes, with a countdown and a cancel action) / block and alert the trusted contact, with a plain-language headline and 2–4 "why" bullets.
 6. **Console (right)** — what the bank or a judge sees: live risk gauge and band, **per-feature log-odds reasons**, a risk-over-conversation sparkline, the guardrail verdict for the last agent sentence, the **red-team box** that forces an unsafe reply so the guardrail blocks it live, the hash-chained audit trail with `chain_valid`, and session metrics. The page polls `/api/audit` and `/api/metrics` every 2 s and `/api/health` every 10 s.
 
+## Screens
+
+| Text demo + audit console (port 8000) | Voice agent (port 8010, Pipecat) |
+|---|---|
+| ![Home](docs/screenshots/text-demo-home.png) | ![Voice greeting](docs/screenshots/voice-agent-greeting.png) |
+| ![Decision](docs/screenshots/text-demo-decision.png) | ![Voice verdict](docs/screenshots/voice-agent-verdict.png) |
+
+The left column is the original demo: phone on the left, explainability and audit on the right. The
+right column is the voice-first page: local Whisper + Piper speech, ledger transcript, signal
+ledger and a verdict stamp — see [docs/VOICE_API.md](docs/VOICE_API.md).
+
 ## Architecture
 
 One process, five stages. Two hard rules: **the LLMs never make the decision**, and **nothing fails closed** — if every provider is down the flow still completes.

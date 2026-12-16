@@ -23,12 +23,16 @@ Updated 16 December 2026, 11:40 IST. Status: **DONE** / **DOING** / **NEXT** / *
 | T15 | Subgroup + WER honesty report | docs/FAIRNESS.md |
 | T16 | Research register + project overview + architecture + deployment guide | docs/*.md (this session) |
 
-## Doing
+## Done (delivery round, 16 Dec 11:40-12:05)
 
-| # | Task | Next action |
+| # | Task | Evidence |
 |---|---|---|
-| C1 | Final delivery run | full tests, eval, security, fresh clone, commit/push, delivery report |
-| C2 | Review of agent-written docs | read ARCHITECTURE / PROJECT_OVERVIEW / DEPLOYMENT_GUIDE / RESEARCH_REGISTER for accuracy |
+| D1 | Benchmarks + security invariants + fairness/WER | docs/PERFORMANCE.md, docs/FAIRNESS.md, scripts/ |
+| D2 | Project docs set (overview, architecture, deploy, decisions, tests, issues, tracker, roadmap, research) | docs/*.md |
+| D3 | Licence split + docs-drift fixes (12 features, 8 signals, 4 scenarios, 94 tests, configurable voice threshold) | LICENSE, voice/LICENSE, README, docs/ARCHITECTURE.md |
+| D4 | OpenJarvis researched and rejected for the runtime; recorded | docs/RESEARCH_REGISTER.md section 16, D25 |
+| D5 | Fresh-clone verification of HEAD 324af87 | 94 passed, UI/API/block decision/valid chain |
+| D6 | Delivery report | docs/DELIVERY_REPORT.md |
 
 ## Next (after the deadline, in priority order)
 

@@ -13,7 +13,7 @@
 | 07 hardening | offline mode, runbook, rehearsals | **offline + runbook done; rehearsal is the user's** | docs/DEMO_RUNBOOK.md |
 | 08 voice agent | Pipecat + Whisper + Piper, strict API, redesign | **done** | voice/, docs/VOICE_API.md, docs/PERFORMANCE.md |
 | 09 project docs | overview, architecture, decisions, tests, issues | **done** | docs/PROJECT_OVERVIEW.md, docs/ARCHITECTURE.md, docs/TECHNICAL_DECISIONS.md, docs/TEST_REPORT.md, docs/KNOWN_ISSUES.md |
-| 10 delivery | final acceptance, commit, push, report | **in progress** | docs/DELIVERY_REPORT.md |
+| 10 delivery | final acceptance, commit, push, report | **done** | docs/DELIVERY_REPORT.md; fresh clone verified |
 
 ## Today's remaining sequence
 

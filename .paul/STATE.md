@@ -17,6 +17,9 @@
 - 08-voice: optional Pipecat voice agent service (voice/, :8010) with local Whisper + Piper, a
   strict API (docs/VOICE_API.md) and a redesigned voice page (web/voice.html). Verified in a real
   browser and with Hindi/English audio round trips; see voice/README.md.
+- 10-delivery: DONE. docs/DELIVERY_REPORT.md, docs/TEST_REPORT.md, docs/KNOWN_ISSUES.md,
+  docs/PERFORMANCE.md, docs/FAIRNESS.md; fresh clone of the public repo verified (94 passed, block
+  decision, valid chain); HEAD 324af87.
 - 05-ship: IN PROGRESS (05-01-SUMMARY.md). README, SHIP_CHECKLIST, API contract notes, secrets scan,
   public repo, fresh-clone run and browser verification are done. The demo video, the Paytm
   screenshot and the submission form are the user's.

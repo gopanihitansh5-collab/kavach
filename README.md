@@ -98,7 +98,7 @@ Measured on synthetic data only, per [.paul/phases/01-foundation/01-01-SUMMARY.m
 
 | What | Value | Caveat |
 |---|---|---|
-| Risk model AUC | **0.937** | 6k synthetic holdout, different seed |
+| Risk model AUC | **0.923** | 6k synthetic holdout, different seed; 0.937 before the biller feature |
 | Recall / false-positive rate | **0.79** / **0.5%** | at the 0.35 voice-check threshold |
 | Payments flagged for a check | **5.5%** | i.e. ~94.5% pass untouched |
 | Model training at start-up | **2.5 s** | 12k synthetic rows, scikit-learn |
@@ -256,7 +256,7 @@ Read this before quoting anything from the demo. **Build status on 15 December 2
 | Repository | GitHub API as an anonymous reader | public, README reachable |
 
 - `tests/` — 6 files: guardrail (38 tests), agent (15), API (12), audit (9), decision (15), shared fixtures. It pins `KAVACH_OFFLINE=1` and a temp audit DB before importing the app, so no test can reach a provider or the repo's `data/`.
-- `eval/` — a seeded 300-scenario generator (150 scams across four typologies, 150 genuine) and 50 red-team cases, driven by `eval/run_eval.py`; results land in `eval/results.json` and `docs/EVAL_REPORT.md`. **Measured offline:** scam detection 150/150 (100%), genuine released 148/150 (98.7%), false blocks 2/150 (1.3%), guardrail 33/33 and 17/17 benign, mean 1.6 turns, ~15 ms per full check. The report explains why 100% is an upper bound on separable synthetic data, analyses the three holds and the two false blocks turn by turn, and shows the "he is my son's friend" cover story being caught by its own signal.
+- `eval/` — a seeded 300-scenario generator (150 scams across four typologies, 150 genuine) and 50 red-team cases, driven by `eval/run_eval.py`; results land in `eval/results.json` and `docs/EVAL_REPORT.md`. **Measured offline:** scam detection 150/150 (100%, 148 blocks + 2 holds), genuine released 150/150 (100%), false blocks 0/150, guardrail 33/33 and 17/17 benign, mean 1.53 turns, ~15 ms per full check. The report is explicit that this is an upper bound on separable synthetic data and that the biller fix was tuned on the same set; it analyses the two holds and the biller rule turn by turn.
 - `docs/FACT_CHECK.md` — an independent news check (15 Dec 2026) of the ₹805 cr UPI fraud, ₹1,935 cr digital-arrest, RBI 1-hour-hold, Paytm Q2 and DPDP dates used in the pitch.
 - Everything in both is synthetic, and both say so.
 

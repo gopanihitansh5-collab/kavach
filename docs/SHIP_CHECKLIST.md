@@ -163,7 +163,7 @@ Recording hygiene:
 | No real ASR/TTS vendor | Browser Web Speech API only; `.paul/PROJECT.md` names Bhashini/Sarvam/Riva as production | Demo depends on Chrome and the network. Say so. |
 | Paytm / NPCI / PSP approval | Obligation register row "NPCI TPAP guidelines" is **Open**; §8.4 asks whether a TPAP may hold pre-initiation | No real integration exists or is claimed. |
 | Functional prototype for 20 Dec | Now landed: `app.py` + eight endpoints + the check flow, and the suite proves it offline | Not a mock anymore — but it is still a prototype on synthetic data. |
-| Evaluation numbers | DONE — `eval/` (300 scenarios + 50 red-team cases), `eval/results.json` and `docs/EVAL_REPORT.md`; every number labelled MEASURED offline | Quote 100% detection / 98.7% genuine release only with the synthetic-data caveat; the weakest area is 93.3% genuine release for unverified billers, and three caught scams end in a hold rather than a block. |
+| Evaluation numbers | DONE — `eval/` (300 scenarios + 50 red-team cases), `eval/results.json` and `docs/EVAL_REPORT.md`; every number labelled MEASURED offline | Quote 100% detection / 100% genuine release only with the synthetic-data caveat: the biller rule was tuned on this set, two caught scams end in a hold, and the incident counts remain unverified. |
 | Mule-label issue (ISSUE-1) | Fixed in `kavach/risk.py`: the mule wording now needs at least 10 distinct payers | Closed; verify visually once. |
 | `AGENTIC_URL` example | `.env.example` now shows `http://localhost:8010`, not Kavach's own `:8000` | Closed. |
 | Languages | v1 is Hindi and English only (`.paul/STATE.md` decision D6); Marathi/Tamil deferred because riva-translate returned the wrong language | Say Hindi and English, never "multilingual". |

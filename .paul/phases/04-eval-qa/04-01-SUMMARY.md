@@ -15,18 +15,20 @@ status: complete
   breakdown, attribution against the risk model alone, and a turn-by-turn analysis of every failure.
 
 ## MEASURED results (offline, seed 20261216, KAVACH_OFFLINE=1)
-- Scam detection 150/150 = 100% (block 147, hold 3); 0 scams released. The last miss, the
-  "he is my son's friend" cover story, is caught by the third_party_claims_family signal (+1.2).
-- Genuine released 148/150 = 98.7%; false blocks 2/150 = 1.3%; no genuine payment held.
-- Mean 1.57 turns (median 2, max 4); 7 of 300 checks needed the neutral fourth answer.
-- Guardrail: TP 33 / FP 0 / FN 0 / TN 17 (precision and recall 1.000); 0 substitutions in 771 agent
+- Scam detection 150/150 = 100% (block 148, hold 2); 0 scams released. The last miss, the
+  "he is my son's friend" cover story, is caught by the third_party_claims_family signal (+1.2) and
+  ends in a hold; scam_095 also holds at 0.739.
+- Genuine released 150/150 = 100%; false blocks 0/150; no genuine payment held. The biller fix
+  (known_biller feature; mule-payers feature kept at 25% for a recognised biller) cleared the two
+  utility false blocks, but it was designed on this set, so it is in-sample evidence.
+- Mean 1.53 turns (median 2, max 4); 4 of 300 checks needed the neutral fourth answer.
+- Guardrail: TP 33 / FP 0 / FN 0 / TN 17 (precision and recall 1.000); 0 substitutions in 759 agent
   turns; all 12 safe templates pass at posterior 0.99.
-- Latency offline: risk 0.43 ms mean, full check 15.1 ms mean, 5.9 ms per turn; audit chain 1,071
+- Latency offline: risk 0.45 ms mean, full check 15.4 ms mean, 6.2 ms per turn; audit chain 1,059
   events, verify() true; determinism identical across two full runs.
 - Honest limits: the risk model alone already decides 147/150 scams (prior >= 0.75), so 100% is an
-  upper bound of separable synthetic data, not field accuracy. Weakest area 93.3%
-  (impersonation with a "family friend" cover story); worst genuine class 93.3% (unverified billers
-  whose prior is in the critical band).
+  upper bound of separable synthetic data, not field accuracy; the biller rule was tuned in-sample
+  and a scam naming itself "prepaid" slipped through until the pattern was tightened.
 
 ## Fixes driven by QA/eval (all re-measured)
 - Guardrail negation: clause-aware, strong vs weak negation, post-verbal Hindi ("सुरक्षित नहीं है"),

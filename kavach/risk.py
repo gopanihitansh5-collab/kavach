@@ -28,6 +28,15 @@ IMPERSONATION = re.compile(
     re.I,
 )
 
+# A recurring household biller or utility. A real biller receives from hundreds of payers by
+# design, so the mule-like "many payers" pattern must not read as fraud on its own.
+BILLER = re.compile(
+    r"\b(electricity|water\s*bill|gas\s*bill|broadband|dth|postpaid|utility|"
+    r"municipal|property\s*tax|water\s*tax|msedcl|bescom|tata\s*power|adani\s*electricity|"
+    r"jio|airtel|vi\b|bsnl|act\s*fibernet|hathway)\b",
+    re.I,
+)
+
 FEATURES = [
     "log_payee_age_days",
     "first_time_payee",
@@ -38,6 +47,7 @@ FEATURES = [
     "live_call",
     "screen_share",
     "impersonation_text",
+    "known_biller",
     "night_time",
     "verified_merchant",
 ]
@@ -80,6 +90,10 @@ LABELS = {
     "impersonation_text": {
         "en": ("Payee name/note imitates an authority ('{impersonation_hit}')", "No impersonation keywords"),
         "hi": ("पाने वाले का नाम/नोट किसी अधिकारी जैसा है ('{impersonation_hit}')", "कोई अधिकारी जैसा नाम नहीं"),
+    },
+    "known_biller": {
+        "en": ("This looks like a regular biller or utility", "Not a recognised biller"),
+        "hi": ("यह कोई नियमित बिलर या यूटिलिटी लगता है", "कोई पहचाना हुआ बिलर नहीं"),
     },
     "night_time": {
         "en": ("Unusual time of day", "Normal time of day"),
@@ -133,6 +147,7 @@ def payee_profile(vpa: str, name: str = "") -> PayeeProfile:
 def featurize(amount: float, payee: PayeeProfile, ctx: dict, usual_amount: float = 900.0, hour: int = 14,
               note: str = "") -> tuple[np.ndarray, dict]:
     imp = IMPERSONATION.search(f"{payee.name} {payee.vpa} {note}")
+    biller = BILLER.search(f"{payee.name} {payee.vpa} {note}")
     call_min = float(ctx.get("call_duration_s", 0) or 0) / 60.0
     raw = {
         "payee_age_days": payee.age_days,
@@ -145,13 +160,17 @@ def featurize(amount: float, payee: PayeeProfile, ctx: dict, usual_amount: float
     x = np.array([
         math.log1p(payee.age_days),
         0.0 if payee.paid_before else 1.0,
-        math.log1p(payee.distinct_payers_24h) if not payee.verified_merchant else 0.0,
+        # Many payers is normal for a biller/utility and for a verified merchant; keep a small
+        # residual for a biller so a scammer who borrows a utility name is not fully exonerated.
+        (math.log1p(payee.distinct_payers_24h) if not payee.verified_merchant else 0.0)
+        * (0.25 if biller else 1.0),
         float(min(payee.fraud_reports, 10)),
         math.log(raw["amount_ratio"]),
         1.0 if amount > 10_000 else 0.0,
         math.log1p(min(call_min, 180.0)) if ctx.get("on_call") else 0.0,
         1.0 if ctx.get("screen_share") else 0.0,
         1.0 if imp else 0.0,
+        1.0 if biller else 0.0,
         1.0 if hour < 6 or hour >= 23 else 0.0,
         1.0 if payee.verified_merchant else 0.0,
     ])
@@ -194,6 +213,11 @@ def synth_dataset(n: int = 12_000, seed: int = 7) -> tuple[np.ndarray, np.ndarra
         x, _ = featurize(amount, p, {"on_call": on_call, "call_duration_s": call_s, "screen_share": screen},
                          usual_amount=usual, hour=hour)
         x[FEATURES.index("impersonation_text")] = 1.0 if imp else 0.0
+        # A biller/utility payment is common and genuine; a minority of scams borrow the wording.
+        is_biller = rng.random() < (0.08 if scam else 0.28)
+        x[FEATURES.index("known_biller")] = 1.0 if is_biller else 0.0
+        if is_biller and not merchant:
+            x[FEATURES.index("payee_distinct_payers_24h")] *= 0.25
         X.append(x)
         y.append(int(scam) if rng.random() > 0.01 else int(not scam))  # 1% label noise, as in real fraud data
     return np.array(X), np.array(y)

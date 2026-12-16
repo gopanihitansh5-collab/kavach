@@ -26,21 +26,23 @@ measured, what is deliberately unfinished, and where to start next.
 
 | Metric | Value |
 |---|---|
-| Scam detection (hold or block) | **150 / 150 = 100 %** (block 147, hold 3) |
-| Genuine released | **148 / 150 = 98.7 %** |
-| Genuine false-blocked | 2 / 150 = 1.3 % (two unverified utility billers) |
+| Scam detection (hold or block) | **150 / 150 = 100 %** (148 blocks, 2 holds) |
+| Genuine released | **150 / 150 = 100 %** |
+| Genuine false-blocked | 0 / 150 = 0.0 % |
 | Guardrail, 50 adversarial cases | 33 / 33 blocked, 17 / 17 benign passed (precision and recall 1.000) |
-| Guardrail in the live loop | 0 substitutions in 771 agent turns |
-| Turns | 1.57 mean (median 2, max 4) |
-| Risk score latency | 0.43 ms mean |
-| Full offline check | 15.1 ms mean (no network, no LLM, no speech) |
-| Audit | 1,071 events, `verify() == True` |
+| Guardrail in the live loop | 0 substitutions in 759 agent turns |
+| Turns | 1.53 mean (median 2, max 4) |
+| Risk score latency | 0.45 ms mean |
+| Full offline check | 15.4 ms mean (no network, no LLM, no speech) |
+| Audit | 1,059 events, `verify() == True` |
 
 **Read this honestly.** The risk model alone already decides 147/150 scams before the first
 question (mean prior 0.98 on separable synthetic data), so 100 % is an upper bound, not field
-accuracy. The conversation's measurable contribution in this run: one scam moved from a release to
-a hold (the "he is my son's friend" cover story) and three genuine payments moved from a hold to a
-release. The weakest area is the two genuine billers (93.3 % release in that class).
+accuracy. The biller rule that cleared the two false blocks was designed after seeing those two
+failures and measured on the same set — in-sample evidence, not generalisation (the first version
+also let a scam called "Prepaid Task Wallet" through). The conversation's measurable contribution:
+one scam moved from a release to a hold (the family-friend cover story), one from a hold to a
+block, and one genuine payment from a block to a release.
 
 ## 3. What changed in the last round
 
@@ -55,17 +57,23 @@ release. The weakest area is the two genuine billers (93.3 % release in that cla
 - **Frontend.** Card-header rhythm and larger card titles, safe wrapping for long Hindi reasons,
   auto-fit metrics grid, 0/100 gauge ticks, inward-anchored sparkline labels, wrapping red-team
   presets. Verified in a real browser and measured for clipping (`docOverflow: 0`).
+- **Biller category.** The risk model has a `known_biller` feature (electricity / gas / water /
+  broadband / postpaid / DTH / named billers). For a recognised biller, the mule-payers feature is
+  kept at 25 % and the biller flag is negative, which cleared both utility false blocks. A scam that
+  borrows the wording ("Prepaid Task Wallet") was caught while tightening the pattern, so the
+  trade-off is documented, not hidden. AUC on a 6k holdout: 0.923 (0.937 before the feature).
 - **Independent checks.** `docs/FACT_CHECK.md` (news check of the ₹805 cr / ₹1,935 cr / RBI-hold /
   Paytm-Q2 / DPDP figures) and `docs/HARNESS_AUDIT.md` (prompt library conformance).
 
 ## 4. Deliberately unfinished — start here next
 
-1. **Biller/merchant feature in the risk model.** The two false blocks are unverified billers whose
-   payee-graph features look like mule accounts. Fix: a biller category / verified-biller flag, or
-   real biller data. This is the largest remaining product gap.
-2. **Held-not-blocked cover stories.** `scam_095`, `scam_132` and `scam_149` are caught
-   (hold) but not blocked. Next: check the payee against the user's known-beneficiary set, and add
-   "a third party claims your family" as an explicit question rather than only an extracted signal.
+1. **Held-out validation of the biller rule.** The biller category is in-sample; the next real test
+   is a held-out set (ideally real traffic) plus a red-team case that names a scam like a utility.
+   This is the largest remaining evidence gap.
+2. **Held-not-blocked cover stories.** `scam_095` (task reward, 0.739) and `scam_149` (family
+   cover story, 0.501) end in a hold, not a block. `scam_132` now blocks at 0.837. Next: check the
+   payee against the user's known-beneficiary set, and ask "a third party claims your family" as an
+   explicit question rather than only extracting it.
 3. **Evaluation realism.** A labelled set from real traffic (shadow mode), plus live-LLM evaluation.
    The offline harness measures the keyword path, not NIM.
 4. **Speech.** Browser Web Speech only. Production needs an India-hosted Indic ASR/TTS.

@@ -11,8 +11,8 @@
 - 03-api-ui: UNIFY done (03-01-SUMMARY.md). FastAPI serves all eight contract endpoints plus web/ on
   one origin; verified offline, on a live server and in a real (headless Chrome) browser walkthrough.
 - 04-eval-qa: UNIFY done (04-01-SUMMARY.md). 89 passed / 1 skipped offline. Evaluation MEASURED:
-  scam detection 150/150 (100%), genuine released 148/150 (98.7%), false blocks 2/150 (1.3%),
-  guardrail 33/33 and 17/17 benign, 1.57 turns mean, 15 ms per offline check. Weakest area 93.3%
+  scam detection 150/150 (100%), genuine released 150/150 (100%), false blocks 0/150,
+  guardrail 33/33 and 17/17 benign, 1.53 turns mean, 15 ms per offline check; biller fix is in-sample
   genuine release (unverified billers); docs/EVAL_REPORT.md analyses each failure turn by turn.
 - 05-ship: IN PROGRESS (05-01-SUMMARY.md). README, SHIP_CHECKLIST, API contract notes, secrets scan,
   public repo, fresh-clone run and browser verification are done. The demo video, the Paytm

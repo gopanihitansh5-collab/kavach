@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach Trust OS — Sliders &amp; Rare Components Cheat Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased p-gutter-xl">
+  <div class="max-w-[1152px] mx-auto flex flex-col gap-gutter-xl">
+    <!-- Header -->
+    <header class="bg-nav-surface text-on-nav rounded-lg p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-md border border-nav-border">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-nav">KAVACH TRUST OS — SLIDERS &amp; RARE COMPONENTS CHEAT SHEET</h1>
+        <p class="font-body text-body-sm text-on-nav-muted">Policy sliders, tamper-evident SHA-256 chain pills, 60-minute hold timers, and safety callouts</p>
+      </div>
+      <span class="px-gutter-md py-gutter-xs rounded-full bg-nav-surface-active text-electric-teal font-mono text-mono-sm border border-nav-border">Interactive Reference</span>
+    </header>
+
+    <!-- 1. Sliders Cheat Sheet -->
+    <section class="bg-surface border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+      <h2 class="font-headline text-headline-md text-on-surface">01 · Interactive Sliders (Policy, Hold Duration &amp; Velocity Cap)</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg">
+        <!-- Risk Threshold Slider -->
+        <div class="p-gutter-lg rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex justify-between items-center">
+            <span class="font-label text-label-md text-on-surface">Block Threshold</span>
+            <span id="sl-risk-val" class="font-mono text-mono-md text-critical-deep">75%</span>
+          </div>
+          <input id="sl-risk" type="range" min="50" max="95" value="75" class="w-full accent-critical-deep cursor-pointer" aria-label="Block threshold slider">
+          <span class="font-body text-body-sm text-on-surface-muted">Triggers automatic pre-PIN block</span>
+        </div>
+
+        <!-- Hold Duration Slider -->
+        <div class="p-gutter-lg rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex justify-between items-center">
+            <span class="font-label text-label-md text-on-surface">Hold Window</span>
+            <span id="sl-hold-val" class="font-mono text-mono-md text-warning-deep">60 min</span>
+          </div>
+          <input id="sl-hold" type="range" min="15" max="120" step="15" value="60" class="w-full accent-warning-deep cursor-pointer" aria-label="Hold window slider">
+          <span class="font-body text-body-sm text-on-surface-muted">Cooling-off pause for 30–74% risk</span>
+        </div>
+
+        <!-- Velocity Cap Slider -->
+        <div class="p-gutter-lg rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex justify-between items-center">
+            <span class="font-label text-label-md text-on-surface">First-Time Payee Cap</span>
+            <span id="sl-cap-val" class="font-mono text-mono-md text-teal-deep">₹10,000</span>
+          </div>
+          <input id="sl-cap" type="range" min="2000" max="50000" step="1000" value="10000" class="w-full accent-teal-deep cursor-pointer" aria-label="First-time payee cap slider">
+          <span class="font-body text-body-sm text-on-surface-muted">Escalates above cap to Voice Check</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Rare & Important Fintech Components -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl">
+      <!-- SHA-256 Tamper-Evident Evidence Pill -->
+      <section class="bg-surface border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-on-surface">02 · SHA-256 Evidence Chain Pill</h2>
+          <button id="tamper-toggle" type="button" class="px-gutter-md py-gutter-xs rounded bg-surface-container text-on-surface font-label text-label-sm hover:bg-surface-container-high">
+            Simulate Tamper
+          </button>
+        </div>
+        <div id="hash-card" class="p-gutter-md rounded-md bg-teal-tint border border-electric-teal flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span id="hash-icon" class="material-symbols-outlined text-[22px] text-teal-deep">verified</span>
+            <div>
+              <p id="hash-status" class="font-title text-title-md text-on-teal-tint">Chain Integrity Verified</p>
+              <p class="font-mono text-mono-sm text-on-teal-tint">sha256:9f4c82d1...e1a8b03c</p>
+            </div>
+          </div>
+          <span id="hash-badge" class="px-gutter-md py-gutter-xs rounded-full bg-surface text-teal-deep font-label text-label-sm">INTACT</span>
+        </div>
+      </section>
+
+      <!-- Segmented Decision Switcher + Never-PIN Banner -->
+      <section class="bg-surface border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-on-surface">03 · Segmented Decision &amp; Never-PIN Guard</h2>
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-md bg-surface-container">
+          <button type="button" data-dec="Release (&lt;30%)" class="dec-btn py-gutter-sm rounded bg-teal-deep text-on-teal-deep font-label text-label-sm">Release</button>
+          <button type="button" data-dec="60m Hold (30–74%)" class="dec-btn py-gutter-sm rounded text-on-surface-muted font-label text-label-sm">60m Hold</button>
+          <button type="button" data-dec="Block (≥75%)" class="dec-btn py-gutter-sm rounded text-on-surface-muted font-label text-label-sm">Block</button>
+        </div>
+        <div class="p-gutter-md rounded-md bg-teal-tint text-on-teal-tint flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] shrink-0">lock</span>
+          <span id="dec-note" class="font-body text-body-sm">Active state: Release (&lt;30%) · Kavach never asks for UPI PIN or OTP.</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var slRisk = document.getElementById('sl-risk');
+      var slHold = document.getElementById('sl-hold');
+      var slCap = document.getElementById('sl-cap');
+      slRisk.addEventListener('input', function () { document.getElementById('sl-risk-val').textContent = slRisk.value + '%'; });
+      slHold.addEventListener('input', function () { document.getElementById('sl-hold-val').textContent = slHold.value + ' min'; });
+      slCap.addEventListener('input', function () {
+        document.getElementById('sl-cap-val').textContent = '₹' + parseInt(slCap.value, 10).toLocaleString('en-IN');
+      });
+
+      var tampered = false;
+      var tBtn = document.getElementById('tamper-toggle');
+      var hCard = document.getElementById('hash-card');
+      var hIcon = document.getElementById('hash-icon');
+      var hStatus = document.getElementById('hash-status');
+      var hBadge = document.getElementById('hash-badge');
+      tBtn.addEventListener('click', function () {
+        tampered = !tampered;
+        if (tampered) {
+          tBtn.textContent = 'Restore Chain';
+          hCard.className = 'p-gutter-md rounded-md bg-critical-tint border border-critical-red flex items-center justify-between gap-gutter-md';
+          hIcon.className = 'material-symbols-outlined text-[22px] text-critical-deep';
+          hIcon.textContent = 'gpp_bad';
+          hStatus.className = 'font-title text-title-md text-on-critical-tint';
+          hStatus.textContent = 'Hash Mismatch Detected';
+          hBadge.className = 'px-gutter-md py-gutter-xs rounded-full bg-surface text-critical-deep font-label text-label-sm';
+          hBadge.textContent = 'TAMPERED';
+        } else {
+          tBtn.textContent = 'Simulate Tamper';
+          hCard.className = 'p-gutter-md rounded-md bg-teal-tint border border-electric-teal flex items-center justify-between gap-gutter-md';
+          hIcon.className = 'material-symbols-outlined text-[22px] text-teal-deep';
+          hIcon.textContent = 'verified';
+          hStatus.className = 'font-title text-title-md text-on-teal-tint';
+          hStatus.textContent = 'Chain Integrity Verified';
+          hBadge.className = 'px-gutter-md py-gutter-xs rounded-full bg-surface text-teal-deep font-label text-label-sm';
+          hBadge.textContent = 'INTACT';
+        }
+      });
+
+      document.querySelectorAll('.dec-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.dec-btn').forEach(function (b) {
+            b.className = 'dec-btn py-gutter-sm rounded text-on-surface-muted font-label text-label-sm';
+          });
+          var d = btn.getAttribute('data-dec');
+          if (d.indexOf('Release') === 0) btn.className = 'dec-btn py-gutter-sm rounded bg-teal-deep text-on-teal-deep font-label text-label-sm';
+          if (d.indexOf('60m') === 0) btn.className = 'dec-btn py-gutter-sm rounded bg-warning-deep text-on-warning-deep font-label text-label-sm';
+          if (d.indexOf('Block') === 0) btn.className = 'dec-btn py-gutter-sm rounded bg-critical-deep text-on-critical-deep font-label text-label-sm';
+          document.getElementById('dec-note').textContent = 'Active state: ' + d + ' · Kavach never asks for UPI PIN or OTP.';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

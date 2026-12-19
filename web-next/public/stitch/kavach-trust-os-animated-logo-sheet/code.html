@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach Trust OS — Animated Logo Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes radarPing {
+      0% { transform: scale(0.85); opacity: 0.75; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    @keyframes strokeDraw {
+      0% { stroke-dashoffset: 140; }
+      50%, 100% { stroke-dashoffset: 0; }
+    }
+    @keyframes floatShield {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .anim-ping { animation: radarPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite; transform-origin: center; }
+    .anim-draw { stroke-dasharray: 140; animation: strokeDraw 2.6s ease-in-out infinite; }
+    .anim-float { animation: floatShield 3s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased p-gutter-xl">
+  <div class="max-w-[1152px] mx-auto flex flex-col gap-gutter-xl">
+    <!-- Header -->
+    <header class="bg-nav-surface text-on-nav rounded-lg p-gutter-xl border border-nav-border flex flex-wrap items-center justify-between gap-gutter-md">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-nav">KAVACH TRUST OS — ANIMATED LOGO SHEET</h1>
+        <p class="font-body text-body-sm text-on-nav-muted">Kinetic SVG shield marks, stroke-draw lockups, and live risk-state logo morphing</p>
+      </div>
+      <div class="flex items-center gap-1 bg-nav-surface-active p-1 rounded-md border border-nav-border">
+        <button type="button" data-mode="scan" class="logo-mode-btn px-gutter-md py-gutter-xs rounded bg-electric-teal text-primary font-label text-label-sm">Scanning</button>
+        <button type="button" data-mode="hold" class="logo-mode-btn px-gutter-md py-gutter-xs rounded text-on-nav font-label text-label-sm">60m Hold</button>
+        <button type="button" data-mode="block" class="logo-mode-btn px-gutter-md py-gutter-xs rounded text-on-nav font-label text-label-sm">Blocked</button>
+      </div>
+    </header>
+
+    <!-- 2x2 Kinetic Logo Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-xl">
+      <!-- 1. Radar Pulse Shield -->
+      <section class="bg-nav-surface text-on-nav border border-nav-border rounded-lg p-gutter-xl flex flex-col items-center justify-center gap-gutter-md min-h-[260px]">
+        <div class="relative w-32 h-32 flex items-center justify-center">
+          <svg viewBox="0 0 120 120" class="w-32 h-32 overflow-visible" aria-hidden="true">
+            <circle id="pulse-ring" cx="60" cy="60" r="42" fill="none" stroke="#18B6A4" stroke-width="2" class="anim-ping"></circle>
+            <rect x="24" y="24" width="72" height="72" rx="18" fill="#1A293F" stroke="#1E2E45" stroke-width="1.5"></rect>
+            <path id="pulse-shield" d="M60 36L79 43.5V58C79 70 70.8 79.5 60 83C49.2 79.5 41 70 41 58V43.5L60 36Z" stroke="#18B6A4" stroke-width="3" fill="none"></path>
+            <path id="pulse-check" d="M53 59.5L57.5 64L67.5 54" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+          </svg>
+        </div>
+        <div class="text-center">
+          <p id="pulse-label" class="font-title text-title-md text-on-nav">01 · Active Pre-Payment Pulse</p>
+          <p class="font-mono text-mono-sm text-on-nav-muted">2.2s cubic-bezier radar ring</p>
+        </div>
+      </section>
+
+      <!-- 2. Continuous Stroke-Draw Lockup -->
+      <section class="bg-surface border border-outline-variant rounded-lg p-gutter-xl flex flex-col items-center justify-center gap-gutter-md min-h-[260px]">
+        <div class="flex items-center gap-gutter-lg">
+          <svg width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+            <rect width="72" height="72" rx="18" fill="#101B2B"></rect>
+            <path d="M36 15L54 22V35.5C54 46.8 46.2 55.8 36 59C25.8 55.8 18 46.8 18 35.5V22L36 15Z" stroke="#18B6A4" stroke-width="3" class="anim-draw"></path>
+            <path d="M29 37L33.5 41.5L43.5 31.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="anim-draw"></path>
+          </svg>
+          <div>
+            <p class="font-display text-display-lg-mobile text-on-surface tracking-tight">KAVACH</p>
+            <p class="font-mono text-mono-sm text-teal-deep tracking-wider uppercase">कवच · Trust OS</p>
+          </div>
+        </div>
+        <div class="text-center">
+          <p class="font-title text-title-md text-on-surface">02 · Stroke-Draw Splash Lockup</p>
+          <p class="font-mono text-mono-sm text-on-surface-muted">2.6s SVG stroke-dashoffset reveal</p>
+        </div>
+      </section>
+
+      <!-- 3. Floating Micro-Badge Mark -->
+      <section class="bg-surface border border-outline-variant rounded-lg p-gutter-xl flex flex-col items-center justify-center gap-gutter-md min-h-[240px]">
+        <div class="anim-float px-gutter-xl py-gutter-md rounded-full bg-teal-tint border border-electric-teal flex items-center gap-gutter-sm">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M14 3L23 6.5V13.5C23 19.3 19.1 24 14 25.5C8.9 24 5 19.3 5 13.5V6.5L14 3Z" fill="#006B5F"></path>
+            <path d="M10.5 14.2L13 16.7L18 11.7" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span class="font-label text-label-lg text-on-teal-tint">Kavach Verified · Pre-PIN</span>
+        </div>
+        <div class="text-center">
+          <p class="font-title text-title-md text-on-surface">03 · Floating Checkout Seal</p>
+          <p class="font-mono text-mono-sm text-on-surface-muted">3.0s gentle levitation for UPI sheet</p>
+        </div>
+      </section>
+
+      <!-- 4. Dark Intelligence Emblem -->
+      <section class="bg-nav-surface text-on-nav border border-nav-border rounded-lg p-gutter-xl flex flex-col items-center justify-center gap-gutter-md min-h-[240px]">
+        <div class="flex items-center gap-gutter-md px-gutter-xl py-gutter-md rounded-lg bg-primary border border-nav-border">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <circle cx="18" cy="18" r="15" stroke="#18B6A4" stroke-width="2" stroke-dasharray="6 4"></circle>
+            <path d="M18 8L26 11V17.5C26 22.8 22.5 27.1 18 28.5C13.5 27.1 10 22.8 10 17.5V11L18 8Z" fill="#18B6A4"></path>
+          </svg>
+          <div>
+            <p class="font-title text-title-md text-on-nav">TRUST COUNCIL</p>
+            <p class="font-mono text-mono-sm text-electric-teal">6 Specialists Online</p>
+          </div>
+        </div>
+        <div class="text-center">
+          <p class="font-title text-title-md text-on-nav">04 · Operations Sidebar Emblem</p>
+          <p class="font-mono text-mono-sm text-on-nav-muted">Dashed telemetry orbit + solid core</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var ring = document.getElementById('pulse-ring');
+      var shield = document.getElementById('pulse-shield');
+      var check = document.getElementById('pulse-check');
+      var label = document.getElementById('pulse-label');
+
+      document.querySelectorAll('.logo-mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.logo-mode-btn').forEach(function (b) {
+            b.className = 'logo-mode-btn px-gutter-md py-gutter-xs rounded text-on-nav font-label text-label-sm';
+          });
+          btn.className = 'logo-mode-btn px-gutter-md py-gutter-xs rounded bg-electric-teal text-primary font-label text-label-sm';
+          var m = btn.getAttribute('data-mode');
+          if (m === 'scan') {
+            ring.setAttribute('stroke', '#18B6A4');
+            shield.setAttribute('stroke', '#18B6A4');
+            check.setAttribute('d', 'M53 59.5L57.5 64L67.5 54');
+            label.textContent = '01 · Active Pre-Payment Pulse';
+          } else if (m === 'hold') {
+            ring.setAttribute('stroke', '#E5A33B');
+            shield.setAttribute('stroke', '#E5A33B');
+            check.setAttribute('d', 'M60 52V60L65 63');
+            label.textContent = '01 · 60-Minute Hold Pulse';
+          } else {
+            ring.setAttribute('stroke', '#DC525B');
+            shield.setAttribute('stroke', '#DC525B');
+            check.setAttribute('d', 'M55 54L65 64M65 54L55 64');
+            label.textContent = '01 · Pre-PIN Block Intercept';
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

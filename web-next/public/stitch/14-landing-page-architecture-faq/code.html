@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach Trust OS — Landing, Architecture &amp; FAQ</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <!-- Top Site Navigation (Landing Archetype) -->
+  <header class="bg-primary text-on-primary border-b border-nav-border sticky top-0 z-30">
+    <div class="max-w-[1280px] mx-auto px-gutter-xl h-16 flex items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-8 h-8 rounded bg-electric-teal text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+        </div>
+        <span class="font-headline text-title-md text-on-primary">KAVACH · TRUST OS</span>
+      </div>
+      <nav aria-label="Judge and Proof Navigation" class="flex items-center gap-gutter-lg font-label text-label-md">
+        <a href="#architecture" class="text-electric-teal">Architecture</a>
+        <a href="#verification" class="text-on-nav-muted hover:text-on-primary">Live Verification</a>
+        <a href="#evaluation" class="text-on-nav-muted hover:text-on-primary">Technical Proof</a>
+        <a href="#health" class="text-on-nav-muted hover:text-on-primary">System Health</a>
+        <a href="#faq" class="text-on-nav-muted hover:text-on-primary">FAQ</a>
+        <a href="#ops" class="px-gutter-md py-gutter-sm rounded bg-electric-teal text-primary font-label text-label-sm">Open Operations</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-[1280px] mx-auto px-gutter-xl py-section flex flex-col gap-section">
+    <!-- Hero Section -->
+    <section class="bg-primary text-on-primary rounded-lg p-gutter-xl md:p-12 flex flex-col gap-gutter-lg border border-nav-border">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-primary-soft border border-nav-border font-mono text-mono-sm text-electric-teal">PRE-PAYMENT UPI TRUST LAYER · PROTOTYPE</span>
+      </div>
+      <h1 class="font-display text-display-lg text-on-primary max-w-3xl text-balance" data-design-text-token="display-lg">
+        Kavach checks the why before the money leaves.
+      </h1>
+      <p class="font-body text-body-lg text-on-nav-muted max-w-2xl text-pretty" data-design-text-token="body-lg">
+        A pre-payment trust layer for UPI, combining explainable AI risk scoring, adaptive voice questioning, a six-specialist Trust Council, and deterministic policy with tamper-evident SHA-256 audit evidence.
+      </p>
+      <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+        <a href="#verification" class="px-gutter-lg py-gutter-md rounded bg-electric-teal text-primary font-label text-label-lg">Run Live Verification Lab</a>
+        <a href="#ops" class="px-gutter-lg py-gutter-md rounded bg-primary-soft text-on-primary border border-nav-border font-label text-label-lg">Explore Operations Console</a>
+      </div>
+    </section>
+
+    <!-- 5 Architectural Layers -->
+    <section id="architecture" class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-lg text-on-surface">Five architectural layers</h2>
+        <p class="font-body text-body-md text-on-surface-muted">End-to-end pre-payment intelligence from signal extraction to tamper-evident audit.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-gutter-md items-stretch">
+        <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm h-full">
+          <span class="font-mono text-mono-sm text-teal-deep">01 · LAYER</span>
+          <h3 class="font-title text-title-md text-on-surface">Risk Graph</h3>
+          <p class="font-body text-body-sm text-on-surface-muted">Beneficiary velocity, mule-likeness, and prior fraud reports.</p>
+        </article>
+        <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm h-full">
+          <span class="font-mono text-mono-sm text-teal-deep">02 · LAYER</span>
+          <h3 class="font-title text-title-md text-on-surface">Adaptive Check</h3>
+          <p class="font-body text-body-sm text-on-surface-muted">Bilingual Hindi/English voice check for live call coercion.</p>
+        </article>
+        <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm h-full">
+          <span class="font-mono text-mono-sm text-teal-deep">03 · LAYER</span>
+          <h3 class="font-title text-title-md text-on-surface">Trust Council</h3>
+          <p class="font-body text-body-sm text-on-surface-muted">Six specialist agents producing structured observations.</p>
+        </article>
+        <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm h-full">
+          <span class="font-mono text-mono-sm text-teal-deep">04 · LAYER</span>
+          <h3 class="font-title text-title-md text-on-surface">Policy &amp; Audit</h3>
+          <p class="font-body text-body-sm text-on-surface-muted">Deterministic thresholds (&lt;30 / 30–74 / ≥75%) + SHA-256 chain.</p>
+        </article>
+        <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm h-full">
+          <span class="font-mono text-mono-sm text-teal-deep">05 · LAYER</span>
+          <h3 class="font-title text-title-md text-on-surface">Trust Operations</h3>
+          <p class="font-body text-body-sm text-on-surface-muted">Analyst case workspace, playbooks, and advisory copilot.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- System Architecture Stack -->
+    <section class="bg-surface border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-on-surface">System stack &amp; provider resilience</h2>
+        <span class="font-mono text-mono-sm text-on-surface-muted">Synthetic demonstration environment</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-md">
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant">
+          <span class="font-label text-label-sm text-teal-deep block mb-1">FRONTEND</span>
+          <span class="font-title text-title-md text-on-surface block">Next.js App</span>
+          <span class="font-body text-body-sm text-on-surface-muted">Customer mobile + Ops desktop</span>
+        </div>
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant">
+          <span class="font-label text-label-sm text-teal-deep block mb-1">BACKEND CORE</span>
+          <span class="font-title text-title-md text-on-surface block">FastAPI + Policy Engine</span>
+          <span class="font-body text-body-sm text-on-surface-muted">0.1 ms deterministic scoring</span>
+        </div>
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant">
+          <span class="font-label text-label-sm text-teal-deep block mb-1">LLM PROVIDER</span>
+          <span class="font-title text-title-md text-on-surface block">NVIDIA NIM + Fallbacks</span>
+          <span class="font-body text-body-sm text-on-surface-muted">TokenRouter &amp; template fallback</span>
+        </div>
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant">
+          <span class="font-label text-label-sm text-teal-deep block mb-1">PERSISTENCE</span>
+          <span class="font-title text-title-md text-on-surface block">SQLite + SHA-256 Chain</span>
+          <span class="font-body text-body-sm text-on-surface-muted">Tamper-evident case evidence</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive FAQ Section -->
+    <section id="faq" class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-lg text-on-surface">Frequently Asked Questions</h2>
+        <p class="font-body text-body-md text-on-surface-muted">Technical clarity, product honesty, and how Kavach separates AI investigation from deterministic policy.</p>
+      </div>
+      <div class="flex flex-col gap-gutter-sm">
+        <details open class="bg-surface border border-outline-variant rounded-md p-gutter-lg">
+          <summary class="font-title text-title-md text-on-surface cursor-pointer">Does Kavach move or block real money in this prototype?</summary>
+          <p class="font-body text-body-md text-on-surface-muted mt-gutter-sm">No. All transactions, beneficiary graphs, and trusted-contact alerts run on synthetic demonstration data. No real UPI funds are moved, held, or blocked.</p>
+        </details>
+        <details class="bg-surface border border-outline-variant rounded-md p-gutter-lg">
+          <summary class="font-title text-title-md text-on-surface cursor-pointer">Can the AI agents or Analyst Copilot override a payment decision?</summary>
+          <p class="font-body text-body-md text-on-surface-muted mt-gutter-sm">No. Specialists investigate and produce structured evidence, and the Analyst Copilot is strictly advisory. Only the deterministic policy core (&lt;30% Release, 30–74% 60m Hold, ≥75% Block) and authorized human analysts decide.</p>
+        </details>
+        <details class="bg-surface border border-outline-variant rounded-md p-gutter-lg">
+          <summary class="font-title text-title-md text-on-surface cursor-pointer">Does Kavach ever ask customers for their UPI PIN or OTP?</summary>
+          <p class="font-body text-body-md text-on-surface-muted mt-gutter-sm">Never. The Guardian guardrail agent enforces strict speech and UI rules so Kavach never requests an OTP, UPI PIN, or banking password.</p>
+        </details>
+        <details class="bg-surface border border-outline-variant rounded-md p-gutter-lg">
+          <summary class="font-title text-title-md text-on-surface cursor-pointer">What happens if the live NVIDIA NIM provider is unavailable?</summary>
+          <p class="font-body text-body-md text-on-surface-muted mt-gutter-sm">Kavach automatically falls back through TokenRouter to deterministic bilingual templates, while the 0.1 ms risk scoring and policy engine continues operating without LLM dependency.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-outline-variant bg-surface py-gutter-lg px-gutter-xl">
+    <div class="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-gutter-md font-body text-body-sm text-on-surface-muted">
+      <span>Kavach Trust OS · Pre-payment UPI Intelligence Prototype</span>
+      <span>Synthetic demo portfolio · Not field-validated production accuracy</span>
+    </div>
+  </footer>
+
+
+</body></html>

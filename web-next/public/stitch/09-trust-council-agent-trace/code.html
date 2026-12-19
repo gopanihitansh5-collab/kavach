@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trust Council — Kavach Trust OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-[240px] shrink-0 min-h-[1024px] bg-nav-surface text-on-nav border-r border-nav-border flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="px-gutter-lg py-gutter-lg border-b border-nav-border flex items-center gap-gutter-md">
+          <div class="w-8 h-8 rounded bg-electric-teal text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-title-md text-on-primary tracking-tight" data-design-text-token="title-md">KAVACH</span>
+            <span class="font-mono text-mono-sm text-electric-teal" data-design-text-token="mono-sm">TRUST OS</span>
+          </div>
+        </div>
+        <div class="px-gutter-md pt-gutter-md pb-gutter-sm">
+          <div class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded bg-primary-soft border border-nav-border">
+            <a href="#customer" class="text-center py-gutter-xs rounded-sm font-label text-label-sm text-on-nav-muted"><span data-design-text-token="label-sm">Customer</span></a>
+            <a href="#operations" aria-current="true" class="text-center py-gutter-xs rounded-sm bg-nav-surface-active font-label text-label-sm text-on-primary"><span data-design-text-token="label-sm">Ops</span></a>
+            <a href="#proof" class="text-center py-gutter-xs rounded-sm font-label text-label-sm text-on-nav-muted"><span data-design-text-token="label-sm">Proof</span></a>
+          </div>
+        </div>
+        <nav aria-label="Trust Operations" class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+          <a href="#overview" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span><span data-design-text-token="label-md">Overview</span></a>
+          <a href="#case-desk" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md"><span class="flex items-center gap-gutter-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">manage_search</span><span data-design-text-token="label-md">Case desk</span></span><span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-[20px] h-[20px] px-gutter-xs rounded-full bg-critical-deep text-on-critical-deep font-label text-label-sm tabular-nums"><span data-design-text-token="label-sm">7</span></span></a>
+          <a href="#beneficiary-intelligence" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span><span data-design-text-token="label-md">Beneficiary intelligence</span></a>
+          <a href="#trust-council" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-nav-surface-active text-on-primary font-label text-label-md"><span class="material-symbols-outlined text-[18px] text-electric-teal" aria-hidden="true">groups</span><span data-design-text-token="label-md">Trust Council</span></a>
+          <a href="#playbooks" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span><span data-design-text-token="label-md">Playbooks</span></a>
+          <a href="#portfolio-intelligence" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span><span data-design-text-token="label-md">Portfolio intelligence</span></a>
+          <a href="#analyst-copilot" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">forum</span><span data-design-text-token="label-md">Analyst copilot</span></a>
+          <a href="#audit-evidence" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span><span data-design-text-token="label-md">Audit &amp; evidence</span></a>
+          <a href="#system-health" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitor_heart</span><span data-design-text-token="label-md">System health</span></a>
+        </nav>
+      </div>
+      <div class="p-gutter-md border-t border-nav-border">
+        <div class="p-gutter-md rounded bg-primary-soft border border-nav-border flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Synthetic sandbox" class="inline-block w-2 h-2 rounded-full bg-electric-teal shrink-0"></span>
+            <span class="font-label text-label-sm text-on-nav" data-design-text-token="label-sm">Synthetic Demo Mode</span>
+          </div>
+          <p class="font-body text-body-sm text-on-nav-muted" data-design-text-token="body-sm">Simulated UPI data. No real funds are moved or blocked.</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-14 bg-surface border-b border-outline-variant px-gutter-xl flex items-center justify-between gap-gutter-lg sticky top-0 z-20">
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Kavach Trust OS</span>
+          <span class="text-outline-variant" aria-hidden="true">/</span>
+          <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Trust Council Orchestration</span>
+        </div>
+        <div class="flex items-center gap-gutter-lg">
+          <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">Case: case_d683a51d5e82</span>
+          <div class="flex items-center gap-gutter-sm pl-gutter-md border-l border-outline-variant">
+            <div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-sm">AR</div>
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Ananya Rao</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Prominent Governance Banner -->
+        <section class="bg-primary text-on-primary border border-nav-border rounded-md p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-electric-teal" data-design-text-token="mono-sm">MULTI-AGENT INVESTIGATION TRACE · 6 SPECIALISTS</span>
+            <h1 class="font-headline text-headline-lg text-on-primary" data-design-text-token="headline-lg">Specialists investigate. Deterministic policy decides.</h1>
+          </div>
+          <button id="replay-trace" type="button" class="px-gutter-lg py-gutter-sm rounded bg-electric-teal text-primary font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-md">Replay 6-stage trace</span>
+          </button>
+        </section>
+
+        <!-- Ordered 6-Stage Investigation Pipeline -->
+        <section class="flex flex-col gap-gutter-md" id="council-stages">
+          <details open class="bg-surface border border-outline-variant rounded-md p-gutter-lg">
+            <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none">
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-on-surface-muted">STAGE 01</span>
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Risk Analyst</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Explainable payment scoring</span>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-critical-deep tabular-nums">99% conf · 0.1 ms</span>
+                <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="px-gutter-sm py-gutter-xs rounded-full bg-critical-tint text-on-critical-tint font-label text-label-sm">Audit #043</span>
+              </div>
+            </summary>
+            <div class="mt-gutter-md pt-gutter-md border-t border-outline-variant grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <div><span class="font-label text-label-sm text-on-surface-muted block">OBSERVATION</span><p class="font-body text-body-sm text-on-surface">Log-odds sum +18.37 maps to 100/100 score. Primary drivers: 3 fraud reports (+7.15) and 53x usual spend (+2.55).</p></div>
+              <div><span class="font-label text-label-sm text-on-surface-muted block">EVIDENCE PRODUCED</span><code class="font-mono text-mono-sm text-teal-deep">risk_vector_sha256: 8a12...f90c</code></div>
+            </div>
+          </details>
+
+          <details open class="bg-surface border border-outline-variant rounded-md p-gutter-lg">
+            <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none">
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-on-surface-muted">STAGE 02</span>
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Graph Analyst</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Beneficiary intelligence</span>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-critical-deep tabular-nums">96% conf · 12 ms</span>
+                <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="px-gutter-sm py-gutter-xs rounded-full bg-critical-tint text-on-critical-tint font-label text-label-sm">Audit #044</span>
+              </div>
+            </summary>
+            <div class="mt-gutter-md pt-gutter-md border-t border-outline-variant grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <div><span class="font-label text-label-sm text-on-surface-muted block">OBSERVATION</span><p class="font-body text-body-sm text-on-surface">31 unrelated payers in 24h on a 2-day-old VPA. Mule-likeness score 53%.</p></div>
+              <div><span class="font-label text-label-sm text-on-surface-muted block">EVIDENCE PRODUCED</span><code class="font-mono text-mono-sm text-teal-deep">graph_cluster_id: mule_ring_09</code></div>
+            </div>
+          </details>
+
+          <details class="bg-surface border border-outline-variant rounded-md p-gutter-lg">
+            <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none">
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-on-surface-muted">STAGE 03</span>
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Pattern Analyst</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Fraud typology matching</span>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-critical-deep tabular-nums">94% conf · 8 ms</span>
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-sm">Audit #045</span>
+              </div>
+            </summary>
+            <div class="mt-gutter-md pt-gutter-md border-t border-outline-variant">
+              <p class="font-body text-body-sm text-on-surface">Matched Playbook #1: Digital arrest / authority impersonation (&#34;Safe Custody Account&#34; + RBI handle).</p>
+            </div>
+          </details>
+
+          <details class="bg-surface border border-outline-variant rounded-md p-gutter-lg">
+            <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none">
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-on-surface-muted">STAGE 04</span>
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Conversation Agent</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Adaptive questioning (NVIDIA NIM)</span>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-warning-deep tabular-nums">92% conf · 1.0 s</span>
+                <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="px-gutter-sm py-gutter-xs rounded-full bg-warning-tint text-on-warning-tint font-label text-label-sm">Audit #046</span>
+              </div>
+            </summary>
+            <div class="mt-gutter-md pt-gutter-md border-t border-outline-variant">
+              <p class="font-body text-body-sm text-on-surface">Customer confirmed active phone call pressure during bilingual Q1/5.</p>
+            </div>
+          </details>
+
+          <details class="bg-surface border border-outline-variant rounded-md p-gutter-lg">
+            <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none">
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-on-surface-muted">STAGE 05</span>
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Guardian</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Policy integrity &amp; speech guardrails</span>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-teal-deep tabular-nums">100% pass · 2 ms</span>
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="px-gutter-sm py-gutter-xs rounded-full bg-teal-tint text-on-teal-tint font-label text-label-sm">Audit #047</span>
+              </div>
+            </summary>
+            <div class="mt-gutter-md pt-gutter-md border-t border-outline-variant">
+              <p class="font-body text-body-sm text-on-surface">Verified zero OTP/PIN solicitation and non-alarming customer language.</p>
+            </div>
+          </details>
+
+          <details class="bg-surface border border-outline-variant rounded-md p-gutter-lg">
+            <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none">
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-on-surface-muted">STAGE 06</span>
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Case Analyst</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Evidence &amp; case narrative</span>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">Sealed · 4 ms</span>
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-sm">Audit #048</span>
+              </div>
+            </summary>
+            <div class="mt-gutter-md pt-gutter-md border-t border-outline-variant">
+              <p class="font-body text-body-sm text-on-surface">Deterministic policy engine executed BLOCK (score 100 ≥ 75%) and chained SHA-256 hash 9f8a...4c12.</p>
+            </div>
+          </details>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

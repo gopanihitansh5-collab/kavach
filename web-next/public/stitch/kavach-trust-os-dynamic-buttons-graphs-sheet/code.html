@@ -1,0 +1,310 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach Trust OS — Dynamic Buttons &amp; Graphs Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased p-gutter-xl">
+  <div class="max-w-[1152px] mx-auto flex flex-col gap-gutter-xl">
+    <!-- Header -->
+    <header class="bg-nav-surface text-on-nav rounded-lg p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-md border border-nav-border">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-nav">KAVACH TRUST OS — DYNAMIC BUTTONS &amp; GRAPHS SHEET</h1>
+        <p class="font-body text-body-sm text-on-nav-muted">Interactive button state builder &amp; live typology data visualization switcher (synthetic demo data)</p>
+      </div>
+      <span class="px-gutter-md py-gutter-xs rounded-full bg-nav-surface-active text-electric-teal font-mono text-mono-sm border border-nav-border">Dynamic Pickers Active</span>
+    </header>
+
+    <!-- 1. Dynamic Button Builder & Matrix -->
+    <section class="bg-surface border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-on-surface">01 · Dynamic Button Picker</h2>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <select id="btn-variant" aria-label="Button variant" class="rounded border-outline-variant bg-background font-label text-label-md text-on-surface">
+            <option value="teal">Primary Teal (Customer CTA)</option>
+            <option value="navy">Midnight Navy (Ops Action)</option>
+            <option value="secondary">Secondary Outline</option>
+            <option value="danger">Critical Block</option>
+          </select>
+          <select id="btn-state" aria-label="Button state" class="rounded border-outline-variant bg-background font-label text-label-md text-on-surface">
+            <option value="default">State: Default</option>
+            <option value="loading">State: Checking…</option>
+            <option value="verified">State: Verified</option>
+            <option value="disabled">State: Disabled</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="p-gutter-xl rounded-md bg-surface-container-low border border-outline-variant flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <button id="dynamic-btn" type="button" class="min-h-12 px-gutter-xl rounded bg-teal-deep text-on-teal-deep hover:bg-primary font-label text-label-lg inline-flex items-center gap-gutter-sm transition-colors">
+            <span id="dynamic-btn-icon" class="material-symbols-outlined text-[20px]">verified_user</span>
+            <span id="dynamic-btn-text">Check this payment</span>
+          </button>
+          <span id="btn-spec-tag" class="font-mono text-mono-sm text-on-surface-muted">min-h-12 · 48px touch target · bg-teal-deep</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="min-h-10 px-gutter-md rounded bg-surface border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container-low">Compact 40px</button>
+          <button type="button" class="min-h-10 px-gutter-md rounded-full bg-teal-tint text-on-teal-tint font-label text-label-md">Pill Tag</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Dynamic Graphs & Risk Distribution Sheet -->
+    <section class="bg-surface border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h2 class="font-headline text-headline-md text-on-surface">02 · Dynamic Fraud Telemetry Graphs</h2>
+          <p class="font-body text-body-sm text-on-surface-muted">Switch typology dataset to inspect hourly risk velocity and policy threshold crossings</p>
+        </div>
+        <div class="flex items-center gap-gutter-xs bg-surface-container p-1 rounded-md">
+          <button type="button" data-ds="arrest" class="ds-btn px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm">Digital Arrest</button>
+          <button type="button" data-ds="kyc" class="ds-btn px-gutter-md py-gutter-xs rounded text-on-surface-muted font-label text-label-sm">Fake KYC</button>
+          <button type="button" data-ds="mule" class="ds-btn px-gutter-md py-gutter-xs rounded text-on-surface-muted font-label text-label-sm">Mule Ring</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <!-- SVG Bar Chart with Threshold Line -->
+        <div class="lg:col-span-8 p-gutter-lg rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span id="chart-title" class="font-title text-title-md text-on-surface">Digital Arrest · Hourly Risk Score &amp; ₹48,000 Escalations</span>
+            <span class="font-mono text-mono-sm text-critical-deep">Block Threshold: 75%</span>
+          </div>
+          <svg id="bar-svg" viewBox="0 0 600 200" class="w-full h-48 overflow-visible" role="img" aria-label="Dynamic hourly risk score chart">
+            <line x1="0" y1="50" x2="600" y2="50" stroke="#DC525B" stroke-dasharray="4 4" stroke-width="1.5"></line>
+            <line x1="0" y1="140" x2="600" y2="140" stroke="#E5A33B" stroke-dasharray="4 4" stroke-width="1"></line>
+            <g id="bars-group"></g>
+          </svg>
+        </div>
+
+        <!-- Summary Metric & Donut -->
+        <div class="lg:col-span-4 p-gutter-lg rounded-md bg-nav-surface text-on-nav border border-nav-border flex flex-col gap-gutter-md">
+          <span class="font-label text-label-sm text-electric-teal uppercase tracking-wider">Typology Snapshot</span>
+          <div class="flex items-baseline justify-between">
+            <span id="metric-peak" class="font-display text-display-lg text-on-nav tabular-nums">100/100</span>
+            <span id="metric-action" class="px-gutter-md py-gutter-xs rounded-full bg-critical-deep text-on-critical-deep font-label text-label-sm">BLOCK</span>
+          </div>
+          <p id="metric-note" class="font-body text-body-sm text-on-nav-muted">
+            Safe Custody Account (₹48,000) · 31 unrelated payers in 24h · 53x usual amount.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var vSel = document.getElementById('btn-variant');
+      var sSel = document.getElementById('btn-state');
+      var dBtn = document.getElementById('dynamic-btn');
+      var dIcon = document.getElementById('dynamic-btn-icon');
+      var dText = document.getElementById('dynamic-btn-text');
+      var specTag = document.getElementById('btn-spec-tag');
+
+      function updateBtn() {
+        var v = vSel.value;
+        var s = sSel.value;
+        var base = 'min-h-12 px-gutter-xl rounded font-label text-label-lg inline-flex items-center gap-gutter-sm transition-colors ';
+        if (v === 'teal') base += 'bg-teal-deep text-on-teal-deep hover:bg-primary';
+        if (v === 'navy') base += 'bg-primary text-on-primary hover:bg-primary-soft';
+        if (v === 'secondary') base += 'bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low';
+        if (v === 'danger') base += 'bg-critical-deep text-on-critical-deep hover:opacity-90';
+
+        dBtn.disabled = (s === 'disabled');
+        if (s === 'disabled') base += ' opacity-50 cursor-not-allowed';
+
+        dBtn.className = base;
+        if (s === 'default') { dIcon.textContent = 'verified_user'; dText.textContent = 'Check this payment'; }
+        if (s === 'loading') { dIcon.textContent = 'hourglass_top'; dText.textContent = 'Evaluating risk…'; }
+        if (s === 'verified') { dIcon.textContent = 'check_circle'; dText.textContent = 'Safety check passed'; }
+        if (s === 'disabled') { dIcon.textContent = 'lock'; dText.textContent = 'Action locked'; }
+
+        specTag.textContent = 'variant=' + v + ' · state=' + s + ' · 48px';
+      }
+      vSel.addEventListener('change', updateBtn);
+      sSel.addEventListener('change', updateBtn);
+
+      var datasets = {
+        arrest: {
+          title: 'Digital Arrest · Hourly Risk Score & ₹48,000 Escalations',
+          peak: '100/100',
+          action: 'BLOCK',
+          actionClass: 'bg-critical-deep text-on-critical-deep',
+          note: 'Safe Custody Account (₹48,000) · 31 unrelated payers in 24h · 53x usual amount.',
+          values: [24, 32, 48, 78, 92, 100, 88, 95]
+        },
+        kyc: {
+          title: 'Fake KYC · MSEDCL Refund Lure Risk Velocity',
+          peak: '84/100',
+          action: 'BLOCK',
+          actionClass: 'bg-critical-deep text-on-critical-deep',
+          note: 'MSEDCL KYC Desk (₹9,999) · Remote-access app indicator detected.',
+          values: [18, 28, 42, 65, 76, 84, 72, 68]
+        },
+        mule: {
+          title: 'Mule Ring · Rohit Kumar Family Impersonation Pattern',
+          peak: '58/100',
+          action: 'HOLD 60m',
+          actionClass: 'bg-warning-deep text-on-warning-deep',
+          note: 'Rohit Kumar (₹15,000) · New beneficiary paused for 60m callback verification.',
+          values: [15, 22, 35, 48, 58, 52, 44, 38]
+        }
+      };
+
+      var barsGroup = document.getElementById('bars-group');
+      function renderBars(key) {
+        var ds = datasets[key];
+        document.getElementById('chart-title').textContent = ds.title;
+        document.getElementById('metric-peak').textContent = ds.peak;
+        var act = document.getElementById('metric-action');
+        act.textContent = ds.action;
+        act.className = 'px-gutter-md py-gutter-xs rounded-full font-label text-label-sm ' + ds.actionClass;
+        document.getElementById('metric-note').textContent = ds.note;
+
+        barsGroup.innerHTML = '';
+        ds.values.forEach(function (val, idx) {
+          var h = (val / 100) * 160;
+          var x = 20 + idx * 72;
+          var y = 180 - h;
+          var fill = val >= 75 ? '#DC525B' : (val >= 30 ? '#E5A33B' : '#18B6A4');
+          var rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('x', x);
+          rect.setAttribute('y', y);
+          rect.setAttribute('width', '44');
+          rect.setAttribute('height', h);
+          rect.setAttribute('rx', '6');
+          rect.setAttribute('fill', fill);
+          barsGroup.appendChild(rect);
+
+          var txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', x + 22);
+          txt.setAttribute('y', y - 6);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('fill', '#101B2B');
+          txt.setAttribute('font-size', '12');
+          txt.setAttribute('font-family', 'Spline Sans Mono, monospace');
+          txt.textContent = val;
+          barsGroup.appendChild(txt);
+        });
+      }
+
+      document.querySelectorAll('.ds-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.ds-btn').forEach(function (b) {
+            b.className = 'ds-btn px-gutter-md py-gutter-xs rounded text-on-surface-muted font-label text-label-sm';
+          });
+          btn.className = 'ds-btn px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm';
+          renderBars(btn.getAttribute('data-ds'));
+        });
+      });
+
+      renderBars('arrest');
+    })();
+  </script>
+
+
+</body></html>

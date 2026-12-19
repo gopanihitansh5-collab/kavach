@@ -25,6 +25,7 @@ Kavach is now a **Next.js + FastAPI trust layer** with three surfaces:
 | **Trust Operations Center** | http://localhost:3000/ | React/Next.js fraud-ops cockpit: 6 KPI cards, persistent case pipeline, explainable risk, beneficiary graph, Trust Council trace, case actions, AI brief, copilot, playbook library, audit evidence |
 | **Customer check** | http://localhost:3000/customer | English-first phone flow (Hindi optional): grocery release, digital-arrest block, hold → cancel/release, KYC fraud, red-team guardrail |
 | **Judge & proof** | http://localhost:3000/judge | One-click live verification, proof table, rubric mapping, honest limits, Stitch design reference, evidence links |
+| **Design gallery** | http://localhost:3000/design | Full Stitch export: 17 product screens + 15 brand/system sheets, design tokens, and a screen → live-route map |
 | **API / legacy fallback** | http://127.0.0.1:8000 | FastAPI v2.0.0 API; the original static demo + Trust Operations fallback at / and /ops.html |
 
 **Start everything with one command (from the project root):**
@@ -50,6 +51,8 @@ Kavach is now a **Next.js + FastAPI trust layer** with three surfaces:
 - **Enterprise controls** — optional operator key, rate limiting, hash-chained audit, provider fallback/cooldown, no audio storage, English-first UI with optional Hindi.
 - **Grounded LLM extraction** — a live LLM can only add a signal when the answer supports it; neutral replies such as "Okay" no longer hallucinate "on call" or "new payee" (verified live: neutral run → hold, not block).
 - **Frontend** — real React/Next.js App Router UI (not an iframe or static HTML wrapper); the Stitch API generated the design direction; NVIDIA vision + local LLaVA were used for visual QA.
+
+**Stitch design system:** the 32-screen export lives at `/design`; the complete design system markdown is [docs/STITCH_DESIGN_SYSTEM.md](docs/STITCH_DESIGN_SYSTEM.md).
 
 **Docs for judges & operators:** [JUDGE.md](JUDGE.md) · [docs/API_V2.md](docs/API_V2.md) · [docs/V2_TEST_REPORT.md](docs/V2_TEST_REPORT.md) · [docs/BUSINESS_BLUEPRINT.md](docs/BUSINESS_BLUEPRINT.md) · [docs/ENTERPRISE_READINESS.md](docs/ENTERPRISE_READINESS.md) · [docs/PILOT_PLAYBOOK.md](docs/PILOT_PLAYBOOK.md) · [docs/CREDENTIALS_MAP.md](docs/CREDENTIALS_MAP.md).
 

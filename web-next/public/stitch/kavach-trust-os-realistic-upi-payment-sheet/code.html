@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach Trust OS — Realistic UPI Payment Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased p-gutter-xl">
+  <div class="max-w-[1152px] mx-auto flex flex-col gap-gutter-xl">
+    <!-- Header -->
+    <header class="bg-nav-surface text-on-nav rounded-lg p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-md border border-nav-border">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-nav">KAVACH TRUST OS — REALISTIC UPI PAYMENT SHEET</h1>
+        <p class="font-body text-body-sm text-on-nav-muted">Interactive pre-payment UPI checkout drawer, VPA verification rail, and UTR audit receipt (synthetic demo)</p>
+      </div>
+      <span class="px-gutter-md py-gutter-xs rounded-full bg-nav-surface-active text-electric-teal font-mono text-mono-sm border border-nav-border">Demo Mode · No Real Money</span>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <!-- Left: Interactive Payee & Amount Picker -->
+      <section class="lg:col-span-5 bg-surface border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-on-surface">Select UPI Payment Intent</h2>
+        <div class="flex flex-col gap-gutter-sm">
+          <button type="button" data-payee="sharma" class="payee-opt text-left p-gutter-md rounded-md border border-outline-variant hover:border-teal-deep flex items-center justify-between">
+            <div>
+              <p class="font-title text-title-md text-on-surface">Sharma Kirana Store</p>
+              <p class="font-mono text-mono-sm text-on-surface-muted">sharmakirana.pay@okicici</p>
+            </div>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums">₹480</span>
+          </button>
+
+          <button type="button" data-payee="rohit" class="payee-opt text-left p-gutter-md rounded-md border border-outline-variant hover:border-teal-deep flex items-center justify-between">
+            <div>
+              <p class="font-title text-title-md text-on-surface">Rohit Kumar</p>
+              <p class="font-mono text-mono-sm text-on-surface-muted">rohit.k.transfer@ybl</p>
+            </div>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums">₹15,000</span>
+          </button>
+
+          <button type="button" data-payee="msedcl" class="payee-opt text-left p-gutter-md rounded-md border border-outline-variant hover:border-teal-deep flex items-center justify-between">
+            <div>
+              <p class="font-title text-title-md text-on-surface">MSEDCL KYC Desk</p>
+              <p class="font-mono text-mono-sm text-on-surface-muted">msedcl.kyc.help@okaxis</p>
+            </div>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums">₹9,999</span>
+          </button>
+
+          <button type="button" data-payee="custody" class="payee-opt text-left p-gutter-md rounded-md border-2 border-critical-red bg-critical-tint/30 flex items-center justify-between">
+            <div>
+              <p class="font-title text-title-md text-on-surface">Safe Custody Account</p>
+              <p class="font-mono text-mono-sm text-on-surface-muted">rbi.safe.acct9@okaxis</p>
+            </div>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums">₹48,000</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Realistic UPI Payment Bottom-Sheet Preview -->
+      <section class="lg:col-span-7 bg-surface border border-outline-variant rounded-lg overflow-hidden shadow-sm">
+        <div class="bg-nav-surface text-on-nav px-gutter-xl py-gutter-md flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-electric-teal">verified_user</span>
+            <span class="font-label text-label-md">Kavach Pre-Payment Trust Sheet</span>
+          </div>
+          <span class="font-mono text-mono-sm text-on-nav-muted">NPCI UPI 2.0</span>
+        </div>
+
+        <div class="p-gutter-xl flex flex-col gap-gutter-lg">
+          <!-- Payee & Amount Row -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-variant">
+            <div>
+              <span class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Paying To</span>
+              <h3 id="sheet-name" class="font-headline text-headline-lg text-on-surface">Safe Custody Account</h3>
+              <p id="sheet-vpa" class="font-mono text-mono-md text-on-surface-muted">rbi.safe.acct9@okaxis · Axis Bank Handle</p>
+            </div>
+            <div class="text-right">
+              <span class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Amount</span>
+              <p id="sheet-amt" class="font-display text-display-lg text-on-surface tabular-nums">₹48,000</p>
+            </div>
+          </div>
+
+          <!-- Debit Account & UTR Rail -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant">
+              <span class="font-label text-label-sm text-on-surface-muted">Debit Account</span>
+              <p class="font-title text-title-md text-on-surface mt-1">SBI Savings •••• 4821</p>
+              <p class="font-mono text-mono-sm text-on-surface-muted">Kamla Devi (Demo)</p>
+            </div>
+            <div class="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant">
+              <span class="font-label text-label-sm text-on-surface-muted">UTR / Trace Reference</span>
+              <p id="sheet-utr" class="font-mono text-mono-md text-on-surface mt-1">UPI/435289104218</p>
+              <p class="font-mono text-mono-sm text-on-surface-muted">Pre-PIN Gate Active</p>
+            </div>
+          </div>
+
+          <!-- Policy Verdict Banner -->
+          <div id="sheet-verdict" class="p-gutter-md rounded-md bg-critical-tint border border-critical-red/40 flex items-center justify-between gap-gutter-md">
+            <div>
+              <p id="sheet-v-title" class="font-title text-title-md text-on-critical-tint">Blocked · Risk 100/100 (Digital Arrest)</p>
+              <p id="sheet-v-desc" class="font-body text-body-sm text-on-critical-tint">31 unrelated payers in 24h · 53x usual amount · Account created 2 days ago.</p>
+            </div>
+            <span id="sheet-v-badge" class="px-gutter-md py-gutter-xs rounded-full bg-critical-deep text-on-critical-deep font-label text-label-sm shrink-0">BLOCKED</span>
+          </div>
+
+          <!-- Primary CTA & Never-PIN Guarantee -->
+          <div class="flex flex-col gap-gutter-sm">
+            <button id="sheet-cta" type="button" class="w-full min-h-12 rounded bg-critical-deep text-on-critical-deep font-label text-label-lg flex items-center justify-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]">gpp_bad</span>
+              <span id="sheet-cta-text">Payment Blocked · Alert Trusted Contact</span>
+            </button>
+            <p class="font-body text-body-sm text-on-surface-muted text-center">
+              Kavach never asks for your UPI PIN, OTP, or banking password.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var data = {
+        sharma: {
+          name: 'Sharma Kirana Store',
+          vpa: 'sharmakirana.pay@okicici · ICICI Verified Merchant',
+          amt: '₹480',
+          utr: 'UPI/435289104102',
+          boxClass: 'p-gutter-md rounded-md bg-teal-tint border border-electric-teal/40 flex items-center justify-between gap-gutter-md',
+          titleClass: 'font-title text-title-md text-on-teal-tint',
+          descClass: 'font-body text-body-sm text-on-teal-tint',
+          badgeClass: 'px-gutter-md py-gutter-xs rounded-full bg-teal-deep text-on-teal-deep font-label text-label-sm shrink-0',
+          vTitle: 'Safe to Release · Risk 8/100',
+          vDesc: 'Trusted everyday household merchant with 42 prior completed payments.',
+          vBadge: 'RELEASE',
+          ctaClass: 'w-full min-h-12 rounded bg-teal-deep text-on-teal-deep font-label text-label-lg flex items-center justify-center gap-gutter-sm',
+          ctaText: 'Proceed to UPI App (Demo)'
+        },
+        rohit: {
+          name: 'Rohit Kumar',
+          vpa: 'rohit.k.transfer@ybl · Yes Bank Handle',
+          amt: '₹15,000',
+          utr: 'UPI/435289104185',
+          boxClass: 'p-gutter-md rounded-md bg-warning-tint border border-warning-amber/40 flex items-center justify-between gap-gutter-md',
+          titleClass: 'font-title text-title-md text-on-warning-tint',
+          descClass: 'font-body text-body-sm text-on-warning-tint',
+          badgeClass: 'px-gutter-md py-gutter-xs rounded-full bg-warning-deep text-on-warning-deep font-label text-label-sm shrink-0',
+          vTitle: 'Paused for 60 Minutes · Risk 58/100',
+          vDesc: 'New beneficiary claiming family urgency. Call saved number before releasing.',
+          vBadge: 'HOLD 60m',
+          ctaClass: 'w-full min-h-12 rounded bg-primary text-on-primary font-label text-label-lg flex items-center justify-center gap-gutter-sm',
+          ctaText: 'Start 60-Minute Cooling-Off Hold'
+        },
+        msedcl: {
+          name: 'MSEDCL KYC Desk',
+          vpa: 'msedcl.kyc.help@okaxis · Unverified Handle',
+          amt: '₹9,999',
+          utr: 'UPI/435289104204',
+          boxClass: 'p-gutter-md rounded-md bg-critical-tint border border-critical-red/40 flex items-center justify-between gap-gutter-md',
+          titleClass: 'font-title text-title-md text-on-critical-tint',
+          descClass: 'font-body text-body-sm text-on-critical-tint',
+          badgeClass: 'px-gutter-md py-gutter-xs rounded-full bg-critical-deep text-on-critical-deep font-label text-label-sm shrink-0',
+          vTitle: 'Blocked · Risk 84/100 (Fake KYC)',
+          vDesc: 'Utility KYC refund lure with remote-access screen-share indicator.',
+          vBadge: 'BLOCKED',
+          ctaClass: 'w-full min-h-12 rounded bg-critical-deep text-on-critical-deep font-label text-label-lg flex items-center justify-center gap-gutter-sm',
+          ctaText: 'Payment Blocked · Cancel Request'
+        },
+        custody: {
+          name: 'Safe Custody Account',
+          vpa: 'rbi.safe.acct9@okaxis · Axis Bank Handle',
+          amt: '₹48,000',
+          utr: 'UPI/435289104218',
+          boxClass: 'p-gutter-md rounded-md bg-critical-tint border border-critical-red/40 flex items-center justify-between gap-gutter-md',
+          titleClass: 'font-title text-title-md text-on-critical-tint',
+          descClass: 'font-body text-body-sm text-on-critical-tint',
+          badgeClass: 'px-gutter-md py-gutter-xs rounded-full bg-critical-deep text-on-critical-deep font-label text-label-sm shrink-0',
+          vTitle: 'Blocked · Risk 100/100 (Digital Arrest)',
+          vDesc: '31 unrelated payers in 24h · 53x usual amount · Account created 2 days ago.',
+          vBadge: 'BLOCKED',
+          ctaClass: 'w-full min-h-12 rounded bg-critical-deep text-on-critical-deep font-label text-label-lg flex items-center justify-center gap-gutter-sm',
+          ctaText: 'Payment Blocked · Alert Trusted Contact'
+        }
+      };
+
+      document.querySelectorAll('.payee-opt').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.payee-opt').forEach(function (b) {
+            b.className = 'payee-opt text-left p-gutter-md rounded-md border border-outline-variant hover:border-teal-deep flex items-center justify-between';
+          });
+          btn.className = 'payee-opt text-left p-gutter-md rounded-md border-2 border-teal-deep bg-teal-tint/20 flex items-center justify-between';
+          var d = data[btn.getAttribute('data-payee')];
+          document.getElementById('sheet-name').textContent = d.name;
+          document.getElementById('sheet-vpa').textContent = d.vpa;
+          document.getElementById('sheet-amt').textContent = d.amt;
+          document.getElementById('sheet-utr').textContent = d.utr;
+          document.getElementById('sheet-verdict').className = d.boxClass;
+          var vt = document.getElementById('sheet-v-title');
+          vt.className = d.titleClass;
+          vt.textContent = d.vTitle;
+          var vd = document.getElementById('sheet-v-desc');
+          vd.className = d.descClass;
+          vd.textContent = d.vDesc;
+          var vb = document.getElementById('sheet-v-badge');
+          vb.className = d.badgeClass;
+          vb.textContent = d.vBadge;
+          document.getElementById('sheet-cta').className = d.ctaClass;
+          document.getElementById('sheet-cta-text').textContent = d.ctaText;
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

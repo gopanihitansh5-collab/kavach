@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach — Customer Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-background flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Identity & Language Switch -->
+    <header class="bg-surface border-b border-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded bg-primary text-electric-teal flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Kavach</span>
+          <span class="font-label text-label-sm text-teal-deep" data-design-text-token="label-sm">UPI Safety</span>
+        </div>
+      </div>
+
+      <button id="lang-toggle" type="button" class="px-gutter-md py-gutter-sm rounded-full bg-surface-container-low border border-outline-variant font-label text-label-md text-on-surface hover:border-primary transition-colors duration-state-change">
+        <span data-design-text-token="label-md">हिंदी / English</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-xl">
+      <!-- Greeting & Protection Status -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span id="greeting-text" class="font-body text-body-lg text-on-surface-muted" data-design-text-token="body-lg">Hello, Kamla Devi</span>
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-teal-tint text-on-teal-tint font-label text-label-sm">
+            <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span id="status-text" data-design-text-token="label-sm">Kavach protection is on</span>
+          </span>
+        </div>
+
+        <h1 id="hero-heading" class="font-display text-display-lg-mobile text-on-surface text-balance" data-design-text-token="display-lg-mobile">
+          Every payment gets a safety check.
+        </h1>
+      </section>
+
+      <!-- Selectable Demo Payment Cards -->
+      <section aria-label="Select a payment to check" class="flex flex-col gap-gutter-md">
+        <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Choose a payment to check</span>
+
+        <div class="flex flex-col gap-gutter-md" id="payment-list">
+          <button type="button" data-payee="Sharma Kirana Store" data-amount="₹480" class="payment-card text-left bg-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:border-primary transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-full bg-teal-tint text-teal-deep flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">storefront</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Sharma Kirana Store</span>
+                <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Everyday household payment</span>
+              </div>
+            </div>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums shrink-0" data-design-text-token="headline-md">₹480</span>
+          </button>
+
+          <button type="button" data-payee="Safe Custody Account" data-amount="₹48,000" aria-pressed="true" class="payment-card text-left bg-surface border-2 border-primary rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-full bg-critical-tint text-critical-deep flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Safe Custody Account</span>
+                <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Authority impersonation, live call</span>
+              </div>
+            </div>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums shrink-0" data-design-text-token="headline-md">₹48,000</span>
+          </button>
+
+          <button type="button" data-payee="Rohit Kumar" data-amount="₹15,000" class="payment-card text-left bg-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:border-primary transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-full bg-warning-tint text-warning-deep flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Rohit Kumar</span>
+                <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">New beneficiary, family transfer</span>
+              </div>
+            </div>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums shrink-0" data-design-text-token="headline-md">₹15,000</span>
+          </button>
+
+          <button type="button" data-payee="MSEDCL KYC Desk" data-amount="₹9,999" class="payment-card text-left bg-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:border-primary transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-full bg-surface-container text-on-surface flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bolt</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">MSEDCL KYC Desk</span>
+                <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Remote access, refund lure</span>
+              </div>
+            </div>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums shrink-0" data-design-text-token="headline-md">₹9,999</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Primary CTA & Reassurance -->
+      <section class="flex flex-col gap-gutter-md pt-gutter-sm">
+        <button id="check-cta" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-[52px] px-gutter-lg py-gutter-md rounded bg-teal-deep text-on-teal-deep font-label text-label-lg hover:bg-primary transition-colors duration-state-change flex items-center justify-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+          <span id="cta-label" data-design-text-token="label-lg">Check this payment (₹48,000)</span>
+        </button>
+        <p id="reassurance-text" class="font-body text-body-sm text-on-surface-muted text-center text-pretty" data-design-text-token="body-sm">
+          Your payment is checked before it leaves your account. Demo mode: no real money moves.
+        </p>
+      </section>
+    </main>
+
+    <!-- Customer Bottom Navigation -->
+    <nav aria-label="Customer navigation" class="bg-surface border-t border-outline-variant px-gutter-lg py-gutter-sm grid grid-cols-3 gap-gutter-sm sticky bottom-0 z-20">
+      <a href="#home" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-teal-deep">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+      </a>
+      <a href="#check" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">shield</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Safety check</span>
+      </a>
+      <a href="#settings" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">group</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Trusted circle</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var cards = document.querySelectorAll('.payment-card');
+      var ctaLabel = document.getElementById('cta-label');
+      var isHindi = false;
+      var selectedAmount = '₹48,000';
+
+      cards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          cards.forEach(function (c) {
+            c.classList.remove('border-2', 'border-primary');
+            c.classList.add('border', 'border-outline-variant');
+            c.setAttribute('aria-pressed', 'false');
+          });
+          card.classList.remove('border', 'border-outline-variant');
+          card.classList.add('border-2', 'border-primary');
+          card.setAttribute('aria-pressed', 'true');
+          selectedAmount = card.getAttribute('data-amount');
+          ctaLabel.textContent = (isHindi ? 'इस भुगतान की जांच करें (' : 'Check this payment (') + selectedAmount + ')';
+        });
+      });
+
+      document.getElementById('lang-toggle').addEventListener('click', function () {
+        isHindi = !isHindi;
+        document.getElementById('greeting-text').textContent = isHindi ? 'नमस्ते, कमला देवी' : 'Hello, Kamla Devi';
+        document.getElementById('status-text').textContent = isHindi ? 'कवच सुरक्षा चालू है' : 'Kavach protection is on';
+        document.getElementById('hero-heading').textContent = isHindi ? 'हर भुगतान से पहले सुरक्षा जांच।' : 'Every payment gets a safety check.';
+        document.getElementById('reassurance-text').textContent = isHindi ? 'पैसा खाते से निकलने से पहले आपका भुगतान जांचा जाता है।' : 'Your payment is checked before it leaves your account. Demo mode: no real money moves.';
+        ctaLabel.textContent = (isHindi ? 'इस भुगतान की जांच करें (' : 'Check this payment (') + selectedAmount + ')';
+      });
+    })();
+  </script>
+
+
+</body></html>

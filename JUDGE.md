@@ -20,6 +20,7 @@ Or open the already-running local stack:
 | Trust Operations | http://localhost:3000/ | Seed → select held case → AI brief → Cancel hold → Ask Kavach AI |
 | Customer check | http://localhost:3000/customer | Digital arrest → answer → block → red-team guardrail |
 | Judge & proof | http://localhost:3000/judge | Click the five live verification buttons |
+| Design gallery | http://localhost:3000/design | Browse the 32-screen Stitch export + screen → live-route map |
 | API health | http://127.0.0.1:8000/api/health | provider chain, model, version, case store |
 | Audit export | http://127.0.0.1:8000/api/audit/export?limit=500 | hash-chained evidence (add `&redact=1` for PII masking) |
 

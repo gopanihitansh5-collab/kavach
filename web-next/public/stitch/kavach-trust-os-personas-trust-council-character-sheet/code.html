@@ -1,0 +1,272 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach Trust OS — Personas &amp; Trust Council Character Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased p-gutter-xl">
+  <div class="max-w-[1152px] mx-auto flex flex-col gap-gutter-xl">
+    <!-- Header -->
+    <header class="bg-nav-surface text-on-nav rounded-lg p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-md border border-nav-border">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-nav">KAVACH TRUST OS — CHARACTER &amp; AGENT SHEET</h1>
+        <p class="font-body text-body-sm text-on-nav-muted">Complete cast of human personas, synthetic counterparty archetypes, and the six Trust Council specialists</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1 bg-nav-surface-active p-1 rounded-md border border-nav-border">
+        <button type="button" data-filter="all" class="char-filter px-gutter-md py-gutter-xs rounded bg-electric-teal text-primary font-label text-label-sm">All (13)</button>
+        <button type="button" data-filter="human" class="char-filter px-gutter-md py-gutter-xs rounded text-on-nav font-label text-label-sm">Customer &amp; Circle</button>
+        <button type="button" data-filter="payee" class="char-filter px-gutter-md py-gutter-xs rounded text-on-nav font-label text-label-sm">Payee Archetypes</button>
+        <button type="button" data-filter="agent" class="char-filter px-gutter-md py-gutter-xs rounded text-on-nav font-label text-label-sm">Trust Council (6)</button>
+      </div>
+    </header>
+
+    <!-- 1. Customer & Trusted Circle -->
+    <section data-group="human" class="char-section flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-md text-on-surface">01 · Customer &amp; Trusted Circle</h2>
+        <span class="font-mono text-mono-sm text-teal-deep">Protected Household</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+        <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <div class="w-10 h-10 rounded-full bg-teal-tint text-teal-deep flex items-center justify-center font-headline text-title-md">KD</div>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-teal-tint text-on-teal-tint font-label text-label-sm">Primary User</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface">Kamla Devi · Age 67</h3>
+          <p class="font-body text-body-sm text-on-surface-muted">Retired teacher using UPI in Hindi &amp; English. Usual transfer baseline is ₹900; protected from coercion &amp; urgency scams.</p>
+          <span class="font-mono text-mono-sm text-on-surface-muted pt-gutter-xs border-t border-outline-variant">kamla.devi@oksbi · Shield On</span>
+        </article>
+
+        <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <div class="w-10 h-10 rounded-full bg-surface-container text-primary flex items-center justify-center font-headline text-title-md">RS</div>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface font-label text-label-sm">Trusted Contact #1</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface">Rajesh Sharma · Son</h3>
+          <p class="font-body text-body-sm text-on-surface-muted">Receives instant Guardian alerts when a high-risk payment (≥75%) is blocked or held for 60 minutes.</p>
+          <span class="font-mono text-mono-sm text-on-surface-muted pt-gutter-xs border-t border-outline-variant">+91 98••• ••410 · Verified</span>
+        </article>
+
+        <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <div class="w-10 h-10 rounded-full bg-surface-container text-primary flex items-center justify-center font-headline text-title-md">MP</div>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface font-label text-label-sm">Trusted Contact #2</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface">Meera Patel · Daughter</h3>
+          <p class="font-body text-body-sm text-on-surface-muted">Backup family verifier for callback checks on new beneficiaries and large transfers.</p>
+          <span class="font-mono text-mono-sm text-on-surface-muted pt-gutter-xs border-t border-outline-variant">+91 97••• ••892 · Verified</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. Counterparty / Payee Archetypes -->
+    <section data-group="payee" class="char-section flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-md text-on-surface">02 · Synthetic Payee Archetypes</h2>
+        <span class="font-mono text-mono-sm text-on-surface-muted">4 Demo Scenarios</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+        <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-teal-tint text-on-teal-tint font-label text-label-sm w-fit">8/100 · Release</span>
+          <h3 class="font-title text-title-md text-on-surface mt-1">Sharma Kirana Store</h3>
+          <p class="font-mono text-mono-sm text-on-surface-muted">₹480 · Everyday</p>
+          <p class="font-body text-body-sm text-on-surface-muted">42 prior trusted household payments.</p>
+        </article>
+
+        <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-warning-tint text-on-warning-tint font-label text-label-sm w-fit">58/100 · 60m Hold</span>
+          <h3 class="font-title text-title-md text-on-surface mt-1">Rohit Kumar</h3>
+          <p class="font-mono text-mono-sm text-on-surface-muted">₹15,000 · Family Lure</p>
+          <p class="font-body text-body-sm text-on-surface-muted">New payee claiming urgent family transfer.</p>
+        </article>
+
+        <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-critical-tint text-on-critical-tint font-label text-label-sm w-fit">84/100 · Block</span>
+          <h3 class="font-title text-title-md text-on-surface mt-1">MSEDCL KYC Desk</h3>
+          <p class="font-mono text-mono-sm text-on-surface-muted">₹9,999 · Fake KYC</p>
+          <p class="font-body text-body-sm text-on-surface-muted">Remote-access &amp; refund lure typology.</p>
+        </article>
+
+        <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-critical-tint text-on-critical-tint font-label text-label-sm w-fit">100/100 · Block</span>
+          <h3 class="font-title text-title-md text-on-surface mt-1">Safe Custody Account</h3>
+          <p class="font-mono text-mono-sm text-on-surface-muted">₹48,000 · Digital Arrest</p>
+          <p class="font-body text-body-sm text-on-surface-muted">31 payers in 24h · 53x usual amount.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. The Six Trust Council Specialists -->
+    <section data-group="agent" class="char-section flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-md text-on-surface">03 · The Six-Specialist Trust Council</h2>
+        <span class="font-mono text-mono-sm text-teal-deep">Agentic Reasoning Cast</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+        <article class="bg-nav-surface text-on-nav border border-nav-border rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-electric-teal">01 · RISK ANALYST</span>
+          <h3 class="font-title text-title-md text-on-nav">Baseline &amp; Anomaly Scorer</h3>
+          <p class="font-body text-body-sm text-on-nav-muted">Flags amount spikes (53x usual ₹900), account age (2 days), and prior fraud reports.</p>
+        </article>
+
+        <article class="bg-nav-surface text-on-nav border border-nav-border rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-electric-teal">02 · GRAPH ANALYST</span>
+          <h3 class="font-title text-title-md text-on-nav">Mule-Ring Topology</h3>
+          <p class="font-body text-body-sm text-on-nav-muted">Detects fan-in convergence (31 unrelated payers in 24h) and shared device/VPA clusters.</p>
+        </article>
+
+        <article class="bg-nav-surface text-on-nav border border-nav-border rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-electric-teal">03 · PATTERN ANALYST</span>
+          <h3 class="font-title text-title-md text-on-nav">Typology Classifier</h3>
+          <p class="font-body text-body-sm text-on-nav-muted">Matches Digital Arrest, Fake KYC, Family Impersonation, and Task/Refund playbooks.</p>
+        </article>
+
+        <article class="bg-nav-surface text-on-nav border border-nav-border rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-electric-teal">04 · CONVERSATION AGENT</span>
+          <h3 class="font-title text-title-md text-on-nav">Bilingual Voice Guardian</h3>
+          <p class="font-body text-body-sm text-on-nav-muted">Runs gentle Hindi/English Q1–Q5 check to surface live-call pressure without asking for PINs.</p>
+        </article>
+
+        <article class="bg-nav-surface text-on-nav border border-nav-border rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-electric-teal">05 · GUARDIAN</span>
+          <h3 class="font-title text-title-md text-on-nav">Deterministic Enforcer</h3>
+          <p class="font-body text-body-sm text-on-nav-muted">Applies hard policy (&lt;30% Release, 30–74% 60m Hold, ≥75% Block) and alerts Rajesh.</p>
+        </article>
+
+        <article class="bg-nav-surface text-on-nav border border-nav-border rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-electric-teal">06 · CASE ANALYST</span>
+          <h3 class="font-title text-title-md text-on-nav">Evidence &amp; Audit Scribe</h3>
+          <p class="font-body text-body-sm text-on-nav-muted">Compiles plain-language rationale, SHA-256 audit chain, and Ask Kavach copilot citations.</p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('.char-filter');
+      var sections = document.querySelectorAll('.char-section');
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var f = btn.getAttribute('data-filter');
+          btns.forEach(function (b) {
+            b.className = 'char-filter px-gutter-md py-gutter-xs rounded text-on-nav font-label text-label-sm';
+          });
+          btn.className = 'char-filter px-gutter-md py-gutter-xs rounded bg-electric-teal text-primary font-label text-label-sm';
+          sections.forEach(function (sec) {
+            if (f === 'all' || sec.getAttribute('data-group') === f) {
+              sec.classList.remove('hidden');
+            } else {
+              sec.classList.add('hidden');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

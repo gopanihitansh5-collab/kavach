@@ -1,0 +1,477 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach Trust OS — Ultra Pro Max UI/UX Craft Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes shimmerMove {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .shimmer-bar {
+      background: linear-gradient(90deg, #ECEEF2 25%, #F7F8FA 50%, #ECEEF2 75%);
+      background-size: 200% 100%;
+      animation: shimmerMove 1.4s ease-in-out infinite;
+    }
+    .ring-transition { transition: stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1), stroke 250ms ease; }
+    .pill-glide { transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased p-gutter-xl">
+  <div class="max-w-[1152px] mx-auto flex flex-col gap-gutter-xl">
+
+    <!-- Top Command Header -->
+    <header class="bg-nav-surface text-on-nav rounded-lg p-gutter-xl border border-nav-border flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-11 h-11 rounded-lg bg-nav-surface-active border border-nav-border flex items-center justify-center text-electric-teal">
+          <span class="material-symbols-outlined text-[24px]">auto_awesome</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-md text-on-nav">KAVACH ULTRA PRO MAX · UI/UX CRAFT</h1>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-teal-tint text-on-teal-tint font-mono text-mono-sm">v2.4 SPEC</span>
+          </div>
+          <p class="font-body text-body-sm text-on-nav-muted">Interactive micro-physics, adaptive risk morphing, command palette, and precision elevation</p>
+        </div>
+      </div>
+
+      <!-- Global Risk State Simulator -->
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <span class="font-mono text-mono-sm text-on-nav-muted">SIMULATE RISK:</span>
+        <div class="flex items-center gap-1 bg-nav-surface-active p-1 rounded-md border border-nav-border">
+          <button type="button" data-risk="safe" class="risk-sim-btn px-gutter-md py-gutter-xs rounded bg-electric-teal text-primary font-label text-label-sm">Safe 18%</button>
+          <button type="button" data-risk="caution" class="risk-sim-btn px-gutter-md py-gutter-xs rounded text-on-nav font-label text-label-sm">Caution 62%</button>
+          <button type="button" data-risk="block" class="risk-sim-btn px-gutter-md py-gutter-xs rounded text-on-nav font-label text-label-sm">Block 91%</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero 12-Col Bento Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
+
+      <!-- Left (5 cols): Tactile Pre-PIN Decision Engine -->
+      <section class="lg:col-span-5 bg-surface border border-outline-variant rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="font-mono text-mono-sm text-teal-deep uppercase tracking-wider">Adaptive Friction Engine</span>
+            <h2 class="font-headline text-headline-md text-on-surface">Pre-PIN Risk Morphing</h2>
+          </div>
+          <span id="decision-badge" class="px-gutter-md py-gutter-xs rounded-full bg-teal-tint text-on-teal-tint font-label text-label-sm">CLEAR · 142ms</span>
+        </div>
+
+        <!-- Radial Gauge + Beneficiary -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex items-center gap-gutter-lg">
+          <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+            <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#E1E2E9" stroke-width="8"></circle>
+              <circle id="risk-ring" class="ring-transition" cx="50" cy="50" r="40" fill="none" stroke="#006B5F" stroke-width="8" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="206"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="risk-score-text" class="font-headline text-headline-md text-on-surface">18%</span>
+              <span class="font-mono text-mono-sm text-on-surface-muted">RISK</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1 min-w-0">
+            <span class="font-mono text-mono-sm text-on-surface-muted">BENEFICIARY</span>
+            <p class="font-title text-title-md text-on-surface truncate">Aarav Kirana Store</p>
+            <p class="font-mono text-mono-sm text-on-surface-muted truncate">aarav.store@okicici</p>
+            <p id="txn-amount" class="font-headline text-headline-md text-on-surface mt-1">₹1,850.00</p>
+          </div>
+        </div>
+
+        <!-- Signal Breakdown Pills -->
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant">
+            <p class="font-mono text-mono-sm text-on-surface-muted">VELOCITY</p>
+            <p id="sig-vel" class="font-label text-label-md text-on-surface mt-0.5">Normal</p>
+          </div>
+          <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant">
+            <p class="font-mono text-mono-sm text-on-surface-muted">DEVICE</p>
+            <p id="sig-dev" class="font-label text-label-md text-on-surface mt-0.5">Trusted</p>
+          </div>
+          <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant">
+            <p class="font-mono text-mono-sm text-on-surface-muted">GRAPH</p>
+            <p id="sig-graph" class="font-label text-label-md text-on-surface mt-0.5">0 Hops</p>
+          </div>
+        </div>
+
+        <!-- Morphing CTA -->
+        <button id="morph-cta" type="button" class="w-full min-h-12 px-gutter-lg py-gutter-md rounded-md bg-teal-deep text-on-teal-deep font-label text-label-lg flex items-center justify-center gap-gutter-sm transition-colors">
+          <span class="material-symbols-outlined text-[20px]">verified_user</span>
+          <span id="morph-cta-label">Proceed to UPI PIN</span>
+        </button>
+      </section>
+
+      <!-- Right (7 cols): Micro-Interaction & Motion Physics Lab -->
+      <section class="lg:col-span-7 bg-surface border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div>
+            <span class="font-mono text-mono-sm text-teal-deep uppercase tracking-wider">Tactile Interaction Lab</span>
+            <h2 class="font-headline text-headline-md text-on-surface">Spring Physics, Segmented Glide &amp; ⌘K Palette</h2>
+          </div>
+          <button id="hydrate-toggle" type="button" class="px-gutter-md py-gutter-xs rounded-md bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">blur_on</span>
+            <span id="hydrate-label">Preview Shimmer</span>
+          </button>
+        </div>
+
+        <!-- 1. Magnetic Pill Segmented Control -->
+        <div class="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface">Council Stage</span>
+          <div class="relative inline-flex bg-surface-container p-1 rounded-md border border-outline-variant" id="seg-wrap">
+            <div id="seg-pill" class="pill-glide absolute top-1 left-1 h-8 rounded bg-primary" style="width: 96px; transform: translateX(0px);"></div>
+            <button type="button" data-seg="0" class="seg-btn relative z-10 w-24 h-8 font-label text-label-sm text-on-primary">Pre-PIN</button>
+            <button type="button" data-seg="1" class="seg-btn relative z-10 w-24 h-8 font-label text-label-sm text-on-surface">Voice AI</button>
+            <button type="button" data-seg="2" class="seg-btn relative z-10 w-24 h-8 font-label text-label-sm text-on-surface">Audit Log</button>
+          </div>
+        </div>
+
+        <!-- 2. Tactile Guard Slider -->
+        <div class="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface">Escrow Hold Threshold (₹)</span>
+            <span id="slider-val" class="font-mono text-mono-md text-teal-deep">₹25,000</span>
+          </div>
+          <input id="guard-slider" type="range" min="5000" max="100000" step="5000" value="25000" class="w-full accent-teal-deep cursor-pointer">
+          <div class="flex justify-between font-mono text-mono-sm text-on-surface-muted">
+            <span>₹5,000 (Strict)</span>
+            <span>₹50,000 (Balanced)</span>
+            <span>₹1,00,000 (High-Net)</span>
+          </div>
+        </div>
+
+        <!-- 3. Command Palette (⌘K) + Live Shimmer Hydrator -->
+        <div class="border border-outline-variant rounded-md overflow-hidden">
+          <div class="bg-nav-surface text-on-nav px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm flex-1">
+              <span class="material-symbols-outlined text-[18px] text-electric-teal">search</span>
+              <input id="cmd-search" type="text" placeholder="Filter analyst actions (e.g. voice, mule, audit)..." class="w-full bg-transparent border-0 p-0 text-body-sm text-on-nav placeholder-on-nav-muted focus:ring-0">
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-nav-surface-active border border-nav-border font-mono text-mono-sm text-on-nav-muted">⌘K</span>
+          </div>
+
+          <!-- Populated State -->
+          <div id="cmd-list" class="divide-y divide-outline-variant bg-surface">
+            <div class="cmd-row px-gutter-md py-gutter-sm flex items-center justify-between hover:bg-surface-container-low cursor-pointer" data-key="voice check bilingual adaptive">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-teal-deep">graphic_eq</span>
+                <span class="font-body text-body-sm text-on-surface">Trigger Bilingual Voice Safety Check</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-muted">G + V</span>
+            </div>
+            <div class="cmd-row px-gutter-md py-gutter-sm flex items-center justify-between hover:bg-surface-container-low cursor-pointer" data-key="mule ring beneficiary graph">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-critical-deep">hub</span>
+                <span class="font-body text-body-sm text-on-surface">Inspect 2-Hop Mule Ring Cluster</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-muted">G + M</span>
+            </div>
+            <div class="cmd-row px-gutter-md py-gutter-sm flex items-center justify-between hover:bg-surface-container-low cursor-pointer" data-key="audit evidence bundle export">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-primary">verified</span>
+                <span class="font-body text-body-sm text-on-surface">Verify SHA-256 Audit Evidence</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-muted">G + A</span>
+            </div>
+          </div>
+
+          <!-- Shimmer Skeleton State (Hidden by default) -->
+          <div id="cmd-skeleton" class="hidden p-gutter-md flex-col gap-gutter-sm bg-surface">
+            <div class="h-5 w-3/4 rounded shimmer-bar"></div>
+            <div class="h-5 w-2/3 rounded shimmer-bar"></div>
+            <div class="h-5 w-4/5 rounded shimmer-bar"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom 3-Column Pro Max Craft Matrix -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl">
+
+      <!-- Col 1: Elevation & Surface Depth -->
+      <section class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h3 class="font-title text-title-md text-on-surface">Elevation &amp; Radius</h3>
+          <span class="font-mono text-mono-sm text-on-surface-muted">4PX GRID</span>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="p-gutter-sm rounded-sm bg-background border border-outline-variant flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-on-surface">Ground · #F7F8FA</span>
+            <span class="font-mono text-mono-sm text-on-surface-muted">6px</span>
+          </div>
+          <div class="p-gutter-sm rounded bg-surface border border-outline-variant flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-on-surface">Surface · #FFFFFF</span>
+            <span class="font-mono text-mono-sm text-on-surface-muted">10px</span>
+          </div>
+          <div class="p-gutter-sm rounded-lg bg-nav-surface text-on-nav border border-nav-border flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-on-nav">Navy · #101B2B</span>
+            <span class="font-mono text-mono-sm text-electric-teal">14px</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Col 2: Interactive Telemetry Sparkline -->
+      <section class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h3 class="font-title text-title-md text-on-surface">Blocked Fraud Velocity</h3>
+          <span class="font-mono text-mono-sm text-teal-deep">₹1.42Cr Saved</span>
+        </div>
+        <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm">
+          <svg class="w-full h-24" viewBox="0 0 280 80" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="tealArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#18B6A4" stop-opacity="0.28"></stop>
+                <stop offset="100%" stop-color="#18B6A4" stop-opacity="0.0"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M0,65 L40,56 L80,60 L120,40 L160,44 L200,22 L240,26 L280,10 L280,80 L0,80 Z" fill="url(#tealArea)"></path>
+            <path d="M0,65 L40,56 L80,60 L120,40 L160,44 L200,22 L240,26 L280,10" fill="none" stroke="#006B5F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="200" cy="22" r="4" fill="#18B6A4" stroke="#FFFFFF" stroke-width="1.5"></circle>
+            <circle cx="280" cy="10" r="4" fill="#006B5F" stroke="#FFFFFF" stroke-width="1.5"></circle>
+          </svg>
+        </div>
+        <div class="flex justify-between font-mono text-mono-sm text-on-surface-muted">
+          <span>P95: 142ms</span>
+          <span>FP Rate: 0.4%</span>
+        </div>
+      </section>
+
+      <!-- Col 3: Accessibility & Contrast Matrix -->
+      <section class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h3 class="font-title text-title-md text-on-surface">WCAG Contrast Lock</h3>
+          <span class="px-gutter-sm py-0.5 rounded-full bg-teal-tint text-on-teal-tint font-mono text-mono-sm">AAA / AA</span>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between p-gutter-xs rounded bg-surface-container-low">
+            <span class="font-body text-body-sm text-on-surface">Navy on White</span>
+            <span class="font-mono text-mono-sm text-teal-deep">16.8 : 1</span>
+          </div>
+          <div class="flex items-center justify-between p-gutter-xs rounded bg-surface-container-low">
+            <span class="font-body text-body-sm text-on-surface">Teal Deep CTA</span>
+            <span class="font-mono text-mono-sm text-teal-deep">6.4 : 1</span>
+          </div>
+          <div class="flex items-center justify-between p-gutter-xs rounded bg-surface-container-low">
+            <span class="font-body text-body-sm text-on-surface">Critical Deep Alert</span>
+            <span class="font-mono text-mono-sm text-critical-deep">5.8 : 1</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    // 1. Risk State Simulator
+    const riskStates = {
+      safe: {
+        score: '18%',
+        offset: '206',
+        stroke: '#006B5F',
+        badge: 'CLEAR · 142ms',
+        badgeClass: 'px-gutter-md py-gutter-xs rounded-full bg-teal-tint text-on-teal-tint font-label text-label-sm',
+        amount: '₹1,850.00',
+        vel: 'Normal',
+        dev: 'Trusted',
+        graph: '0 Hops',
+        ctaClass: 'w-full min-h-12 px-gutter-lg py-gutter-md rounded-md bg-teal-deep text-on-teal-deep font-label text-label-lg flex items-center justify-center gap-gutter-sm transition-colors',
+        ctaLabel: 'Proceed to UPI PIN'
+      },
+      caution: {
+        score: '62%',
+        offset: '95',
+        stroke: '#804C00',
+        badge: 'CAUTION · VOICE CHECK',
+        badgeClass: 'px-gutter-md py-gutter-xs rounded-full bg-warning-tint text-on-warning-tint font-label text-label-sm',
+        amount: '₹24,500.00',
+        vel: '3x Spike',
+        dev: 'New SIM',
+        graph: '1 Hop',
+        ctaClass: 'w-full min-h-12 px-gutter-lg py-gutter-md rounded-md bg-warning-deep text-on-warning-deep font-label text-label-lg flex items-center justify-center gap-gutter-sm transition-colors',
+        ctaLabel: 'Start Bilingual Voice Check'
+      },
+      block: {
+        score: '91%',
+        offset: '22',
+        stroke: '#B4232E',
+        badge: 'HIGH RISK · HELD',
+        badgeClass: 'px-gutter-md py-gutter-xs rounded-full bg-critical-tint text-on-critical-tint font-label text-label-sm',
+        amount: '₹48,900.00',
+        vel: 'Burst 9x',
+        dev: 'Screen Share',
+        graph: 'Mule Ring',
+        ctaClass: 'w-full min-h-12 px-gutter-lg py-gutter-md rounded-md bg-critical-deep text-on-critical-deep font-label text-label-lg flex items-center justify-center gap-gutter-sm transition-colors',
+        ctaLabel: 'Hold Payment & Alert Circle'
+      }
+    };
+
+    document.querySelectorAll('.risk-sim-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.risk-sim-btn').forEach(b => {
+          b.className = 'risk-sim-btn px-gutter-md py-gutter-xs rounded text-on-nav font-label text-label-sm';
+        });
+        btn.className = 'risk-sim-btn px-gutter-md py-gutter-xs rounded bg-electric-teal text-primary font-label text-label-sm';
+
+        const s = riskStates[btn.dataset.risk];
+        const ring = document.getElementById('risk-ring');
+        ring.style.strokeDashoffset = s.offset;
+        ring.style.stroke = s.stroke;
+        document.getElementById('risk-score-text').textContent = s.score;
+        const badge = document.getElementById('decision-badge');
+        badge.className = s.badgeClass;
+        badge.textContent = s.badge;
+        document.getElementById('txn-amount').textContent = s.amount;
+        document.getElementById('sig-vel').textContent = s.vel;
+        document.getElementById('sig-dev').textContent = s.dev;
+        document.getElementById('sig-graph').textContent = s.graph;
+        document.getElementById('morph-cta').className = s.ctaClass;
+        document.getElementById('morph-cta-label').textContent = s.ctaLabel;
+      });
+    });
+
+    // 2. Magnetic Segmented Control
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.seg);
+        document.getElementById('seg-pill').style.transform = `translateX(${idx * 96}px)`;
+        document.querySelectorAll('.seg-btn').forEach((b, i) => {
+          b.className = i === idx
+            ? 'seg-btn relative z-10 w-24 h-8 font-label text-label-sm text-on-primary'
+            : 'seg-btn relative z-10 w-24 h-8 font-label text-label-sm text-on-surface';
+        });
+      });
+    });
+
+    // 3. Escrow Slider
+    document.getElementById('guard-slider').addEventListener('input', (e) => {
+      const val = Number(e.target.value).toLocaleString('en-IN');
+      document.getElementById('slider-val').textContent = `₹${val}`;
+    });
+
+    // 4. Shimmer Hydrator Toggle
+    let shimmerOn = false;
+    document.getElementById('hydrate-toggle').addEventListener('click', () => {
+      shimmerOn = !shimmerOn;
+      document.getElementById('cmd-list').classList.toggle('hidden', shimmerOn);
+      const skel = document.getElementById('cmd-skeleton');
+      skel.classList.toggle('hidden', !shimmerOn);
+      skel.classList.toggle('flex', shimmerOn);
+      document.getElementById('hydrate-label').textContent = shimmerOn ? 'Hydrate Content' : 'Preview Shimmer';
+    });
+
+    // 5. Command Palette Live Filter
+    document.getElementById('cmd-search').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      document.querySelectorAll('.cmd-row').forEach(row => {
+        const match = !q || row.dataset.key.includes(q) || row.textContent.toLowerCase().includes(q);
+        row.classList.toggle('hidden', !match);
+      });
+    });
+  </script>
+
+
+</body></html>

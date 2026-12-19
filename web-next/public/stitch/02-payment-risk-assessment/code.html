@@ -1,0 +1,226 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach — Payment Risk Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-background flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Task Flow Header (Back button + Language toggle) -->
+    <header class="bg-surface border-b border-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm sticky top-0 z-20">
+      <a href="#back" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface hover:text-teal-deep">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-md">Back</span>
+      </a>
+      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Payment Safety Check</span>
+      <button id="lang-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface">
+        <span data-design-text-token="label-sm">हिंदी / EN</span>
+      </button>
+    </header>
+
+    <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Transaction Summary -->
+      <section class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs min-w-0">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">PAYING TO</span>
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Safe Custody Account</h1>
+          <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">rbi.safe.acct9@okaxis</span>
+        </div>
+        <span class="font-display text-display-lg-mobile text-on-surface tabular-nums shrink-0" data-design-text-token="display-lg-mobile">₹48,000</span>
+      </section>
+
+      <!-- Critical Risk Indicator -->
+      <section class="bg-critical-tint border border-critical-red rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[24px] text-critical-deep" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">warning</span>
+            <span id="risk-badge" class="font-title text-title-md text-on-critical-tint" data-design-text-token="title-md">Critical risk detected</span>
+          </div>
+          <span class="font-headline text-headline-md text-critical-deep tabular-nums" data-design-text-token="headline-md">100 / 100</span>
+        </div>
+
+        <!-- Simple Visual Risk Meter -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="h-3 w-full rounded-full bg-surface overflow-hidden border border-critical-red/30">
+            <div class="h-full bg-critical-deep rounded-full" style="width: 100%;"></div>
+          </div>
+          <div class="flex justify-between font-label text-label-sm text-on-critical-tint">
+            <span data-design-text-token="label-sm">Safe</span>
+            <span data-design-text-token="label-sm">Caution</span>
+            <span data-design-text-token="label-sm">Critical</span>
+          </div>
+        </div>
+
+        <p id="risk-summary" class="font-body text-body-md text-on-critical-tint text-pretty" data-design-text-token="body-md">
+          Please pause before paying. This account shows strong signs of a phone scam.
+        </p>
+      </section>
+
+      <!-- Top 3 Reasons in Everyday Language -->
+      <section class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 id="reasons-title" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Why Kavach paused this payment</h2>
+
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[20px] text-critical-deep shrink-0 mt-0.5" aria-hidden="true">report</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Reported by 3 other people</span>
+              <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">This account was created only 2 days ago and already has 3 fraud reports.</span>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+            <span class="material-symbols-outlined text-[20px] text-critical-deep shrink-0 mt-0.5" aria-hidden="true">group_add</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">31 strangers paid it in 24 hours</span>
+              <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Real government or bank accounts do not receive money like this from new people.</span>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+            <span class="material-symbols-outlined text-[20px] text-warning-deep shrink-0 mt-0.5" aria-hidden="true">trending_up</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">53 times your usual payment</span>
+              <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">You are sending to this new payee for the first time, much higher than your usual ₹900.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Never-PIN Reassurance -->
+      <div class="p-gutter-md rounded bg-teal-tint text-on-teal-tint flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">lock</span>
+        <span class="font-body text-body-sm" data-design-text-token="body-sm">Kavach will never ask for your UPI PIN, OTP, or banking password.</span>
+      </div>
+    </main>
+
+    <!-- Bottom Sticky Actions -->
+    <footer class="bg-surface border-t border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm sticky bottom-0 z-20">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-12 px-gutter-lg py-gutter-md rounded bg-teal-deep text-on-teal-deep font-label text-label-lg hover:bg-primary transition-colors duration-state-change">
+        <span id="continue-label" data-design-text-token="label-lg">Continue safety check</span>
+      </button>
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full min-h-[48px] px-gutter-lg py-gutter-sm rounded bg-surface text-critical-deep border border-outline-variant font-label text-label-lg hover:bg-critical-tint transition-colors duration-state-change">
+        <span id="cancel-label" data-design-text-token="label-lg">Cancel payment</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var hi = false;
+      document.getElementById('lang-btn').addEventListener('click', function () {
+        hi = !hi;
+        document.getElementById('risk-badge').textContent = hi ? 'गंभीर जोखिम पाया गया' : 'Critical risk detected';
+        document.getElementById('risk-summary').textContent = hi ? 'कृपया भुगतान करने से पहले रुकें। इस खाते में फोन धोखाधड़ी के गंभीर संकेत हैं।' : 'Please pause before paying. This account shows strong signs of a phone scam.';
+        document.getElementById('reasons-title').textContent = hi ? 'कवच ने यह भुगतान क्यों रोका' : 'Why Kavach paused this payment';
+        document.getElementById('continue-label').textContent = hi ? 'सुरक्षा जांच जारी रखें' : 'Continue safety check';
+        document.getElementById('cancel-label').textContent = hi ? 'भुगतान रद्द करें' : 'Cancel payment';
+      });
+    })();
+  </script>
+
+
+</body></html>

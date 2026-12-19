@@ -1,0 +1,362 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach Trust OS — UI/UX Ultra Showcase Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased p-gutter-xl">
+  <div class="max-w-[1152px] mx-auto flex flex-col gap-gutter-xl">
+    <!-- Top Control Bar -->
+    <header class="bg-nav-surface text-on-nav rounded-lg p-gutter-xl border border-nav-border flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-11 h-11 rounded-lg bg-electric-teal/15 border border-electric-teal/40 flex items-center justify-center text-electric-teal">
+          <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">shield_lock</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-headline-md text-on-nav">KAVACH TRUST OS — LIVE DUAL-SURFACE SIMULATOR</h1>
+          <p class="font-body text-body-sm text-on-nav-muted">Real-time synchronization between Customer Mobile Safety and Trust Council Operations (synthetic demo)</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <select id="sim-scenario" aria-label="Select payment scenario" class="rounded bg-nav-surface-active border-nav-border text-on-nav font-label text-label-md focus:border-electric-teal focus:ring-electric-teal">
+          <option value="custody">Safe Custody Account · ₹48,000</option>
+          <option value="rohit">Rohit Kumar · ₹15,000</option>
+          <option value="msedcl">MSEDCL KYC Desk · ₹9,999</option>
+          <option value="sharma">Sharma Kirana Store · ₹480</option>
+        </select>
+        <button id="run-council-btn" type="button" class="min-h-10 px-gutter-lg rounded bg-electric-teal text-primary font-label text-label-md inline-flex items-center gap-gutter-xs hover:opacity-90 transition-opacity">
+          <span class="material-symbols-outlined text-[18px]">play_arrow</span>
+          <span>Run Trust Council</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dual-Surface Stage -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <!-- Left: Customer Mobile Safety Preview (4 cols) -->
+      <section class="lg:col-span-5 bg-surface border border-outline-variant rounded-lg overflow-hidden shadow-sm">
+        <div class="px-gutter-lg py-gutter-md bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+          <span class="font-label text-label-md text-on-surface">Customer Mobile Surface · Kamla Devi</span>
+          <button id="sim-lang-btn" type="button" class="px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline-variant font-label text-label-sm text-on-surface">
+            हिंदी / English
+          </button>
+        </div>
+
+        <div class="p-gutter-xl flex flex-col gap-gutter-lg">
+          <!-- Payee & Risk Score Gauge -->
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div>
+              <span id="mob-status-label" class="font-label text-label-sm text-critical-deep uppercase tracking-wider">Critical Risk Intercept</span>
+              <h2 id="mob-payee" class="font-headline text-headline-lg text-on-surface">Safe Custody Account</h2>
+              <p id="mob-vpa" class="font-mono text-mono-sm text-on-surface-muted">rbi.safe.acct9@okaxis</p>
+            </div>
+            <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+              <svg viewBox="0 0 80 80" class="w-20 h-20 -rotate-90" aria-hidden="true">
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#ECEEF2" stroke-width="7"></circle>
+                <circle id="gauge-arc" cx="40" cy="40" r="32" fill="none" stroke="#DC525B" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="0"></circle>
+              </svg>
+              <span id="mob-score" class="absolute font-mono text-title-md text-on-surface tabular-nums">100</span>
+            </div>
+          </div>
+
+          <div class="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant flex items-baseline justify-between">
+            <span class="font-label text-label-md text-on-surface-muted">Transfer Amount</span>
+            <span id="mob-amt" class="font-display text-display-lg-mobile text-on-surface tabular-nums">₹48,000</span>
+          </div>
+
+          <!-- Plain-language Alert Card -->
+          <div id="mob-alert-box" class="p-gutter-md rounded-md bg-critical-tint border border-critical-red/40 flex flex-col gap-gutter-xs">
+            <p id="mob-alert-title" class="font-title text-title-md text-on-critical-tint">Payment blocked before UPI PIN</p>
+            <p id="mob-alert-desc" class="font-body text-body-sm text-on-critical-tint">
+              53x your usual ₹900 transfer · 31 unrelated payers in 24h · Account created 2 days ago.
+            </p>
+          </div>
+
+          <div class="p-gutter-sm rounded bg-teal-tint text-on-teal-tint flex items-center gap-gutter-xs font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px] shrink-0">lock</span>
+            <span id="mob-pin-note">Kavach never asks for your UPI PIN, OTP, or password.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Trust Council & Evidence Telemetry (8 cols) -->
+      <section class="lg:col-span-7 bg-nav-surface text-on-nav border border-nav-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <span class="font-mono text-mono-sm text-electric-teal uppercase tracking-wider">Six-Specialist Trust Council</span>
+            <h2 class="font-headline text-headline-md text-on-nav">Agentic Reasoning &amp; Deterministic Policy Trace</h2>
+          </div>
+          <span id="ops-verdict-pill" class="px-gutter-md py-gutter-xs rounded-full bg-critical-deep text-on-critical-deep font-label text-label-sm">BLOCK · ≥75%</span>
+        </div>
+
+        <!-- 6-Specialist Pipeline Grid -->
+        <div id="council-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm">
+          <div class="agent-node p-gutter-md rounded-md bg-nav-surface-active border border-electric-teal/50 flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-electric-teal">01 · RISK ANALYST</span>
+            <p class="agent-msg font-body text-body-sm text-on-nav">53x baseline spike</p>
+          </div>
+          <div class="agent-node p-gutter-md rounded-md bg-nav-surface-active border border-electric-teal/50 flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-electric-teal">02 · GRAPH ANALYST</span>
+            <p class="agent-msg font-body text-body-sm text-on-nav">31 payers / 24h ring</p>
+          </div>
+          <div class="agent-node p-gutter-md rounded-md bg-nav-surface-active border border-electric-teal/50 flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-electric-teal">03 · PATTERN ANALYST</span>
+            <p class="agent-msg font-body text-body-sm text-on-nav">Digital Arrest match</p>
+          </div>
+          <div class="agent-node p-gutter-md rounded-md bg-nav-surface-active border border-electric-teal/50 flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-electric-teal">04 · CONVERSATION</span>
+            <p class="agent-msg font-body text-body-sm text-on-nav">Live call pressure</p>
+          </div>
+          <div class="agent-node p-gutter-md rounded-md bg-nav-surface-active border border-electric-teal/50 flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-electric-teal">05 · GUARDIAN</span>
+            <p class="agent-msg font-body text-body-sm text-on-nav">Enforced BLOCK + Alert</p>
+          </div>
+          <div class="agent-node p-gutter-md rounded-md bg-nav-surface-active border border-electric-teal/50 flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-electric-teal">06 · CASE ANALYST</span>
+            <p class="agent-msg font-body text-body-sm text-on-nav">SHA-256 sealed</p>
+          </div>
+        </div>
+
+        <!-- Deterministic Policy Bar + Audit Hash -->
+        <div class="p-gutter-md rounded-md bg-primary border border-nav-border flex flex-col gap-gutter-sm">
+          <div class="flex justify-between font-mono text-mono-sm text-on-nav-muted">
+            <span>0% Release</span>
+            <span>30% Hold (60m)</span>
+            <span>75% Block</span>
+            <span>100%</span>
+          </div>
+          <div class="h-2.5 w-full rounded-full bg-nav-surface-active overflow-hidden flex">
+            <div class="h-full bg-electric-teal" style="width:30%"></div>
+            <div class="h-full bg-warning-amber" style="width:45%"></div>
+            <div class="h-full bg-critical-red" style="width:25%"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs">
+            <span id="audit-hash" class="font-mono text-mono-sm text-on-nav-muted">SHA-256: 9f4c82d1a0b7...e1a8b03c</span>
+            <span class="font-mono text-mono-sm text-electric-teal">Deterministic Policy Verified</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var scenarios = {
+        custody: {
+          payee: 'Safe Custody Account', vpa: 'rbi.safe.acct9@okaxis', amt: '₹48,000', score: 100,
+          status: 'Critical Risk Intercept', statusClass: 'text-critical-deep',
+          arcColor: '#DC525B', boxClass: 'bg-critical-tint border-critical-red/40',
+          titleClass: 'text-on-critical-tint', descClass: 'text-on-critical-tint',
+          titleEn: 'Payment blocked before UPI PIN', titleHi: 'UPI PIN से पहले भुगतान रोका गया',
+          descEn: '53x your usual ₹900 transfer · 31 unrelated payers in 24h · Account created 2 days ago.',
+          descHi: 'सामान्य ₹900 से 53 गुना अधिक · 24 घंटे में 31 अलग भुगतानकर्ता · 2 दिन पुराना खाता।',
+          pill: 'BLOCK · ≥75%', pillClass: 'bg-critical-deep text-on-critical-deep',
+          agents: ['53x baseline spike', '31 payers / 24h ring', 'Digital Arrest match', 'Live call pressure', 'Enforced BLOCK + Alert', 'SHA-256 sealed'],
+          hash: 'SHA-256: 9f4c82d1a0b7...e1a8b03c'
+        },
+        rohit: {
+          payee: 'Rohit Kumar', vpa: 'rohit.k.transfer@ybl', amt: '₹15,000', score: 58,
+          status: 'Medium Risk · 60m Hold', statusClass: 'text-warning-deep',
+          arcColor: '#E5A33B', boxClass: 'bg-warning-tint border-warning-amber/40',
+          titleClass: 'text-on-warning-tint', descClass: 'text-on-warning-tint',
+          titleEn: 'Paused for 60 minutes', titleHi: '60 मिनट के लिए रोका गया',
+          descEn: 'New payee claiming family urgency. Call your saved number before releasing.',
+          descHi: 'नया प्राप्तकर्ता। पैसे भेजने से पहले अपने सेव किए गए नंबर पर कॉल करें।',
+          pill: 'HOLD 60m · 30–74%', pillClass: 'bg-warning-deep text-on-warning-deep',
+          agents: ['16x baseline spike', '1st-time beneficiary', 'Family Impersonation', 'Callback suggested', 'Enforced 60m Hold', 'SHA-256 sealed'],
+          hash: 'SHA-256: 4a19e0f3c218...7b20d91a'
+        },
+        msedcl: {
+          payee: 'MSEDCL KYC Desk', vpa: 'msedcl.kyc.help@okaxis', amt: '₹9,999', score: 84,
+          status: 'High Risk Intercept', statusClass: 'text-critical-deep',
+          arcColor: '#DC525B', boxClass: 'bg-critical-tint border-critical-red/40',
+          titleClass: 'text-on-critical-tint', descClass: 'text-on-critical-tint',
+          titleEn: 'Blocked · Fake KYC Lure', titleHi: 'नकली KYC जालसाज़ी · भुगतान रोका गया',
+          descEn: 'Matches remote-access screen-share & utility refund scam typology.',
+          descHi: 'रिमोट-एक्सेस और नकली रिफंड धोखाधड़ी पैटर्न से मेल खाता है।',
+          pill: 'BLOCK · ≥75%', pillClass: 'bg-critical-deep text-on-critical-deep',
+          agents: ['11x baseline spike', 'Unverified VPA cluster', 'Fake KYC typology', 'Screen-share warning', 'Enforced BLOCK', 'SHA-256 sealed'],
+          hash: 'SHA-256: 7c81b3e9d402...3f91a65d'
+        },
+        sharma: {
+          payee: 'Sharma Kirana Store', vpa: 'sharmakirana.pay@okicici', amt: '₹480', score: 8,
+          status: 'Low Risk · Verified', statusClass: 'text-teal-deep',
+          arcColor: '#18B6A4', boxClass: 'bg-teal-tint border-electric-teal/40',
+          titleClass: 'text-on-teal-tint', descClass: 'text-on-teal-tint',
+          titleEn: 'Safe to release payment', titleHi: 'भुगतान सुरक्षित है',
+          descEn: '42 prior successful payments to this trusted local merchant.',
+          descHi: 'इस विश्वसनीय स्थानीय दुकान पर 42 सफल भुगतान पहले हो चुके हैं।',
+          pill: 'RELEASE · <30%', pillClass: 'bg-teal-deep text-on-teal-deep',
+          agents: ['Within ₹900 baseline', '42 trusted edges', 'No scam typology', 'Voice check skipped', 'Auto-RELEASE', 'SHA-256 sealed'],
+          hash: 'SHA-256: 2e05d9a4f110...8c44e72b'
+        }
+      };
+
+      var currentKey = 'custody';
+      var hi = false;
+      var sel = document.getElementById('sim-scenario');
+
+      function render() {
+        var s = scenarios[currentKey];
+        document.getElementById('mob-status-label').className = 'font-label text-label-sm uppercase tracking-wider ' + s.statusClass;
+        document.getElementById('mob-status-label').textContent = s.status;
+        document.getElementById('mob-payee').textContent = s.payee;
+        document.getElementById('mob-vpa').textContent = s.vpa;
+        document.getElementById('mob-amt').textContent = s.amt;
+        document.getElementById('mob-score').textContent = s.score;
+
+        var arc = document.getElementById('gauge-arc');
+        arc.setAttribute('stroke', s.arcColor);
+        arc.setAttribute('stroke-dashoffset', String(201 - (201 * s.score / 100)));
+
+        var box = document.getElementById('mob-alert-box');
+        box.className = 'p-gutter-md rounded-md border flex flex-col gap-gutter-xs ' + s.boxClass;
+        var t = document.getElementById('mob-alert-title');
+        t.className = 'font-title text-title-md ' + s.titleClass;
+        t.textContent = hi ? s.titleHi : s.titleEn;
+        var d = document.getElementById('mob-alert-desc');
+        d.className = 'font-body text-body-sm ' + s.descClass;
+        d.textContent = hi ? s.descHi : s.descEn;
+
+        document.getElementById('mob-pin-note').textContent = hi
+          ? 'कवच कभी भी आपका UPI PIN, OTP या पासवर्ड नहीं मांगता।'
+          : 'Kavach never asks for your UPI PIN, OTP, or password.';
+
+        var pill = document.getElementById('ops-verdict-pill');
+        pill.className = 'px-gutter-md py-gutter-xs rounded-full font-label text-label-sm ' + s.pillClass;
+        pill.textContent = s.pill;
+
+        var msgs = document.querySelectorAll('.agent-msg');
+        s.agents.forEach(function (txt, idx) {
+          if (msgs[idx]) msgs[idx].textContent = txt;
+        });
+        document.getElementById('audit-hash').textContent = s.hash;
+      }
+
+      sel.addEventListener('change', function () {
+        currentKey = sel.value;
+        render();
+      });
+
+      document.getElementById('sim-lang-btn').addEventListener('click', function () {
+        hi = !hi;
+        render();
+      });
+
+      document.getElementById('run-council-btn').addEventListener('click', function () {
+        var nodes = document.querySelectorAll('.agent-node');
+        nodes.forEach(function (n) { n.classList.add('opacity-30'); });
+        nodes.forEach(function (n, idx) {
+          setTimeout(function () { n.classList.remove('opacity-30'); }, idx * 140);
+        });
+      });
+
+      render();
+    })();
+  </script>
+
+
+</body></html>

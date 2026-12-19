@@ -18,3 +18,4 @@ web-next/node_modules/
 web-next/.next/
 docs/design/stitch-*-resp.json
 web-next/.env*.local
+docs/design/stitch-export/

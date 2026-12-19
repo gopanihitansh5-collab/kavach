@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach — Payment Decision &amp; Outcome</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-background flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Outcome State Switcher (for Demoing all 3 States) -->
+    <header class="bg-surface border-b border-outline-variant px-gutter-lg py-gutter-md flex flex-col gap-gutter-sm sticky top-0 z-20">
+      <div class="flex items-center justify-between">
+        <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Kavach Decision</span>
+        <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">Demo state preview</span>
+      </div>
+      <div class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded bg-surface-container-low border border-outline-variant">
+        <button type="button" data-state="release" class="state-tab py-gutter-xs rounded-sm font-label text-label-sm text-on-surface-muted">
+          <span data-design-text-token="label-sm">Release</span>
+        </button>
+        <button type="button" data-state="hold" class="state-tab py-gutter-xs rounded-sm font-label text-label-sm text-on-surface-muted">
+          <span data-design-text-token="label-sm">Hold (60m)</span>
+        </button>
+        <button type="button" data-state="block" aria-pressed="true" class="state-tab py-gutter-xs rounded-sm bg-critical-deep text-on-critical-deep font-label text-label-sm">
+          <span data-design-text-token="label-sm">Block</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- STATE 1: BLOCK (Default Active) -->
+      <section id="panel-block" class="outcome-panel flex flex-col gap-gutter-lg">
+        <div class="bg-critical-tint border border-critical-red rounded-lg p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+          <div class="w-14 h-14 rounded-full bg-critical-deep text-on-critical-deep flex items-center justify-center">
+            <span class="material-symbols-outlined text-[28px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">gpp_bad</span>
+          </div>
+          <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-surface text-critical-deep font-label text-label-sm">
+            <span data-design-text-token="label-sm">Critical Risk · 100/100</span>
+          </span>
+          <h1 class="font-display text-display-lg-mobile text-on-critical-tint" data-design-text-token="display-lg-mobile">Payment blocked for your safety</h1>
+          <p class="font-body text-body-md text-on-critical-tint text-pretty" data-design-text-token="body-md">
+            This is not your fault. Scammers often pretend to be police or RBI officers on the phone. No money has left your account.
+          </p>
+        </div>
+
+        <div class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex justify-between">
+            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Beneficiary</span>
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Safe Custody Account</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Amount</span>
+            <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹48,000</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Decision</span>
+            <span class="font-label text-label-md text-critical-deep" data-design-text-token="label-md">Blocked (Demo)</span>
+          </div>
+        </div>
+
+        <div class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">What to do next</span>
+          <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+            Hang up the call. If you want to verify, call your bank or family member on a number you already know.
+          </p>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-12 rounded bg-teal-deep text-on-teal-deep hover:bg-primary font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Alert trusted contact (Rajesh)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STATE 2: HOLD -->
+      <section id="panel-hold" class="outcome-panel hidden flex flex-col gap-gutter-lg">
+        <div class="bg-warning-tint border border-warning-amber rounded-lg p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+          <div class="w-14 h-14 rounded-full bg-warning-deep text-on-warning-deep flex items-center justify-center">
+            <span class="material-symbols-outlined text-[28px]" aria-hidden="true">hourglass_top</span>
+          </div>
+          <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-surface text-warning-deep font-label text-label-sm">
+            <span data-design-text-token="label-sm">Medium Risk · 58/100</span>
+          </span>
+          <h1 class="font-display text-display-lg-mobile text-on-warning-tint" data-design-text-token="display-lg-mobile">Paused for 60 minutes</h1>
+          <p class="font-mono text-headline-lg text-warning-deep tabular-nums" data-design-text-token="headline-lg">56:14 remaining</p>
+          <p class="font-body text-body-md text-on-warning-tint text-pretty" data-design-text-token="body-md">
+            This protective pause gives you time to call Rohit Kumar on his saved number before any money moves.
+          </p>
+        </div>
+
+        <div class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex justify-between">
+            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Beneficiary</span>
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Rohit Kumar</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Amount</span>
+            <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹15,000</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <button type="button" class="w-full min-h-[48px] rounded bg-primary text-on-primary font-label text-label-lg">
+            <span data-design-text-token="label-lg">Confirm &amp; release after call</span>
+          </button>
+          <button type="button" class="w-full min-h-[48px] rounded bg-surface border border-outline-variant text-critical-deep font-label text-label-lg">
+            <span data-design-text-token="label-lg">Cancel this payment</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STATE 3: RELEASE -->
+      <section id="panel-release" class="outcome-panel hidden flex flex-col gap-gutter-lg">
+        <div class="bg-teal-tint border border-electric-teal rounded-lg p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+          <div class="w-14 h-14 rounded-full bg-teal-deep text-on-teal-deep flex items-center justify-center">
+            <span class="material-symbols-outlined text-[28px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+          </div>
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-surface text-teal-deep font-label text-label-sm">
+            <span data-design-text-token="label-sm">Low Risk · 8/100</span>
+          </span>
+          <h1 class="font-display text-display-lg-mobile text-on-teal-tint" data-design-text-token="display-lg-mobile">Safety check passed</h1>
+          <p class="font-body text-body-md text-on-teal-tint text-pretty" data-design-text-token="body-md">
+            Sharma Kirana Store is a trusted everyday merchant. Ready to proceed in your UPI app (demo mode: no real money moves).
+          </p>
+        </div>
+
+        <div class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex justify-between">
+            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Beneficiary</span>
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Sharma Kirana Store</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Amount</span>
+            <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹480</span>
+          </div>
+        </div>
+
+        <button type="button" class="w-full min-h-[48px] rounded bg-teal-deep text-on-teal-deep font-label text-label-lg">
+          <span data-design-text-token="label-lg">Done</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.state-tab');
+      var panels = document.querySelectorAll('.outcome-panel');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var target = tab.getAttribute('data-state');
+          tabs.forEach(function (t) {
+            t.className = 'state-tab py-gutter-xs rounded-sm font-label text-label-sm text-on-surface-muted';
+            t.setAttribute('aria-pressed', 'false');
+          });
+          if (target === 'block') tab.className = 'state-tab py-gutter-xs rounded-sm bg-critical-deep text-on-critical-deep font-label text-label-sm';
+          if (target === 'hold') tab.className = 'state-tab py-gutter-xs rounded-sm bg-warning-deep text-on-warning-deep font-label text-label-sm';
+          if (target === 'release') tab.className = 'state-tab py-gutter-xs rounded-sm bg-teal-deep text-on-teal-deep font-label text-label-sm';
+          tab.setAttribute('aria-pressed', 'true');
+          panels.forEach(function (p) { p.classList.add('hidden'); });
+          document.getElementById('panel-' + target).classList.remove('hidden');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

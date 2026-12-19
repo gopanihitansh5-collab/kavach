@@ -1,0 +1,290 @@
+[
+  {
+    "slug": "01-customer-home-payment-selection",
+    "dir": "01_customer_home_payment_selection",
+    "title": "Kavach",
+    "label": "Customer Home Payment Selection",
+    "src": "/stitch/01-customer-home-payment-selection/code.html",
+    "shot": null,
+    "bytes": 16772
+  },
+  {
+    "slug": "02-payment-risk-assessment",
+    "dir": "02_payment_risk_assessment",
+    "title": "Kavach",
+    "label": "Payment Risk Assessment",
+    "src": "/stitch/02-payment-risk-assessment/code.html",
+    "shot": null,
+    "bytes": 13505
+  },
+  {
+    "slug": "03-adaptive-voice-safety-check",
+    "dir": "03_adaptive_voice_safety_check",
+    "title": "Kavach",
+    "label": "Adaptive Voice Safety Check",
+    "src": "/stitch/03-adaptive-voice-safety-check/code.html",
+    "shot": null,
+    "bytes": 12504
+  },
+  {
+    "slug": "04-payment-decision-outcome",
+    "dir": "04_payment_decision_outcome",
+    "title": "Kavach",
+    "label": "Payment Decision Outcome",
+    "src": "/stitch/04-payment-decision-outcome/code.html",
+    "shot": null,
+    "bytes": 16061
+  },
+  {
+    "slug": "05-trusted-contacts-protection-settings",
+    "dir": "05_trusted_contacts_protection_settings",
+    "title": "Kavach",
+    "label": "Trusted Contacts Protection Settings",
+    "src": "/stitch/05-trusted-contacts-protection-settings/code.html",
+    "shot": null,
+    "bytes": 11772
+  },
+  {
+    "slug": "06-trust-operations-command-centre",
+    "dir": "06_trust_operations_command_centre",
+    "title": "Trust Operations Center",
+    "label": "Trust Operations Command Centre",
+    "src": "/stitch/06-trust-operations-command-centre/code.html",
+    "shot": null,
+    "bytes": 49825
+  },
+  {
+    "slug": "07-case-investigation-workspace",
+    "dir": "07_case_investigation_workspace",
+    "title": "Case Investigation Workspace",
+    "label": "Case Investigation Workspace",
+    "src": "/stitch/07-case-investigation-workspace/code.html",
+    "shot": null,
+    "bytes": 44402
+  },
+  {
+    "slug": "08-beneficiary-intelligence-network-graph",
+    "dir": "08_beneficiary_intelligence_network_graph",
+    "title": "Beneficiary Intelligence",
+    "label": "Beneficiary Intelligence Network Graph",
+    "src": "/stitch/08-beneficiary-intelligence-network-graph/code.html",
+    "shot": null,
+    "bytes": 24648
+  },
+  {
+    "slug": "09-trust-council-agent-trace",
+    "dir": "09_trust_council_agent_trace",
+    "title": "Trust Council",
+    "label": "Trust Council Agent Trace",
+    "src": "/stitch/09-trust-council-agent-trace/code.html",
+    "shot": null,
+    "bytes": 22580
+  },
+  {
+    "slug": "10-playbook-typology-library",
+    "dir": "10_playbook_typology_library",
+    "title": "Playbook Library",
+    "label": "Playbook Typology Library",
+    "src": "/stitch/10-playbook-typology-library/code.html",
+    "shot": null,
+    "bytes": 18981
+  },
+  {
+    "slug": "11-portfolio-intelligence-analytics",
+    "dir": "11_portfolio_intelligence_analytics",
+    "title": "Portfolio Intelligence",
+    "label": "Portfolio Intelligence Analytics",
+    "src": "/stitch/11-portfolio-intelligence-analytics/code.html",
+    "shot": null,
+    "bytes": 18775
+  },
+  {
+    "slug": "12-ai-analyst-copilot-ask-kavach",
+    "dir": "12_ai_analyst_copilot_ask_kavach",
+    "title": "Ask Kavach AI",
+    "label": "Ai Analyst Copilot Ask Kavach",
+    "src": "/stitch/12-ai-analyst-copilot-ask-kavach/code.html",
+    "shot": null,
+    "bytes": 18417
+  },
+  {
+    "slug": "13-audit-trail-evidence-verification",
+    "dir": "13_audit_trail_evidence_verification",
+    "title": "Audit &amp; Evidence",
+    "label": "Audit Trail Evidence Verification",
+    "src": "/stitch/13-audit-trail-evidence-verification/code.html",
+    "shot": null,
+    "bytes": 18150
+  },
+  {
+    "slug": "14-landing-page-architecture-faq",
+    "dir": "14_landing_page_architecture_faq",
+    "title": "Kavach Trust OS",
+    "label": "Landing Page Architecture Faq",
+    "src": "/stitch/14-landing-page-architecture-faq/code.html",
+    "shot": null,
+    "bytes": 15806
+  },
+  {
+    "slug": "15-live-verification-laboratory",
+    "dir": "15_live_verification_laboratory",
+    "title": "Live Verification Laboratory",
+    "label": "Live Verification Laboratory",
+    "src": "/stitch/15-live-verification-laboratory/code.html",
+    "shot": null,
+    "bytes": 12847
+  },
+  {
+    "slug": "16-technical-proof-evaluation",
+    "dir": "16_technical_proof_evaluation",
+    "title": "Technical Proof &amp; Evaluation",
+    "label": "Technical Proof Evaluation",
+    "src": "/stitch/16-technical-proof-evaluation/code.html",
+    "shot": null,
+    "bytes": 11653
+  },
+  {
+    "slug": "17-system-health-observability",
+    "dir": "17_system_health_observability",
+    "title": "System Health &amp; Observability",
+    "label": "System Health Observability",
+    "src": "/stitch/17-system-health-observability/code.html",
+    "shot": null,
+    "bytes": 9878
+  },
+  {
+    "slug": "kavach-trust-os-ai-agent-central-intelligence-voice-modulation-sheet",
+    "dir": "kavach_trust_os_ai_agent_central_intelligence_voice_modulation_sheet",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Ai Agent Central Intelligence Voice Modulation Sheet",
+    "src": "/stitch/kavach-trust-os-ai-agent-central-intelligence-voice-modulation-sheet/code.html",
+    "shot": null,
+    "bytes": 18256
+  },
+  {
+    "slug": "kavach-trust-os-animated-logo-sheet",
+    "dir": "kavach_trust_os_animated_logo_sheet",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Animated Logo Sheet",
+    "src": "/stitch/kavach-trust-os-animated-logo-sheet/code.html",
+    "shot": null,
+    "bytes": 12845
+  },
+  {
+    "slug": "kavach-trust-os-compact-landing-page-kit",
+    "dir": "kavach_trust_os_compact_landing_page_kit",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Compact Landing Page Kit",
+    "src": "/stitch/kavach-trust-os-compact-landing-page-kit/code.html",
+    "shot": null,
+    "bytes": 11351
+  },
+  {
+    "slug": "kavach-trust-os-dynamic-buttons-graphs-sheet",
+    "dir": "kavach_trust_os_dynamic_buttons_graphs_sheet",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Dynamic Buttons Graphs Sheet",
+    "src": "/stitch/kavach-trust-os-dynamic-buttons-graphs-sheet/code.html",
+    "shot": null,
+    "bytes": 16382
+  },
+  {
+    "slug": "kavach-trust-os-dynamic-font-type-scale-sheet",
+    "dir": "kavach_trust_os_dynamic_font_type_scale_sheet",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Dynamic Font Type Scale Sheet",
+    "src": "/stitch/kavach-trust-os-dynamic-font-type-scale-sheet/code.html",
+    "shot": null,
+    "bytes": 12836
+  },
+  {
+    "slug": "kavach-trust-os-logo-branding-sheet",
+    "dir": "kavach_trust_os_logo_branding_sheet",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Logo Branding Sheet",
+    "src": "/stitch/kavach-trust-os-logo-branding-sheet/code.html",
+    "shot": null,
+    "bytes": 13807
+  },
+  {
+    "slug": "kavach-trust-os-master-quick-reference-cheat-sheet",
+    "dir": "kavach_trust_os_master_quick_reference_cheat_sheet",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Master Quick Reference Cheat Sheet",
+    "src": "/stitch/kavach-trust-os-master-quick-reference-cheat-sheet/code.html",
+    "shot": null,
+    "bytes": 11643
+  },
+  {
+    "slug": "kavach-trust-os-modern-login-sign-in-with-google-sheet",
+    "dir": "kavach_trust_os_modern_login_sign_in_with_google_sheet",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Modern Login Sign In With Google Sheet",
+    "src": "/stitch/kavach-trust-os-modern-login-sign-in-with-google-sheet/code.html",
+    "shot": null,
+    "bytes": 13468
+  },
+  {
+    "slug": "kavach-trust-os-personas-trust-council-character-sheet",
+    "dir": "kavach_trust_os_personas_trust_council_character_sheet",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Personas Trust Council Character Sheet",
+    "src": "/stitch/kavach-trust-os-personas-trust-council-character-sheet/code.html",
+    "shot": null,
+    "bytes": 16714
+  },
+  {
+    "slug": "kavach-trust-os-realistic-card-patterns-sheet",
+    "dir": "kavach_trust_os_realistic_card_patterns_sheet",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Realistic Card Patterns Sheet",
+    "src": "/stitch/kavach-trust-os-realistic-card-patterns-sheet/code.html",
+    "shot": null,
+    "bytes": 13166
+  },
+  {
+    "slug": "kavach-trust-os-realistic-upi-payment-sheet",
+    "dir": "kavach_trust_os_realistic_upi_payment_sheet",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Realistic Upi Payment Sheet",
+    "src": "/stitch/kavach-trust-os-realistic-upi-payment-sheet/code.html",
+    "shot": null,
+    "bytes": 17768
+  },
+  {
+    "slug": "kavach-trust-os-sliders-rare-components-cheat-sheet",
+    "dir": "kavach_trust_os_sliders_rare_components_cheat_sheet",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Sliders Rare Components Cheat Sheet",
+    "src": "/stitch/kavach-trust-os-sliders-rare-components-cheat-sheet/code.html",
+    "shot": null,
+    "bytes": 14238
+  },
+  {
+    "slug": "kavach-trust-os-ui-ix-sheet",
+    "dir": "kavach_trust_os_ui_ix_sheet",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Ui Ix Sheet",
+    "src": "/stitch/kavach-trust-os-ui-ix-sheet/code.html",
+    "shot": null,
+    "bytes": 21561
+  },
+  {
+    "slug": "kavach-trust-os-ui-ux-ultra-showcase-sheet",
+    "dir": "kavach_trust_os_ui_ux_ultra_showcase_sheet",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Ui Ux Ultra Showcase Sheet",
+    "src": "/stitch/kavach-trust-os-ui-ux-ultra-showcase-sheet/code.html",
+    "shot": null,
+    "bytes": 21231
+  },
+  {
+    "slug": "kavach-trust-os-ultra-pro-max-ui-ux-craft-sheet",
+    "dir": "kavach_trust_os_ultra_pro_max_ui_ux_craft_sheet",
+    "title": "Kavach Trust OS",
+    "label": "Trust Os Ultra Pro Max Ui Ux Craft Sheet",
+    "src": "/stitch/kavach-trust-os-ultra-pro-max-ui-ux-craft-sheet/code.html",
+    "shot": null,
+    "bytes": 26542
+  }
+]

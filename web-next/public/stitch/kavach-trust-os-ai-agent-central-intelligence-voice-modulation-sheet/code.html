@@ -1,0 +1,332 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach Trust OS — AI Agent Central Intelligence &amp; Voice Modulation Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes voiceWave {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+    .v-bar { animation: voiceWave 1s ease-in-out infinite; transform-origin: center; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased p-gutter-xl">
+  <div class="max-w-[1152px] mx-auto flex flex-col gap-gutter-xl">
+    <!-- Header -->
+    <header class="bg-nav-surface text-on-nav rounded-lg p-gutter-xl border border-nav-border flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-11 h-11 rounded-lg bg-nav-surface-active border border-nav-border flex items-center justify-center text-electric-teal">
+          <span class="material-symbols-outlined text-[24px]">neurology</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-headline-md text-on-nav">AI AGENT CENTRAL INTELLIGENCE &amp; VOICE MODULATION</h1>
+          <p class="font-body text-body-sm text-on-nav-muted">Trust Council orchestrator, NIM fallback routing, and bilingual adaptive voice modulation studio</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1 bg-nav-surface-active p-1 rounded-md border border-nav-border">
+        <button type="button" data-orch="realtime" class="orch-btn px-gutter-md py-gutter-xs rounded bg-electric-teal text-primary font-label text-label-sm">Pre-PIN (&lt;180ms)</button>
+        <button type="button" data-orch="deep" class="orch-btn px-gutter-md py-gutter-xs rounded text-on-nav font-label text-label-sm">Deep Trace</button>
+        <button type="button" data-orch="fallback" class="orch-btn px-gutter-md py-gutter-xs rounded text-on-nav font-label text-label-sm">NIM Fallback</button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Intelligence + Voice Studio -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <!-- Left: AI Agent Central Intelligence Hub (7 cols) -->
+      <section class="lg:col-span-7 bg-nav-surface text-on-nav border border-nav-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div>
+            <span class="font-mono text-mono-sm text-electric-teal uppercase tracking-wider">Central Orchestrator Core</span>
+            <h2 class="font-headline text-headline-md text-on-nav">Trust Council Signal Routing</h2>
+          </div>
+          <span id="orch-latency" class="px-gutter-md py-gutter-xs rounded-full bg-nav-surface-active text-electric-teal font-mono text-mono-sm border border-nav-border">142ms · Primary</span>
+        </div>
+
+        <!-- Central Hub Node -->
+        <div class="p-gutter-lg rounded-md bg-primary border border-nav-border flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[24px] text-electric-teal">hub</span>
+            <div>
+              <p class="font-title text-title-md text-on-nav">Kavach Policy &amp; Context Bus</p>
+              <p id="orch-desc" class="font-body text-body-sm text-on-nav-muted">Parallel scoring across 6 specialists with deterministic &lt;30% / 30–74% / ≥75% guardrails.</p>
+            </div>
+          </div>
+          <span class="font-mono text-mono-sm text-on-nav-muted">PII Masked · Zero-PIN</span>
+        </div>
+
+        <!-- 6 Specialist Routing Matrix -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+          <div class="p-gutter-md rounded-md bg-nav-surface-active border border-nav-border flex items-center justify-between">
+            <div>
+              <p class="font-title text-title-md text-on-nav">Risk Analyst</p>
+              <p class="font-body text-body-sm text-on-nav-muted">53x baseline deviation</p>
+            </div>
+            <span class="font-mono text-mono-sm text-electric-teal">w: 0.28</span>
+          </div>
+          <div class="p-gutter-md rounded-md bg-nav-surface-active border border-nav-border flex items-center justify-between">
+            <div>
+              <p class="font-title text-title-md text-on-nav">Graph Analyst</p>
+              <p class="font-body text-body-sm text-on-nav-muted">31 payers / 24h mule ring</p>
+            </div>
+            <span class="font-mono text-mono-sm text-electric-teal">w: 0.26</span>
+          </div>
+          <div class="p-gutter-md rounded-md bg-nav-surface-active border border-nav-border flex items-center justify-between">
+            <div>
+              <p class="font-title text-title-md text-on-nav">Pattern Analyst</p>
+              <p class="font-body text-body-sm text-on-nav-muted">Digital Arrest typology</p>
+            </div>
+            <span class="font-mono text-mono-sm text-electric-teal">w: 0.20</span>
+          </div>
+          <div class="p-gutter-md rounded-md bg-nav-surface-active border border-nav-border flex items-center justify-between">
+            <div>
+              <p class="font-title text-title-md text-on-nav">Conversation Agent</p>
+              <p class="font-body text-body-sm text-on-nav-muted">Bilingual coercion check</p>
+            </div>
+            <span class="font-mono text-mono-sm text-electric-teal">w: 0.14</span>
+          </div>
+          <div class="p-gutter-md rounded-md bg-nav-surface-active border border-nav-border flex items-center justify-between">
+            <div>
+              <p class="font-title text-title-md text-on-nav">Guardian</p>
+              <p class="font-body text-body-sm text-on-nav-muted">Deterministic policy gate</p>
+            </div>
+            <span class="font-mono text-mono-sm text-electric-teal">ENFORCE</span>
+          </div>
+          <div class="p-gutter-md rounded-md bg-nav-surface-active border border-nav-border flex items-center justify-between">
+            <div>
+              <p class="font-title text-title-md text-on-nav">Case Analyst</p>
+              <p class="font-body text-body-sm text-on-nav-muted">SHA-256 audit synthesis</p>
+            </div>
+            <span class="font-mono text-mono-sm text-electric-teal">SEALED</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Voice Modulation & Coercion Studio (5 cols) -->
+      <section class="lg:col-span-5 bg-surface border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="font-mono text-mono-sm text-teal-deep uppercase tracking-wider">Conversation Agent</span>
+            <h2 class="font-headline text-headline-md text-on-surface">Voice Modulation Studio</h2>
+          </div>
+          <button id="voice-lang-btn" type="button" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface font-label text-label-sm">
+            हिंदी / English
+          </button>
+        </div>
+
+        <!-- Tone & Pace Modulation Picker -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="voice-tone" class="font-label text-label-md text-on-surface-muted">Adaptive Tone &amp; Cadence Profile</label>
+          <select id="voice-tone" class="w-full rounded border-outline-variant bg-background font-body text-body-md text-on-surface focus:border-teal-deep focus:ring-electric-teal">
+            <option value="calm">Calm Elder-Friendly (0.85x · Warm)</option>
+            <option value="standard">Standard Bilingual (1.00x · Clear)</option>
+            <option value="interrupt">Urgent Coercion Interrupt (1.10x · Firm)</option>
+          </select>
+        </div>
+
+        <!-- Animated Acoustic Waveform Box -->
+        <div class="p-gutter-lg rounded-md bg-nav-surface text-on-nav border border-nav-border flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] text-electric-teal">graphic_eq</span>
+              <span id="voice-profile-tag" class="font-mono text-mono-sm text-electric-teal">0.85x · 185 Hz · Warm</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-nav-muted">Q1 / 5</span>
+          </div>
+          <div class="flex items-center justify-center gap-1.5 h-12" aria-hidden="true">
+            <span class="v-bar w-1.5 h-5 bg-electric-teal rounded-full" style="animation-delay:0.0s"></span>
+            <span class="v-bar w-1.5 h-10 bg-electric-teal rounded-full" style="animation-delay:0.1s"></span>
+            <span class="v-bar w-1.5 h-7 bg-electric-teal rounded-full" style="animation-delay:0.2s"></span>
+            <span class="v-bar w-1.5 h-12 bg-electric-teal rounded-full" style="animation-delay:0.3s"></span>
+            <span class="v-bar w-1.5 h-8 bg-electric-teal rounded-full" style="animation-delay:0.4s"></span>
+            <span class="v-bar w-1.5 h-11 bg-electric-teal rounded-full" style="animation-delay:0.5s"></span>
+            <span class="v-bar w-1.5 h-6 bg-electric-teal rounded-full" style="animation-delay:0.6s"></span>
+            <span class="v-bar w-1.5 h-9 bg-electric-teal rounded-full" style="animation-delay:0.7s"></span>
+          </div>
+          <p id="voice-script" class="font-body text-body-sm text-on-nav text-center">
+            &#34;Kamla ji, take your time. Is anyone on a phone call asking you to send ₹48,000 right now?&#34;
+          </p>
+        </div>
+
+        <!-- Acoustic Coercion Signals (Synthetic) -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-muted">Live Coercion Cues (Synthetic)</span>
+          <div class="flex flex-wrap gap-gutter-xs">
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-critical-tint text-on-critical-tint font-label text-label-sm">Active Phone Call</span>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-warning-tint text-on-warning-tint font-label text-label-sm">Urgency Cadence</span>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-teal-tint text-on-teal-tint font-label text-label-sm">No PIN Requested</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var orchData = {
+        realtime: {
+          latency: '142ms · Primary',
+          desc: 'Parallel scoring across 6 specialists with deterministic <30% / 30–74% / ≥75% guardrails.'
+        },
+        deep: {
+          latency: '680ms · Full Graph',
+          desc: 'Extended 2-hop mule-ring traversal, historical playbook matching, and SHA-256 chain verification.'
+        },
+        fallback: {
+          latency: '310ms · NIM Fallback',
+          desc: 'NVIDIA NIM secondary model chain active with deterministic Guardian policy override locked.'
+        }
+      };
+
+      document.querySelectorAll('.orch-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.orch-btn').forEach(function (b) {
+            b.className = 'orch-btn px-gutter-md py-gutter-xs rounded text-on-nav font-label text-label-sm';
+          });
+          btn.className = 'orch-btn px-gutter-md py-gutter-xs rounded bg-electric-teal text-primary font-label text-label-sm';
+          var d = orchData[btn.getAttribute('data-orch')];
+          document.getElementById('orch-latency').textContent = d.latency;
+          document.getElementById('orch-desc').textContent = d.desc;
+        });
+      });
+
+      var toneSel = document.getElementById('voice-tone');
+      var hi = false;
+      var scripts = {
+        calm: {
+          tag: '0.85x · 185 Hz · Warm',
+          en: '"Kamla ji, take your time. Is anyone on a phone call asking you to send ₹48,000 right now?"',
+          hi: '"कमला जी, आराम से बताएं। क्या फ़ोन कॉल पर कोई आपसे अभी ₹48,000 भेजने के लिए कह रहा है?"'
+        },
+        standard: {
+          tag: '1.00x · 195 Hz · Clear',
+          en: '"Before any money moves, please confirm if you know Safe Custody Account personally."',
+          hi: '"पैसे भेजने से पहले कृपया पुष्टि करें कि क्या आप इस खाते को व्यक्तिगत रूप से जानते हैं।"'
+        },
+        interrupt: {
+          tag: '1.10x · 210 Hz · Protective',
+          en: '"Please pause and hang up the call. Real bank or police officers never ask for money transfers."',
+          hi: '"कृपया रुकें और फ़ोन काट दें। असली बैंक या पुलिस अधिकारी कभी पैसे ट्रांसफ़र करने को नहीं कहते।"'
+        }
+      };
+
+      function updateVoice() {
+        var t = toneSel.value;
+        var s = scripts[t];
+        document.getElementById('voice-profile-tag').textContent = s.tag;
+        document.getElementById('voice-script').textContent = hi ? s.hi : s.en;
+      }
+
+      toneSel.addEventListener('change', updateVoice);
+      document.getElementById('voice-lang-btn').addEventListener('click', function () {
+        hi = !hi;
+        updateVoice();
+      });
+    })();
+  </script>
+
+
+</body></html>

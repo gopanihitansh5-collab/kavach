@@ -7,6 +7,7 @@ const LINKS = [
   { href: '/', label: 'Trust Operations' },
   { href: '/customer', label: 'Customer check' },
   { href: '/judge', label: 'Judge & proof' },
+  { href: '/design', label: 'Design' },
 ];
 
 export default function AppNav() {

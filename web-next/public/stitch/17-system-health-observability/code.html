@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Health &amp; Observability — Kavach Trust OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <header class="bg-primary text-on-primary border-b border-nav-border sticky top-0 z-30">
+    <div class="max-w-[1280px] mx-auto px-gutter-xl h-16 flex items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-8 h-8 rounded bg-electric-teal text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+        </div>
+        <span class="font-headline text-title-md text-on-primary">KAVACH · TRUST OS</span>
+      </div>
+      <nav aria-label="Judge and Proof Navigation" class="flex items-center gap-gutter-lg font-label text-label-md">
+        <a href="#architecture" class="text-on-nav-muted hover:text-on-primary">Architecture</a>
+        <a href="#verification" class="text-on-nav-muted hover:text-on-primary">Live Verification</a>
+        <a href="#evaluation" class="text-on-nav-muted hover:text-on-primary">Technical Proof</a>
+        <a href="#health" class="text-electric-teal">System Health</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-[1280px] mx-auto px-gutter-xl py-section flex flex-col gap-gutter-xl">
+    <div class="flex flex-col gap-gutter-xs">
+      <h1 class="font-headline text-headline-lg text-on-surface">System Health &amp; Provider Observability</h1>
+      <p class="font-body text-body-md text-on-surface-muted">Live service telemetry, fallback chain readiness, database connectivity, and audit integrity.</p>
+    </div>
+
+    <!-- Service Dependency Grid -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+      <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-title text-title-md text-on-surface">FastAPI Backend</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-teal-tint text-on-teal-tint font-label text-label-sm">Live</span>
+        </div>
+        <span class="font-mono text-mono-sm text-on-surface-muted">P50: 0.1 ms core · 0.0% 5xx</span>
+      </article>
+
+      <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-title text-title-md text-on-surface">Next.js Frontend</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-teal-tint text-on-teal-tint font-label text-label-sm">Live</span>
+        </div>
+        <span class="font-mono text-mono-sm text-on-surface-muted">17 routes · SSR + Client ready</span>
+      </article>
+
+      <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-title text-title-md text-on-surface">SQLite &amp; SHA-256 Audit</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-teal-tint text-on-teal-tint font-label text-label-sm">Verified</span>
+        </div>
+        <span class="font-mono text-mono-sm text-on-surface-muted">48/48 events · Chain intact</span>
+      </article>
+    </section>
+
+    <!-- Provider Fallback Sequence -->
+    <section class="bg-surface border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+      <h2 class="font-title text-title-md text-on-surface">Provider fallback sequence</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <div class="p-gutter-lg rounded bg-teal-tint/50 border border-electric-teal flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-teal-deep">PRIMARY · ACTIVE</span>
+          <span class="font-title text-title-md text-on-surface">NVIDIA NIM</span>
+          <span class="font-mono text-mono-sm text-on-surface-muted">1.0 s median · llama-3.3-70b</span>
+        </div>
+        <div class="p-gutter-lg rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-on-surface-muted">SECONDARY · STANDBY</span>
+          <span class="font-title text-title-md text-on-surface">TokenRouter Fallback</span>
+          <span class="font-mono text-mono-sm text-on-surface-muted">Ready on 429 / timeout</span>
+        </div>
+        <div class="p-gutter-lg rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-on-surface-muted">TERTIARY · ALWAYS ON</span>
+          <span class="font-title text-title-md text-on-surface">Deterministic Template</span>
+          <span class="font-mono text-mono-sm text-on-surface-muted">0.1 ms offline guarantee</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>

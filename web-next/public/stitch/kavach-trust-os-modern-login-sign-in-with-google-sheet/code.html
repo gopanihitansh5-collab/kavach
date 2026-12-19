@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach Trust OS — Modern Login &amp; Sign-In with Google Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased p-gutter-xl">
+  <div class="max-w-[1152px] mx-auto bg-surface border border-outline-variant rounded-xl overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left: Midnight Navy Brand & Trust Intelligence Panel -->
+    <aside class="lg:col-span-5 bg-nav-surface text-on-nav p-gutter-xl flex flex-col justify-between gap-gutter-xl border-b lg:border-b-0 lg:border-r border-nav-border">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded-lg bg-electric-teal/15 border border-electric-teal/40 flex items-center justify-center text-electric-teal">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">shield_lock</span>
+          </div>
+          <div>
+            <p class="font-headline text-headline-md text-on-nav tracking-tight">KAVACH</p>
+            <p class="font-mono text-mono-sm text-electric-teal uppercase">Trust OS · Pre-Payment Intelligence</p>
+          </div>
+        </div>
+
+        <h1 class="font-display text-display-lg-mobile text-on-nav">
+          Sign in to protected UPI &amp; Trust Operations.
+        </h1>
+        <p class="font-body text-body-md text-on-nav-muted">
+          One unified identity for everyday customers checking payments and analysts investigating high-risk escalations.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm pt-gutter-lg border-t border-nav-border">
+        <div class="p-gutter-md rounded-md bg-nav-surface-active border border-nav-border flex items-center justify-between">
+          <span class="font-body text-body-sm text-on-nav">Trust Council Status</span>
+          <span class="font-mono text-mono-sm text-electric-teal">6 Specialists Ready</span>
+        </div>
+        <div class="p-gutter-md rounded-md bg-nav-surface-active border border-nav-border flex items-center justify-between">
+          <span class="font-body text-body-sm text-on-nav">Audit Evidence Chain</span>
+          <span class="font-mono text-mono-sm text-on-nav-muted">SHA-256 Verified</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right: Ultra-Modern Auth & Sign-In with Google Form -->
+    <main class="lg:col-span-7 p-gutter-xl flex flex-col justify-center gap-gutter-lg">
+      <!-- Role Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h2 id="auth-heading" class="font-headline text-headline-lg text-on-surface">Welcome back, Kamla Devi</h2>
+          <p id="auth-sub" class="font-body text-body-sm text-on-surface-muted">Continue with Google or your registered passkey (demo mode)</p>
+        </div>
+        <div class="flex items-center gap-1 bg-surface-container p-1 rounded-md">
+          <button type="button" data-role="customer" class="role-btn px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm">Customer</button>
+          <button type="button" data-role="analyst" class="role-btn px-gutter-md py-gutter-xs rounded text-on-surface-muted font-label text-label-sm">Trust Ops</button>
+        </div>
+      </div>
+
+      <!-- Primary: Sign in with Google -->
+      <button id="google-sso-btn" type="button" class="w-full min-h-12 px-gutter-lg rounded-md bg-surface border border-outline-variant hover:border-primary hover:bg-surface-container-low font-label text-label-lg text-on-surface flex items-center justify-center gap-gutter-sm transition-colors">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"></path>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"></path>
+          <path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"></path>
+          <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.7-4.9 6.8-4.9z"></path>
+        </svg>
+        <span id="google-btn-text">Continue with Google</span>
+      </button>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-gutter-md">
+        <div class="h-px flex-1 bg-outline-variant"></div>
+        <span class="font-mono text-mono-sm text-on-surface-muted uppercase">Or email / passkey</span>
+        <div class="h-px flex-1 bg-outline-variant"></div>
+      </div>
+
+      <!-- Email + Passkey Form -->
+      <form id="auth-form" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="auth-email" class="font-label text-label-md text-on-surface">Email or UPI Handle</label>
+          <input id="auth-email" type="email" value="kamla.devi@gmail.com" class="w-full min-h-12 rounded-md border-outline-variant bg-background font-body text-body-md text-on-surface focus:border-teal-deep focus:ring-electric-teal">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+          <button type="submit" class="min-h-12 px-gutter-lg rounded-md bg-teal-deep text-on-teal-deep hover:bg-primary font-label text-label-lg transition-colors">
+            Send Magic Link
+          </button>
+          <button id="passkey-btn" type="button" class="min-h-12 px-gutter-lg rounded-md bg-surface border border-outline-variant hover:bg-surface-container-low text-on-surface font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors">
+            <span class="material-symbols-outlined text-[18px]">passkey</span>
+            <span>Use Passkey</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Live Auth Status Feedback + Never-PIN Guarantee -->
+      <div id="auth-status" class="hidden p-gutter-md rounded-md bg-teal-tint border border-electric-teal text-on-teal-tint font-body text-body-sm"></div>
+
+      <div class="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant flex items-center gap-gutter-sm text-body-sm text-on-surface-muted">
+        <span class="material-symbols-outlined text-[18px] text-teal-deep shrink-0">lock</span>
+        <span>Demo authentication only. Kavach never asks for your UPI PIN, OTP, or banking password.</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var role = 'customer';
+      var emailInput = document.getElementById('auth-email');
+      var heading = document.getElementById('auth-heading');
+      var sub = document.getElementById('auth-sub');
+      var statusBox = document.getElementById('auth-status');
+
+      document.querySelectorAll('.role-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.role-btn').forEach(function (b) {
+            b.className = 'role-btn px-gutter-md py-gutter-xs rounded text-on-surface-muted font-label text-label-sm';
+          });
+          btn.className = 'role-btn px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm';
+          role = btn.getAttribute('data-role');
+          if (role === 'customer') {
+            heading.textContent = 'Welcome back, Kamla Devi';
+            sub.textContent = 'Continue with Google or your registered passkey (demo mode)';
+            emailInput.value = 'kamla.devi@gmail.com';
+          } else {
+            heading.textContent = 'Trust Operations Sign-In';
+            sub.textContent = 'Enterprise SSO with Google Workspace or hardware passkey';
+            emailInput.value = 'analyst.ops@kavach-trust.demo';
+          }
+          statusBox.classList.add('hidden');
+        });
+      });
+
+      document.getElementById('google-sso-btn').addEventListener('click', function () {
+        statusBox.classList.remove('hidden');
+        statusBox.textContent = 'Google SSO verified (demo): Signed in as ' + emailInput.value + ' · Session sealed.';
+      });
+
+      document.getElementById('auth-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        statusBox.classList.remove('hidden');
+        statusBox.textContent = 'Magic link dispatched (demo) to ' + (emailInput.value || 'your email') + '.';
+      });
+
+      document.getElementById('passkey-btn').addEventListener('click', function () {
+        statusBox.classList.remove('hidden');
+        statusBox.textContent = 'Passkey biometric verified (demo) for ' + emailInput.value + '.';
+      });
+    })();
+  </script>
+
+
+</body></html>

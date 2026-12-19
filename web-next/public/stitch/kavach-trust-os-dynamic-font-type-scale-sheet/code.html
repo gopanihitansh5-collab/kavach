@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach Trust OS — Dynamic Font &amp; Type Scale Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased p-gutter-xl">
+  <div class="max-w-[1152px] mx-auto flex flex-col gap-gutter-xl">
+    <!-- Header -->
+    <header class="bg-nav-surface text-on-nav rounded-lg p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-md border border-nav-border">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-nav">KAVACH TRUST OS — DYNAMIC FONT &amp; TYPE SCALE SHEET</h1>
+        <p class="font-body text-body-sm text-on-nav-muted">Inter (UI &amp; Bilingual Devanagari) + Spline Sans Mono (UPI IDs, SHA-256, Tabular INR)</p>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" data-preset="en" class="preset-btn px-gutter-md py-gutter-xs rounded-full bg-electric-teal text-primary font-label text-label-sm">English Specimen</button>
+        <button type="button" data-preset="hi" class="preset-btn px-gutter-md py-gutter-xs rounded-full bg-nav-surface-active text-on-nav font-label text-label-sm">हिंदी Specimen</button>
+        <button type="button" data-preset="mono" class="preset-btn px-gutter-md py-gutter-xs rounded-full bg-nav-surface-active text-on-nav font-label text-label-sm">UPI / Hash</button>
+      </div>
+    </header>
+
+    <!-- Dynamic Type Playground -->
+    <section class="bg-surface border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-end">
+        <div class="lg:col-span-6 flex flex-col gap-gutter-xs">
+          <label for="live-copy" class="font-label text-label-md text-on-surface-muted">Live Specimen Text</label>
+          <input id="live-copy" type="text" value="Every payment gets a safety check · ₹48,000" class="w-full rounded border-outline-variant bg-background font-body text-body-md text-on-surface focus:border-teal-deep focus:ring-electric-teal">
+        </div>
+        <div class="lg:col-span-3 flex flex-col gap-gutter-xs">
+          <label for="font-family-pick" class="font-label text-label-md text-on-surface-muted">Font Role</label>
+          <select id="font-family-pick" class="w-full rounded border-outline-variant bg-background font-body text-body-md text-on-surface focus:border-teal-deep focus:ring-electric-teal">
+            <option value="font-display">Inter (Display / UI)</option>
+            <option value="font-mono">Spline Sans Mono (Data / IDs)</option>
+          </select>
+        </div>
+        <div class="lg:col-span-3 flex flex-col gap-gutter-xs">
+          <label for="weight-pick" class="font-label text-label-md text-on-surface-muted">Weight</label>
+          <select id="weight-pick" class="w-full rounded border-outline-variant bg-background font-body text-body-md text-on-surface focus:border-teal-deep focus:ring-electric-teal">
+            <option value="font-normal">400 Regular</option>
+            <option value="font-medium">500 Medium</option>
+            <option value="font-semibold" selected>600 SemiBold</option>
+            <option value="font-bold">700 Bold</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="p-gutter-xl rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-sm">
+        <span id="live-meta" class="font-mono text-mono-sm text-teal-deep">Inter · 600 SemiBold · 28px · tabular-nums</span>
+        <p id="live-preview" class="font-display font-semibold text-display-lg-mobile text-on-surface tabular-nums">
+          Every payment gets a safety check · ₹48,000
+        </p>
+      </div>
+    </section>
+
+    <!-- Canonical Type Scale Matrix -->
+    <section class="bg-surface border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-md text-on-surface">Canonical Type Scale Tokens</h2>
+        <span class="font-mono text-mono-sm text-on-surface-muted">12px floor enforced across all labels &amp; mono</span>
+      </div>
+      <div class="divide-y divide-outline-variant">
+        <div class="py-gutter-md grid grid-cols-12 items-baseline gap-gutter-md">
+          <span class="col-span-3 font-mono text-mono-sm text-on-surface-muted">display-lg · 36px</span>
+          <span class="col-span-9 font-display text-display-lg text-on-surface tabular-nums">₹48,000 Blocked</span>
+        </div>
+        <div class="py-gutter-md grid grid-cols-12 items-baseline gap-gutter-md">
+          <span class="col-span-3 font-mono text-mono-sm text-on-surface-muted">display-lg-mobile · 28px</span>
+          <span class="col-span-9 font-display text-display-lg-mobile text-on-surface">Kavach protection is on</span>
+        </div>
+        <div class="py-gutter-md grid grid-cols-12 items-baseline gap-gutter-md">
+          <span class="col-span-3 font-mono text-mono-sm text-on-surface-muted">headline-lg · 24px</span>
+          <span class="col-span-9 font-headline text-headline-lg text-on-surface">Trust Operations Command Centre</span>
+        </div>
+        <div class="py-gutter-md grid grid-cols-12 items-baseline gap-gutter-md">
+          <span class="col-span-3 font-mono text-mono-sm text-on-surface-muted">headline-md · 18px</span>
+          <span class="col-span-9 font-headline text-headline-md text-on-surface">Six-Specialist Trust Council</span>
+        </div>
+        <div class="py-gutter-md grid grid-cols-12 items-baseline gap-gutter-md">
+          <span class="col-span-3 font-mono text-mono-sm text-on-surface-muted">title-md · 15px</span>
+          <span class="col-span-9 font-title text-title-md text-on-surface">Safe Custody Account · Authority Impersonation</span>
+        </div>
+        <div class="py-gutter-md grid grid-cols-12 items-baseline gap-gutter-md">
+          <span class="col-span-3 font-mono text-mono-sm text-on-surface-muted">body-md · 14px</span>
+          <span class="col-span-9 font-body text-body-md text-on-surface-muted">Your payment is checked before it leaves your account.</span>
+        </div>
+        <div class="py-gutter-md grid grid-cols-12 items-baseline gap-gutter-md">
+          <span class="col-span-3 font-mono text-mono-sm text-on-surface-muted">mono-md · 13px</span>
+          <span class="col-span-9 font-mono text-mono-md text-on-surface">rbi.safe.acct9@okaxis · SHA-256: 9f4c...e1a8</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var input = document.getElementById('live-copy');
+      var family = document.getElementById('font-family-pick');
+      var weight = document.getElementById('weight-pick');
+      var preview = document.getElementById('live-preview');
+      var meta = document.getElementById('live-meta');
+
+      function update() {
+        preview.textContent = input.value || 'Kavach Trust OS';
+        preview.className = family.value + ' ' + weight.value + ' text-display-lg-mobile text-on-surface tabular-nums';
+        meta.textContent = (family.value === 'font-mono' ? 'Spline Sans Mono' : 'Inter') + ' · ' + weight.options[weight.selectedIndex].text + ' · tabular-nums';
+      }
+      input.addEventListener('input', update);
+      family.addEventListener('change', update);
+      weight.addEventListener('change', update);
+
+      document.querySelectorAll('.preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var p = btn.getAttribute('data-preset');
+          if (p === 'en') {
+            input.value = 'Every payment gets a safety check · ₹48,000';
+            family.value = 'font-display';
+          } else if (p === 'hi') {
+            input.value = 'हर भुगतान से पहले सुरक्षा जांच · ₹48,000';
+            family.value = 'font-display';
+          } else {
+            input.value = 'rbi.safe.acct9@okaxis · 53x usual · 9f4c82d1';
+            family.value = 'font-mono';
+          }
+          update();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

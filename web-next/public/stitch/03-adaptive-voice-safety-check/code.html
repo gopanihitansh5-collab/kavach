@@ -1,0 +1,226 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach — Adaptive Safety Check</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-background flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Context & Discreet Exit -->
+    <header class="bg-surface border-b border-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-full bg-teal-tint text-teal-deep flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">record_voice_over</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Kavach Voice Check</span>
+          <span id="progress-label" class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">Question 1 of max 5</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button id="voice-lang" type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface">
+          <span data-design-text-token="label-sm">हिंदी / EN</span>
+        </button>
+        <a href="#exit" class="font-label text-label-sm text-on-surface-muted hover:text-on-surface px-gutter-xs">Exit</a>
+      </div>
+    </header>
+
+    <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Transaction Context Pill -->
+      <div class="p-gutter-md rounded-md bg-surface border border-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">CHECKING PAYMENT TO</span>
+          <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Safe Custody Account</span>
+        </div>
+        <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">₹48,000</span>
+      </div>
+
+      <!-- Purpose Reassurance -->
+      <div class="p-gutter-md rounded bg-teal-tint text-on-teal-tint flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">support_agent</span>
+        <p class="font-body text-body-sm" data-design-text-token="body-sm">
+          Kavach is checking if anyone on a phone or video call is pressuring you to send this money.
+        </p>
+      </div>
+
+      <!-- Audio Waveform & Microphone Visual -->
+      <section class="bg-primary text-on-primary rounded-lg p-gutter-xl flex flex-col items-center gap-gutter-lg">
+        <div class="flex items-center justify-center gap-1.5 h-12" aria-hidden="true">
+          <span class="w-1.5 h-4 rounded-full bg-electric-teal/60"></span>
+          <span class="w-1.5 h-8 rounded-full bg-electric-teal/80"></span>
+          <span class="w-1.5 h-12 rounded-full bg-electric-teal"></span>
+          <span class="w-1.5 h-6 rounded-full bg-electric-teal/80"></span>
+          <span class="w-1.5 h-10 rounded-full bg-electric-teal"></span>
+          <span class="w-1.5 h-7 rounded-full bg-electric-teal/70"></span>
+          <span class="w-1.5 h-11 rounded-full bg-electric-teal"></span>
+          <span class="w-1.5 h-5 rounded-full bg-electric-teal/60"></span>
+        </div>
+
+        <button id="mic-btn" type="button" aria-label="Speak your answer" class="w-16 h-16 rounded-full bg-electric-teal text-primary flex items-center justify-center hover:opacity-90 transition-opacity duration-state-change">
+          <span class="material-symbols-outlined text-[28px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">mic</span>
+        </button>
+        <span id="mic-hint" class="font-label text-label-sm text-on-nav-muted" data-design-text-token="label-sm">Tap microphone to speak, or tap an option below</span>
+      </section>
+
+      <!-- Live Conversation Transcript -->
+      <section class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md" id="transcript-box">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-teal-deep" data-design-text-token="label-sm">KAVACH ASSISTANT</span>
+          <p id="question-text" class="font-body text-body-lg text-on-surface text-pretty" data-design-text-token="body-lg">
+            &#34;Kamla ji, kya koi aapse phone par baat karte hue ye payment karne ko keh raha hai?&#34;
+          </p>
+        </div>
+        <div id="user-reply-box" class="hidden pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">YOU</span>
+          <p id="user-reply-text" class="font-body text-body-md text-on-surface" data-design-text-token="body-md"></p>
+        </div>
+      </section>
+
+      <!-- Accessible Text-Based Answer Options -->
+      <section aria-label="Answer options" class="flex flex-col gap-gutter-sm">
+        <button type="button" data-answer="Yes, someone is on the call." class="answer-opt w-full min-h-12 text-left px-gutter-lg py-gutter-md rounded bg-surface border border-outline-variant hover:border-primary font-label text-label-lg text-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Yes, someone is on the call.</span>
+        </button>
+        <button type="button" data-answer="No, I am paying myself." class="answer-opt w-full min-h-12 text-left px-gutter-lg py-gutter-md rounded bg-surface border border-outline-variant hover:border-primary font-label text-label-lg text-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">No, I am paying myself.</span>
+        </button>
+        <button type="button" data-answer="I&#39;m not sure." class="answer-opt w-full min-h-12 text-left px-gutter-lg py-gutter-md rounded bg-surface border border-outline-variant hover:border-primary font-label text-label-lg text-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">I&#39;m not sure.</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var opts = document.querySelectorAll('.answer-opt');
+      var replyBox = document.getElementById('user-reply-box');
+      var replyText = document.getElementById('user-reply-text');
+      var progress = document.getElementById('progress-label');
+      var question = document.getElementById('question-text');
+      var hi = true;
+
+      opts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          replyBox.classList.remove('hidden');
+          replyText.textContent = btn.getAttribute('data-answer');
+          progress.textContent = 'Question 2 of max 5';
+          question.textContent = '"Thank you, Kamla ji. Did they mention police, RBI, or a court case?"';
+        });
+      });
+
+      document.getElementById('voice-lang').addEventListener('click', function () {
+        hi = !hi;
+        question.textContent = hi
+          ? '"Kamla ji, kya koi aapse phone par baat karte hue ye payment karne ko keh raha hai?"'
+          : '"Kamla ji, is anyone on a phone call asking you to make this payment right now?"';
+      });
+    })();
+  </script>
+
+
+</body></html>

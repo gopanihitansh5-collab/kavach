@@ -1,0 +1,598 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case Investigation Workspace — Kavach Trust OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Midnight Navy Left Sidebar (identical shell) -->
+    <aside class="w-[240px] shrink-0 min-h-[1024px] bg-nav-surface text-on-nav border-r border-nav-border flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="px-gutter-lg py-gutter-lg border-b border-nav-border flex items-center gap-gutter-md">
+          <div class="w-8 h-8 rounded bg-electric-teal text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-title-md text-on-primary tracking-tight" data-design-text-token="title-md">KAVACH</span>
+            <span class="font-mono text-mono-sm text-electric-teal" data-design-text-token="mono-sm">TRUST OS</span>
+          </div>
+        </div>
+
+        <div class="px-gutter-md pt-gutter-md pb-gutter-sm">
+          <div class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded bg-primary-soft border border-nav-border">
+            <a href="#customer" class="text-center py-gutter-xs rounded-sm font-label text-label-sm text-on-nav-muted hover:text-on-nav transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Customer</span>
+            </a>
+            <a href="#operations" aria-current="true" class="text-center py-gutter-xs rounded-sm bg-nav-surface-active font-label text-label-sm text-on-primary">
+              <span data-design-text-token="label-sm">Ops</span>
+            </a>
+            <a href="#proof" class="text-center py-gutter-xs rounded-sm font-label text-label-sm text-on-nav-muted hover:text-on-nav transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Proof</span>
+            </a>
+          </div>
+        </div>
+
+        <nav aria-label="Trust Operations" class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+          <a href="#overview" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-md">Overview</span>
+            </span>
+          </a>
+          <a href="#case-desk" aria-current="page" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded bg-nav-surface-active text-on-primary font-label text-label-md">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[18px] text-electric-teal" aria-hidden="true">manage_search</span>
+              <span data-design-text-token="label-md">Case desk</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-[20px] h-[20px] px-gutter-xs rounded-full bg-critical-deep text-on-critical-deep font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">7</span>
+            </span>
+          </a>
+          <a href="#beneficiary-intelligence" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span>
+            <span data-design-text-token="label-md">Beneficiary intelligence</span>
+          </a>
+          <a href="#trust-council" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-md">Trust Council</span>
+          </a>
+          <a href="#playbooks" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-md">Playbooks</span>
+          </a>
+          <a href="#portfolio-intelligence" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-md">Portfolio intelligence</span>
+          </a>
+          <a href="#analyst-copilot" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">forum</span>
+            <span data-design-text-token="label-md">Analyst copilot</span>
+          </a>
+          <a href="#audit-evidence" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+            <span data-design-text-token="label-md">Audit &amp; evidence</span>
+          </a>
+          <a href="#system-health" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitor_heart</span>
+            <span data-design-text-token="label-md">System health</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-nav-border">
+        <div class="p-gutter-md rounded bg-primary-soft border border-nav-border flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Synthetic sandbox" class="inline-block w-2 h-2 rounded-full bg-electric-teal shrink-0"></span>
+            <span class="font-label text-label-sm text-on-nav" data-design-text-token="label-sm">Synthetic Demo Mode</span>
+          </div>
+          <p class="font-body text-body-sm text-on-nav-muted" data-design-text-token="body-sm">
+            Simulated UPI data. No real funds are moved or blocked.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Telemetry Bar (identical shell) -->
+      <header class="h-14 bg-surface border-b border-outline-variant px-gutter-xl flex items-center justify-between gap-gutter-lg sticky top-0 z-20">
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Kavach Trust OS</span>
+          <span class="text-outline-variant" aria-hidden="true">/</span>
+          <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Case Investigation Workspace</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-lg">
+          <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-teal-tint text-on-teal-tint">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Provider live" class="inline-block w-2 h-2 rounded-full bg-teal-deep"></span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Live provider</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant">
+            <span class="material-symbols-outlined text-[16px] text-teal-deep" aria-hidden="true">memory</span>
+            <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">NVIDIA NIM · 1.0s</span>
+          </div>
+          <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">Refreshed 10:11 IST</span>
+          <div class="flex items-center gap-gutter-sm pl-gutter-md border-l border-outline-variant">
+            <div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-sm">AR</div>
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Ananya Rao</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Active Case Banner -->
+      <div class="bg-surface border-b border-outline-variant px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <span class="font-mono text-mono-md text-on-surface-muted" data-design-text-token="mono-md">case_d683a51d5e82</span>
+          <span class="text-outline-variant" aria-hidden="true">|</span>
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Safe Custody Account</h1>
+          <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">₹48,000</span>
+          <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Customer: Kamla Devi</span>
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-sm">
+            <span data-design-text-token="label-sm">In review</span>
+          </span>
+          <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-critical-tint text-on-critical-tint font-label text-label-sm tabular-nums">
+            <span data-design-text-token="label-sm">Risk 100% · Critical</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="px-gutter-md py-gutter-sm rounded bg-surface text-on-surface border border-outline-variant font-label text-label-md hover:bg-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Alert trusted contact</span>
+          </button>
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="px-gutter-md py-gutter-sm rounded bg-critical-deep text-on-critical-deep font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-md">Confirm block</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Three-Column Investigation Workspace -->
+      <main class="flex-1 p-gutter-xl max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- LEFT COLUMN: Case Queue & Filters (3 cols) -->
+          <section aria-label="Case queue" class="lg:col-span-3 bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Case queue</h2>
+              <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">7 open</span>
+            </div>
+
+            <div class="relative">
+              <span class="material-symbols-outlined text-[16px] text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+              <input type="search" aria-label="Search case queue" placeholder="Search case or UPI..." class="w-full pl-9 pr-gutter-md py-gutter-sm rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface placeholder:text-on-surface-muted">
+            </div>
+
+            <div class="flex items-center gap-gutter-xs flex-wrap">
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">
+                <span data-design-text-token="label-sm">All (7)</span>
+              </button>
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-muted border border-outline-variant font-label text-label-sm">
+                <span data-design-text-token="label-sm">Critical (3)</span>
+              </button>
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-muted border border-outline-variant font-label text-label-sm">
+                <span data-design-text-token="label-sm">Held (1)</span>
+              </button>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <!-- Active Selected Case -->
+              <a href="#case_d683a51d5e82" aria-current="true" class="p-gutter-md rounded bg-critical-tint/50 border border-critical-red flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Safe Custody Account</span>
+                  <span class="font-mono text-mono-sm text-critical-deep tabular-nums" data-design-text-token="mono-sm">100%</span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">₹48,000</span>
+                  <span class="font-label text-label-sm text-critical-deep" data-design-text-token="label-sm">In review</span>
+                </div>
+              </a>
+
+              <a href="#case_91b4c20e11a8" class="p-gutter-md rounded bg-surface border border-outline-variant hover:border-primary flex flex-col gap-gutter-xs transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">MSEDCL KYC Desk</span>
+                  <span class="font-mono text-mono-sm text-critical-deep tabular-nums" data-design-text-token="mono-sm">89%</span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">₹9,999</span>
+                  <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Blocked</span>
+                </div>
+              </a>
+
+              <a href="#case_44f0a87c32d1" class="p-gutter-md rounded bg-surface border border-outline-variant hover:border-primary flex flex-col gap-gutter-xs transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Rohit Kumar</span>
+                  <span class="font-mono text-mono-sm text-warning-deep tabular-nums" data-design-text-token="mono-sm">58%</span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">₹15,000</span>
+                  <span class="font-label text-label-sm text-warning-deep" data-design-text-token="label-sm">Held (56m)</span>
+                </div>
+              </a>
+
+              <a href="#case_18a2f03d77c0" class="p-gutter-md rounded bg-surface border border-outline-variant hover:border-primary flex flex-col gap-gutter-xs transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Sharma Kirana Store</span>
+                  <span class="font-mono text-mono-sm text-teal-deep tabular-nums" data-design-text-token="mono-sm">8%</span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">₹480</span>
+                  <span class="font-label text-label-sm text-teal-deep" data-design-text-token="label-sm">Released</span>
+                </div>
+              </a>
+            </div>
+          </section>
+
+          <!-- CENTRE COLUMN: Case Overview & Explainable Risk Contribution (5 cols) -->
+          <section aria-label="Risk attribution and payment details" class="lg:col-span-5 flex flex-col gap-gutter-lg">
+            <!-- Case Overview & Large Risk Score -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+              <div class="flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-critical-deep" data-design-text-token="label-sm">DETERMINISTIC POLICY: BLOCK (≥75%)</span>
+                  <div class="flex items-baseline gap-gutter-sm">
+                    <span class="font-display text-display-lg text-critical-deep tabular-nums" data-design-text-token="display-lg">100</span>
+                    <span class="font-headline text-headline-md text-on-surface-muted tabular-nums" data-design-text-token="headline-md">/ 100</span>
+                  </div>
+                </div>
+                <div class="text-right flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">₹48,000 UPI Intent</span>
+                  <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">rbi.safe.acct9@okaxis</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-md border-t border-outline-variant">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Customer</span>
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Kamla Devi (67)</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Usual baseline</span>
+                  <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">₹900 avg (53x)</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Decision latency</span>
+                  <span class="font-mono text-mono-sm text-teal-deep tabular-nums" data-design-text-token="mono-sm">0.1 ms</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Explainable Risk Contribution Chart -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Explainable risk contribution</h2>
+                <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">Log-odds delta</span>
+              </header>
+
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">3 prior fraud reports</span>
+                    <span class="font-mono text-mono-sm text-critical-deep tabular-nums" data-design-text-token="mono-sm">+7.15</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-surface-container overflow-hidden">
+                    <div class="h-full bg-critical-deep rounded-full" style="width: 100%;"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">31 unrelated payers in 24h</span>
+                    <span class="font-mono text-mono-sm text-critical-deep tabular-nums" data-design-text-token="mono-sm">+3.72</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-surface-container overflow-hidden">
+                    <div class="h-full bg-critical-red rounded-full" style="width: 52%;"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">53x usual amount</span>
+                    <span class="font-mono text-mono-sm text-warning-deep tabular-nums" data-design-text-token="mono-sm">+2.55</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-surface-container overflow-hidden">
+                    <div class="h-full bg-warning-amber rounded-full" style="width: 36%;"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Authority impersonation wording</span>
+                    <span class="font-mono text-mono-sm text-warning-deep tabular-nums" data-design-text-token="mono-sm">+1.82</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-surface-container overflow-hidden">
+                    <div class="h-full bg-warning-amber rounded-full" style="width: 26%;"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Account only two days old</span>
+                    <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">+1.76</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-surface-container overflow-hidden">
+                    <div class="h-full bg-primary-muted rounded-full" style="width: 25%;"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">First-time beneficiary</span>
+                    <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">+1.37</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-surface-container overflow-hidden">
+                    <div class="h-full bg-primary-muted rounded-full" style="width: 19%;"></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- RIGHT COLUMN: Intelligence, Signals, Policy & Analyst Actions (4 cols) -->
+          <section aria-label="Intelligence and analyst actions" class="lg:col-span-4 flex flex-col gap-gutter-md">
+            <!-- Beneficiary Intelligence -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Beneficiary intelligence</h2>
+                <span class="font-mono text-mono-sm text-critical-deep tabular-nums" data-design-text-token="mono-sm">Trust 11/100</span>
+              </header>
+              <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+                <div class="p-gutter-sm rounded bg-surface-container-low">
+                  <span class="font-label text-label-sm text-on-surface-muted block" data-design-text-token="label-sm">Mule-likeness</span>
+                  <span class="font-mono text-mono-md text-critical-deep tabular-nums" data-design-text-token="mono-md">53%</span>
+                </div>
+                <div class="p-gutter-sm rounded bg-surface-container-low">
+                  <span class="font-label text-label-sm text-on-surface-muted block" data-design-text-token="label-sm">Account age</span>
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">2 days</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Playbook Match & Conversation Signals -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">PLAYBOOK MATCH</span>
+                  <span class="font-mono text-mono-sm text-critical-deep" data-design-text-token="mono-sm">96% match</span>
+                </div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Digital arrest / authority impersonation</p>
+              </div>
+
+              <div class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">ADAPTIVE CONVERSATION SIGNAL</span>
+                <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">
+                  &#34;Yes, someone is on the call&#34; — Customer confirmed live phone pressure during Q1/5.
+                </p>
+              </div>
+            </article>
+
+            <!-- Policy Decision & Analyst Actions -->
+            <article data-component-id="card-intelligence" data-component-type="card" data-component-variant="filled" class="bg-primary text-on-primary border border-nav-border rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-on-primary" data-design-text-token="title-md">Deterministic policy</h2>
+                <span class="font-mono text-mono-sm text-electric-teal" data-design-text-token="mono-sm">Specialists advise · Policy decides</span>
+              </header>
+              <p class="font-body text-body-sm text-on-nav-muted" data-design-text-token="body-sm">
+                Score 100/100 exceeds ≥75% block threshold. Analyst review confirms block or records simulated override.
+              </p>
+              <div class="flex flex-col gap-gutter-sm">
+                <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="w-full py-gutter-sm px-gutter-md rounded bg-critical-deep text-on-critical-deep font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span data-design-text-token="label-md">Confirm block &amp; notify</span>
+                </button>
+                <div class="grid grid-cols-2 gap-gutter-sm">
+                  <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="py-gutter-sm px-gutter-sm rounded bg-primary-soft text-on-nav border border-nav-border font-label text-label-sm hover:bg-nav-surface-active transition-colors duration-state-change">
+                    <span data-design-text-token="label-sm">Release w/ confirm</span>
+                  </button>
+                  <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="py-gutter-sm px-gutter-sm rounded bg-primary-soft text-on-nav border border-nav-border font-label text-label-sm hover:bg-nav-surface-active transition-colors duration-state-change">
+                    <span data-design-text-token="label-sm">Cancel hold</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </section>
+        </div>
+
+        <!-- Bottom Section: Trust Council Findings & Investigation / Audit Timeline -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Trust Council 6-Specialist Findings -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-7 bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Trust Council specialist findings</h2>
+              <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">6 / 6 stages complete</span>
+            </header>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">1. Risk Analyst</span>
+                  <span class="font-mono text-mono-sm text-critical-deep" data-design-text-token="mono-sm">100/100</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">6 explainable features sum to +18.37 log-odds.</p>
+              </div>
+              <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">2. Graph Analyst</span>
+                  <span class="font-mono text-mono-sm text-critical-deep" data-design-text-token="mono-sm">53% mule</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">31 unrelated payers in 24h on 2-day-old VPA.</p>
+              </div>
+              <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">3. Pattern Analyst</span>
+                  <span class="font-mono text-mono-sm text-critical-deep" data-design-text-token="mono-sm">96% match</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Matches Digital Arrest / RBI Safe Custody script.</p>
+              </div>
+              <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">4. Conversation Agent</span>
+                  <span class="font-mono text-mono-sm text-warning-deep" data-design-text-token="mono-sm">Coercion</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Customer confirmed active phone call pressure.</p>
+              </div>
+              <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">5. Guardian</span>
+                  <span class="font-mono text-mono-sm text-teal-deep" data-design-text-token="mono-sm">Verified</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">No PIN/OTP requested; calm Hindi/English tone.</p>
+              </div>
+              <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">6. Case Analyst</span>
+                  <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">Sealed</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Evidence bundle hashed and queued for review.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Investigation Timeline & Evidence Audit Events -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-5 bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Evidence &amp; audit timeline</h2>
+              <span class="font-mono text-mono-sm text-teal-deep" data-design-text-token="mono-sm">SHA-256 verified</span>
+            </header>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-md pb-gutter-sm border-b border-outline-variant">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">04 · CASE_QUEUED_FOR_ANALYST</span>
+                  <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Policy verdict: BLOCK (100/100) · Hash 9f8a...4c12</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums shrink-0" data-design-text-token="mono-sm">10:09:14</span>
+              </div>
+
+              <div class="flex items-start justify-between gap-gutter-md pb-gutter-sm border-b border-outline-variant">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">03 · ADAPTIVE_CHECK_COERCION_FLAG</span>
+                  <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Q1/5 live call confirmed · Hash 5e19...8a2b</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums shrink-0" data-design-text-token="mono-sm">10:09:08</span>
+              </div>
+
+              <div class="flex items-start justify-between gap-gutter-md pb-gutter-sm border-b border-outline-variant">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">02 · GRAPH_VELOCITY_ALERT</span>
+                  <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">31 payers / 24h · 3 reports · Hash 2c04...d71e</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums shrink-0" data-design-text-token="mono-sm">10:08:52</span>
+              </div>
+
+              <div class="flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">01 · PRE_PAYMENT_INTENT_CAPTURED</span>
+                  <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">₹48,000 to rbi.safe.acct9@okaxis · Hash 1a9b...00f3</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums shrink-0" data-design-text-token="mono-sm">10:08:51</span>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

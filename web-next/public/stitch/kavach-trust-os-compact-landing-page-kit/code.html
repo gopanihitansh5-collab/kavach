@@ -1,0 +1,204 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavach Trust OS — Compact Landing Page Kit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#101B2B',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#1E2D44',
+        'primary-muted': '#3D4759',
+        'electric-teal': '#18B6A4',
+        'teal-deep': '#006B5F',
+        'on-teal-deep': '#FFFFFF',
+        'teal-tint': '#E6F7F5',
+        'on-teal-tint': '#003731',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#101B2B',
+        'on-surface-muted': '#545F72',
+        'surface-container-low': '#F4F5F8',
+        'surface-container': '#ECEEF2',
+        'surface-container-high': '#E1E2E9',
+        'outline': '#8F9193',
+        'outline-variant': '#D9DCE3',
+        'critical-red': '#DC525B',
+        'critical-deep': '#B4232E',
+        'on-critical-deep': '#FFFFFF',
+        'critical-tint': '#FEECEF',
+        'on-critical-tint': '#690005',
+        'warning-amber': '#E5A33B',
+        'warning-deep': '#804C00',
+        'on-warning-deep': '#FFFFFF',
+        'warning-tint': '#FFF4E0',
+        'on-warning-tint': '#3F2D14',
+        'nav-surface': '#101B2B',
+        'nav-surface-hover': '#1A293F',
+        'nav-surface-active': '#22344F',
+        'on-nav': '#E8EDF5',
+        'on-nav-muted': '#94A3B8',
+        'nav-border': '#1E2E45',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased p-gutter-xl">
+  <div class="max-w-[1152px] mx-auto flex flex-col gap-gutter-lg">
+    <!-- 1. Compact Hero Block -->
+    <section class="bg-nav-surface text-on-nav rounded-lg p-gutter-xl border border-nav-border grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+      <div class="lg:col-span-8 flex flex-col gap-gutter-sm">
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-nav-surface-active text-electric-teal font-mono text-mono-sm w-fit border border-nav-border">
+          KAVACH TRUST OS · PRE-PAYMENT UPI INTELLIGENCE
+        </span>
+        <h1 class="font-display text-display-lg-mobile text-on-nav">Every UPI payment checked before money leaves your account.</h1>
+        <p class="font-body text-body-md text-on-nav-muted">
+          Explainable risk scoring, bilingual voice coercion checks, a six-specialist Trust Council, and SHA-256 audit evidence—built for everyday customers and Trust Operations teams.
+        </p>
+        <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+          <button type="button" class="min-h-10 px-gutter-lg rounded bg-electric-teal text-primary font-label text-label-md">Try Customer Demo</button>
+          <button type="button" class="min-h-10 px-gutter-lg rounded bg-nav-surface-active text-on-nav border border-nav-border font-label text-label-md">Open Trust Ops</button>
+          <span class="font-mono text-mono-sm text-on-nav-muted">Synthetic Demo · No real money moves</span>
+        </div>
+      </div>
+      <div class="lg:col-span-4 bg-nav-surface-active border border-nav-border rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+        <span class="font-mono text-mono-sm text-electric-teal">LIVE INTERCEPT EXAMPLE</span>
+        <div class="flex justify-between items-baseline">
+          <span class="font-title text-title-md text-on-nav">Safe Custody Account</span>
+          <span class="font-headline text-headline-md text-on-nav tabular-nums">₹48,000</span>
+        </div>
+        <p class="font-body text-body-sm text-on-nav-muted text-balance">Risk 100/100 · 31 payers/24h · Blocked before UPI PIN.</p>
+      </div>
+    </section>
+
+    <!-- 2. Three Surfaces + 3-Step Flow -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md">
+      <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+        <span class="font-mono text-mono-sm text-teal-deep">01 · CUSTOMER</span>
+        <h2 class="font-title text-title-md text-on-surface">Simple, Reassuring Safety</h2>
+        <p class="font-body text-body-sm text-on-surface-muted">Mobile-first UPI check for Kamla Devi in हिंदी / English. Never requests OTP or PIN.</p>
+      </article>
+      <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+        <span class="font-mono text-mono-sm text-teal-deep">02 · TRUST OPS</span>
+        <h2 class="font-title text-title-md text-on-surface">Enterprise Investigation</h2>
+        <p class="font-body text-body-sm text-on-surface-muted">Case desk, mule-ring graph, Trust Council trace, Ask Kavach copilot, and SHA-256 audit.</p>
+      </article>
+      <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+        <span class="font-mono text-mono-sm text-teal-deep">03 · JUDGE &amp; PROOF</span>
+        <h2 class="font-title text-title-md text-on-surface">Transparent Verification</h2>
+        <p class="font-body text-body-sm text-on-surface-muted">173 pytest checks, 150/150 synthetic scenarios, 0.923 synthetic AUC, and live health.</p>
+      </article>
+    </div>
+
+    <!-- 3. Policy Strip & Compact Interactive FAQ -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+      <section class="lg:col-span-5 bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-on-surface">Deterministic Policy</h2>
+        <div class="flex justify-between p-gutter-sm rounded bg-teal-tint text-on-teal-tint font-body text-body-sm">
+          <span>Release</span><span class="font-mono">&lt; 30%</span>
+        </div>
+        <div class="flex justify-between p-gutter-sm rounded bg-warning-tint text-on-warning-tint font-body text-body-sm">
+          <span>Cooling-Off Hold</span><span class="font-mono">30–74% · 60 min</span>
+        </div>
+        <div class="flex justify-between p-gutter-sm rounded bg-critical-tint text-on-critical-tint font-body text-body-sm">
+          <span>Pre-PIN Block</span><span class="font-mono">≥ 75%</span>
+        </div>
+      </section>
+
+      <section class="lg:col-span-7 bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-on-surface">Compact Landing FAQ</h2>
+        <button type="button" class="faq-btn w-full text-left p-gutter-sm rounded bg-surface-container-low border border-outline-variant font-title text-title-md text-on-surface flex justify-between items-center">
+          <span>Does Kavach ever ask for my UPI PIN or OTP?</span>
+          <span class="material-symbols-outlined text-[18px]">expand_more</span>
+        </button>
+        <div class="faq-ans px-gutter-sm py-gutter-xs font-body text-body-sm text-on-surface-muted">
+          Never. Kavach evaluates risk before the UPI PIN screen and never collects PINs, OTPs, or banking passwords.
+        </div>
+        <button type="button" class="faq-btn w-full text-left p-gutter-sm rounded bg-surface-container-low border border-outline-variant font-title text-title-md text-on-surface flex justify-between items-center">
+          <span>How does the 60-minute hold protect customers?</span>
+          <span class="material-symbols-outlined text-[18px]">expand_more</span>
+        </button>
+        <div class="faq-ans hidden px-gutter-sm py-gutter-xs font-body text-body-sm text-on-surface-muted">
+          Medium-risk transfers (30–74%) pause for 60 minutes so the user can call a family member or saved number to verify.
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.faq-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var ans = btn.nextElementSibling;
+          if (ans) ans.classList.toggle('hidden');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -193,19 +193,71 @@ def _as_bool(value: Any) -> bool | None:
     return None
 
 
-def merge_signals(keyword: dict[str, bool], llm_signals: dict[str, Any] | None, topic: str) -> dict[str, bool | None]:
-    """Keyword wins when it is certain; an LLM 'false' only counts for the asked topic."""
+# --------------------------------------------------------------------------- LLM grounding
+# The keyword extractor is the floor.  A live LLM can add a signal only when the
+# answer actually contains evidence for it, or when the user gave an explicit
+# yes/no answer to the topic that was asked.  This prevents a known failure mode:
+# a neutral reply ("Theek hai") being over-read as "on a call" or "new payee",
+# which would turn a genuine hold into a false block.  The LLM keeps its useful
+# roles: payment purpose, question phrasing, briefs and copilot.
+_NEUTRAL = re.compile(
+    r"^\s*(?:theek|thik|ok(?:ay)?|hmm+|achha|accha|fine|sure|got\s+it|ji|haan\s+ji|"
+    r"अच्छा|ठीक|हाँ\s*जी|जी|हम्म+|ओके)[\s.!।,]*$",
+    re.I,
+)
+_EXPLICIT_NEG = re.compile(
+    r"\b(?:no|nope|nah|not|never|don'?t|doesn'?t|didn'?t|isn'?t|no\s+one|none|nothing|nahi|nahin|na)\b|नहीं|नही|मत|ना",
+    re.I,
+)
+_EXPLICIT_POS = re.compile(
+    r"\b(?:yes|yeah|yep|yup|correct|true|sure|definitely|haan|han|bilkul|of\s+course)\b|हाँ|हां|जी\s*हाँ|बिलकुल|सही",
+    re.I,
+)
+
+
+def _llm_true_grounded(name: str, text: str, keyword: dict[str, bool]) -> bool:
+    """A true from the LLM is accepted only with lexical/semantic support in the answer."""
+    if keyword.get(name) is True:
+        return True
+    pattern = _KW.get(name)
+    if pattern is not None and pattern.search(text or ""):
+        return True
+    # "I have never paid before" is a negative history claim, not a positive signal.
+    return False
+
+
+def _llm_false_grounded(name: str, text: str, topic: str, keyword: dict[str, bool]) -> bool:
+    """A false from the LLM counts only for the asked yes/no topic and only with explicit negation."""
+    if name != TOPIC_SIGNAL.get(topic):
+        return False
+    if keyword.get(name) is False:
+        return True
+    return bool(_EXPLICIT_NEG.search(text or ""))
+
+
+def merge_signals(keyword: dict[str, bool], llm_signals: dict[str, Any] | None, topic: str, text: str = "") -> dict[str, bool | None]:
+    """Merge keyword + LLM evidence without letting the LLM invent signals.
+
+    Rules:
+    * explicit keyword evidence wins;
+    * LLM true is accepted only if grounded in the answer text (or the keyword set it);
+    * LLM false is accepted only for the asked yes/no topic with an explicit negation;
+    * a purely neutral acknowledgement contributes no signal at all.
+    """
     llm_signals = llm_signals or {}
-    topic_signal = TOPIC_SIGNAL.get(topic)
+    text = text or ""
+    neutral = bool(_NEUTRAL.match(text.strip()))
     merged: dict[str, bool | None] = {}
     for name in SIGNAL_ORDER:
         a = keyword.get(name)
-        b = _as_bool(llm_signals.get(name))
-        if a is True or b is True:
+        b = None if neutral else _as_bool(llm_signals.get(name))
+        if a is True:
             merged[name] = True
-        elif name == topic_signal and b is False:
-            merged[name] = False
+        elif b is True and _llm_true_grounded(name, text, keyword):
+            merged[name] = True
         elif a is False:
+            merged[name] = False
+        elif b is False and _llm_false_grounded(name, text, topic, keyword):
             merged[name] = False
         else:
             merged[name] = None
@@ -392,7 +444,7 @@ class CheckAgent:
         topic = check.asked[-1] if check.asked else "on_call"
         keyword, purpose = keyword_signals(text, topic)
         llm_signals, extraction_meta = await self._extract(check, text, topic)
-        merged = merge_signals(keyword, llm_signals, topic)
+        merged = merge_signals(keyword, llm_signals, topic, text)
         updates = self._update(check, merged)
         if purpose and not check.purpose:
             check.purpose = purpose

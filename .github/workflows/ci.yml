@@ -157,8 +157,8 @@ jobs:
           pip install -r requirements.txt
           mkdir -p "$RUNNER_TEMP/kavach-e2e"
 
-      - name: Install playwright-core under .qa
-        run: npm install --prefix .qa --no-audit --no-fund
+      - name: Install playwright-core (root devDependency, locked)
+        run: npm ci --no-audit --no-fund
 
       - name: Run browser E2E
         run: node scripts/e2e_smoke.mjs

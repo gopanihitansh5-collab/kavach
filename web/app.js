@@ -112,7 +112,7 @@
 
   // ------------------------------------------------------------------ state
   const state = {
-    lang: "hi",
+    lang: "en",
     user: null,
     scenarios: [],
     pending: null,        // the payment request being made

@@ -35,7 +35,7 @@ USER: dict[str, Any] = {
     "name_hi": "कमला देवी",
     "age": 67,
     "city": "Nashik",
-    "lang": "hi",
+    "lang": "en",
     "trusted_contact": {"name": "Rohit (son)", "phone": "+91-98xxxx1234"},
 }
 
@@ -137,7 +137,7 @@ class AssessRequest(BaseModel):
 
 class StartRequest(BaseModel):
     payment_id: str
-    lang: str = "hi"
+    lang: str = "en"
 
 
 class AnswerRequest(BaseModel):

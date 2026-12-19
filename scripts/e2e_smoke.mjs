@@ -304,11 +304,15 @@ async function main() {
     const executable = chromePath();
     if (!executable) throw new Error("No Chrome/Chromium executable found; set KAVACH_CHROME_PATH or pass --chrome <path>");
     let chromium;
-    try {
-      ({ chromium } = require(path.join(QA_DIR, "node_modules", "playwright-core")));
-    } catch (error) {
-      throw new Error("playwright-core is not installed under .qa/ — run: npm install --prefix .qa (" + error.message + ")");
+    const playwrightCandidates = [
+      path.join(QA_DIR, "node_modules", "playwright-core"),
+      path.join(ROOT, "node_modules", "playwright-core"),
+    ];
+    const playwrightPath = playwrightCandidates.find((candidate) => existsSync(candidate));
+    if (!playwrightPath) {
+      throw new Error("playwright-core is not installed — run: npm ci (at the repo root, or npm install --prefix .qa locally)");
     }
+    ({ chromium } = require(playwrightPath));
     console.log("Chrome: " + executable + "  ·  viewport " + VIEWPORT.width + "x" + VIEWPORT.height + (HEADED ? "  ·  headed" : "  ·  headless"));
     browser = await chromium.launch({
       executablePath: executable,

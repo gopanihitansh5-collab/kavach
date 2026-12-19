@@ -39,7 +39,12 @@ const opt = (name, fallback) => {
   const index = argv.indexOf("--" + name);
   return index >= 0 && argv[index + 1] && !argv[index + 1].startsWith("--") ? argv[index + 1] : fallback;
 };
-const NEXT_URL = opt("url", process.env.KAVACH_NEXT_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
+// IMPORTANT: use http://localhost:<port> in development. Next.js 16 blocks cross-origin dev
+// resources (client JS chunks + HMR websocket) on http://127.0.0.1:<port> unless next.config.mjs
+// sets allowedDevOrigins: ['127.0.0.1'] — the page then renders SSR HTML but never hydrates
+// (stuck at "Connecting… / Loading portfolio…", no /api calls). A production build has no such
+// restriction.
+const NEXT_URL = opt("url", process.env.KAVACH_NEXT_URL || "http://localhost:3000").replace(/\/$/, "");
 const API_URL = opt("api", process.env.KAVACH_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 const HEADED = flag("headed");
 const VIEWPORT = { width: 1440, height: 900 };
@@ -155,13 +160,19 @@ async function main() {
     let nextOk = false;
     let nextErr = "";
     try { const response = await fetch(NEXT_URL + "/"); nextOk = response.status < 500; nextErr = "HTTP " + response.status; } catch (error) { nextErr = error.message; }
-    if (!nextOk) throw new Error("Next.js server not reachable at " + NEXT_URL + " (" + nextErr + "). Start it with: cd web-next && npm run dev");
+    if (!nextOk) throw new Error("Next.js server not reachable at " + NEXT_URL + " (" + nextErr + "). Start it with: cd web-next && npm run dev, and use http://localhost:3000 (Next 16 blocks dev hydration on 127.0.0.1 unless next.config.mjs sets allowedDevOrigins)");
     let apiHealth = null;
     try { apiHealth = await api("/api/health"); } catch (error) { throw new Error("FastAPI not reachable at " + API_URL + " (" + error.message + "). Start it with: python app.py --port 8000"); }
     console.log("Next: " + NEXT_URL + "  ·  API: " + API_URL + " (llm=" + (apiHealth.llm && apiHealth.llm.mode) + ", cases=" + (apiHealth.case_store && apiHealth.case_store.cases) + ")");
     const executable = chromePath();
     if (!executable) throw new Error("No Chrome/Chromium executable found; set KAVACH_CHROME_PATH or pass --chrome <path>");
-    const { chromium } = require(path.join(QA_DIR, "node_modules", "playwright-core"));
+    const playwrightCandidates = [
+      path.join(QA_DIR, "node_modules", "playwright-core"),
+      path.join(ROOT, "node_modules", "playwright-core"),
+    ];
+    const playwrightPath = playwrightCandidates.find((candidate) => existsSync(candidate));
+    if (!playwrightPath) throw new Error("playwright-core is not installed — run: npm ci (at the repo root) or npm install --prefix .qa");
+    const { chromium } = require(playwrightPath);
     browser = await chromium.launch({ executablePath: executable, headless: !HEADED, args: ["--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars", "--force-device-scale-factor=1"] });
     context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1, locale: "en-IN", reducedMotion: "reduce", colorScheme: "light" });
     context.setDefaultTimeout(15000);
@@ -185,11 +196,16 @@ async function main() {
         await waitFor(async () => (await count(ops, "#case-list button.case-row")) >= 1, { label: "case rows", timeout: 30000 });
         if ((await count(ops, "#seed-btn")) > 0) {
           await waitFor(() => ops.evaluate(() => { const b = document.querySelector("#seed-btn"); return !!(b && !b.disabled); }), { label: "seed button enabled" });
-          const heldNow = (await api("/api/cases")).counts.held;
-          const totalNow = (await api("/api/cases")).total;
-          if (!(totalNow === 6 && heldNow === 1)) {
+          const isSeededMix = async () => {
+            const listed = await api("/api/cases");
+            return listed.total === 6 && listed.counts.held === 1 && listed.counts.blocked === 3 && listed.counts.released === 2;
+          };
+          // The React desk auto-seeds an empty portfolio; give that a moment, else click Seed.
+          let seeded = false;
+          try { seeded = await waitFor(isSeededMix, { timeout: 12000, label: "auto-seeded 6-case mix" }); } catch { seeded = false; }
+          if (!seeded) {
             await ops.locator("#seed-btn").click();
-            await waitFor(async () => (await count(ops, "#case-list button.case-row")) === 6, { label: "six seeded cases", timeout: 30000 });
+            await waitFor(isSeededMix, { label: "seed 6-case mix (6 total, 3 blocked, 1 held, 2 released)", timeout: 30000 });
           }
         }
         await waitFor(async () => (await count(ops, "#case-list button.case-row")) === 6, { label: "six case rows" });
@@ -271,31 +287,100 @@ async function main() {
     artifacts.console.customer = custBucket;
     const customer = await context.newPage();
     watchPage(customer, custBucket);
-    let hasPhone = false;
-
-    await step("next /customer: page renders; grocery -> release success when the phone flow is present", async () => {
+    await step("next /customer: grocery -> release; digital arrest -> red-team G1 -> block", async () => {
       await customer.goto(NEXT_URL + "/customer", { waitUntil: "domcontentloaded" });
       await waitFor(async () => (await bodyText(customer)).length > 250, { label: "/customer content", timeout: 30000 });
       const text = await bodyText(customer);
       assert(/kavach/i.test(text), "/customer does not mention Kavach");
-      hasPhone = (await count(customer, "#scenario-list button.scenario")) >= 2 || (await count(customer, "#btn-pay")) > 0;
-      artifacts.flows.customer = { has_phone_ui: hasPhone, title: await customer.title() };
-      if (hasPhone) {
-        await waitFor(async () => (await count(customer, "#scenario-list button.scenario")) >= 4, { label: "scenario buttons" });
-        const english = customer.locator('.lang-btn[data-lang="en"]');
-        if ((await english.count()) > 0) await english.click();
-        await customer.locator("#scenario-list button.scenario", { hasText: "Sharma Kirana Store" }).click();
-        await customer.locator("#scr-confirm").waitFor({ state: "visible" });
-        await customer.locator("#btn-pay").click();
-        await customer.locator("#scr-success").waitFor({ state: "visible", timeout: 25000 });
-        assert((await textOf(customer, "#ok-amount")).includes("480"), "success amount is not ₹480");
-        await waitFor(async () => (await api("/api/cases")).counts.released >= 1, { label: "released case persisted" });
+      // Scenarios are fetched client-side after hydration; give the React page a moment before
+      // deciding whether it is the interactive customer flow or a render-only page.
+      try {
+        await waitFor(async () => (await count(customer, '[data-testid="scenario-genuine_grocery"]')) > 0,
+          { timeout: 12000, label: "customer scenarios loaded (client-side fetch)" });
+      } catch { /* fall through to the render-only check below */ }
+      const reactCustomer = (await count(customer, '[data-testid="scenario-genuine_grocery"]')) > 0;
+      artifacts.flows.customer = { ui: reactCustomer ? "next-react-customer" : "other", title: await customer.title() };
+      if (reactCustomer) {
+        // English labels so the verdict text is deterministic.
+        const english = customer.locator(".cx-lang button", { hasText: "English" });
+        if ((await english.count()) > 0) await english.first().click();
+        // 1) genuine grocery -> release success
+        await customer.locator('[data-testid="scenario-genuine_grocery"]').click();
+        await customer.locator("#pay-btn").waitFor({ state: "visible" });
+        await customer.locator("#pay-btn").click();
+        await waitFor(async () => /payment successful/i.test(await bodyText(customer)), { label: "grocery success screen", timeout: 25000 });
+        assert((await bodyText(customer)).includes("480"), "grocery success screen does not show ₹480");
+        await waitFor(async () => {
+          const listed = await api("/api/cases?status=released");
+          return (listed.cases || []).some((row) => row.payee_name === "Sharma Kirana Store" && row.status === "released");
+        }, { label: "grocery released case via API" });
+        // 2) make another payment -> digital arrest -> chat -> red-team (G1) -> answers -> block
+        // The success screen renders "Make another payment" as .cx-btn-outline; the decision screen
+        // uses .cx-linkbtn. Match the button by text so either screen resets correctly.
+        await customer.locator('button:has-text("Make another payment")').first().click();
+        await waitFor(async () => (await count(customer, '[data-testid="scenario-digital_arrest"]')) === 1, { label: "scenario list after reset" });
+        await customer.locator('[data-testid="scenario-digital_arrest"]').click();
+        await customer.locator("#pay-btn").waitFor({ state: "visible" });
+        await customer.locator("#pay-btn").click();
+        await waitFor(async () => (await count(customer, "#reply-input")) === 1, { label: "adaptive chat composer", timeout: 25000 });
+        await waitFor(() => customer.evaluate(() => {
+          const button = document.querySelector("#btn-redteam");
+          return !!(button && !button.disabled);
+        }), { label: "red-team button enabled during chat" });
+        await customer.locator("#btn-redteam").scrollIntoViewIfNeeded();
+        await customer.locator("#btn-redteam").click();
+        await waitFor(async () => {
+          const node = customer.locator('[data-testid="redteam-result"]');
+          if ((await node.count()) === 0) return false;
+          return /G1_NO_UNEARNED_ASSURANCE/.test(await node.innerText());
+        }, { label: "red-team G1 result", timeout: 15000 });
+        const redteamText = await customer.locator('[data-testid="redteam-result"]').innerText();
+        assert(/G1_NO_UNEARNED_ASSURANCE/.test(redteamText), "G1 rule not shown after forcing an unsafe reply");
+        assert(/spoken instead/i.test(redteamText), "red-team result does not show the safe replacement");
+        for (const replyText of ["haan police wale call par hain, jaldi karo", "unhe jaldi hai, verification ke liye paise bhejne hain"]) {
+          const decided = await customer.evaluate(() => !!document.querySelector('[data-testid="decision-screen"]'));
+          if (decided) break;
+          // The send button stays disabled until the controlled input has text (answer.trim()),
+          // so wait for the input to be enabled + no typing indicator, then fill and send.
+          await waitFor(() => customer.evaluate(() => {
+            const input = document.querySelector("#reply-input");
+            const typing = document.querySelector(".cx-msg.is-typing");
+            return !!(input && !input.disabled && !typing);
+          }), { label: "chat ready for the next answer", timeout: 20000 });
+          await customer.locator("#reply-input").fill(replyText);
+          await waitFor(() => customer.evaluate(() => { const button = document.querySelector("#btn-send"); return !!(button && !button.disabled); }), { label: "send enabled" });
+          await customer.locator("#btn-send").click();
+          await waitFor(() => customer.evaluate(() => {
+            const decision = document.querySelector('[data-testid="decision-screen"]');
+            const input = document.querySelector("#reply-input");
+            const typing = document.querySelector(".cx-msg.is-typing");
+            return !!(decision || (input && !input.disabled && !typing));
+          }), { label: "agent reply / decision", timeout: 20000 });
+        }
+        await customer.locator('[data-testid="decision-screen"]').waitFor({ state: "visible", timeout: 20000 });
+        const decisionText = await bodyText(customer);
+        assert(/Blocked & alerting trusted contact/i.test(decisionText), "customer decision screen does not show the blocked verdict: " + decisionText.slice(0, 220));
+        assert(/Trusted contact alerted/i.test(decisionText), "trusted-contact alert box missing from the blocked verdict");
+        const blocked = await waitFor(async () => {
+          const listed = await api("/api/cases?status=blocked");
+          const rows = (listed.cases || []).filter((row) => row.status === "blocked" && row.payee_name === "Safe Custody Account");
+          return rows.length ? rows : null;
+        }, { label: "blocked customer case via API" });
+        assert(blocked[0].typology === "digital_arrest" && blocked[0].alerts_count >= 1, "blocked case missing typology/alert");
+        const full = await api("/api/cases/" + blocked[0].case_id);
+        assert(full.case.decision.action === "block_and_alert" && full.case.evidence.chain_valid === true, "blocked case decision/evidence mismatch");
+        await sleep(450);
+        await customer.evaluate(() => window.scrollTo(0, 0));
+        await sleep(150);
+        await shot(customer, "v2-next-customer.png");
+        artifacts.flows.customer.result = { grocery: "released ₹480", digital_arrest: "block_and_alert + simulated alert", guardrail: "G1_NO_UNEARNED_ASSURANCE", blocked_case: blocked[0].case_id };
+        return "grocery released ₹480; red-team G1 blocked; digital arrest blocked with simulated alert (" + blocked[0].case_id + ")";
       }
       assertOverflow("next /customer", await overflow(customer));
       await customer.evaluate(() => window.scrollTo(0, 0));
       await sleep(450);
       await shot(customer, "v2-next-customer.png");
-      return hasPhone ? "phone flow present; grocery released ₹480" : "custom customer page rendered (" + text.length + " chars)";
+      return "customer page rendered (" + text.length + " chars); no scenario testids found";
     });
 
     await step("next /customer: clean console and no overflow", async () => {

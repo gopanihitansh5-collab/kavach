@@ -53,7 +53,7 @@ registry = VoiceRegistry()
 
 
 class CreateSession(BaseModel):
-    lang: Literal["hi", "en"] = "hi"
+    lang: Literal["hi", "en"] = "en"
     scenario: str = "digital_arrest"
 
     @model_validator(mode="after")

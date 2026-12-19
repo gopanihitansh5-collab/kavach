@@ -14,7 +14,7 @@
   };
 
   const state = {
-    lang: "hi",
+    lang: "en",
     scenario: "digital_arrest",
     sessionId: null,
     done: false,
@@ -309,7 +309,7 @@
   // ------------------------------------------------------------------ wire up
   function init() {
     renderScenarios();
-    let stored = "hi";
+    let stored = "en";
     try { stored = sessionStorage.getItem("kavach-voice-lang") || "hi"; } catch (e) {}
     setLang(stored);
     $("#btn-start").addEventListener("click", start);

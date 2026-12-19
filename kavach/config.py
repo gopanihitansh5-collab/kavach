@@ -52,6 +52,19 @@ class Settings:
     max_turns: int = field(default_factory=lambda: int(os.getenv("KAVACH_MAX_TURNS", "4")))
 
     audit_db: Path = field(default_factory=lambda: Path(os.getenv("KAVACH_AUDIT_DB", str(ROOT / "data" / "audit.db"))))
+    cases_db: Path = field(
+        default_factory=lambda: Path(
+            os.getenv(
+                "KAVACH_CASES_DB",
+                str(Path(os.getenv("KAVACH_AUDIT_DB", str(ROOT / "data" / "audit.db"))).parent / "cases.db"),
+            )
+        )
+    )
+
+    # Enterprise controls (off / permissive by default for the local demo).
+    operator_key: str = field(default_factory=lambda: os.getenv("KAVACH_OPERATOR_KEY", "").strip())
+    rate_limit_per_min: int = field(default_factory=lambda: int(os.getenv("KAVACH_RATE_LIMIT_PER_MIN", "240") or 0))
+    app_version: str = "2.0.0"
 
 
 settings = Settings()

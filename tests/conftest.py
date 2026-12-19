@@ -26,6 +26,12 @@ else:
     os.environ["KAVACH_OFFLINE"] = "1"
 _AUDIT_DIR = tempfile.mkdtemp(prefix="kavach-tests-")
 os.environ["KAVACH_AUDIT_DB"] = os.path.join(_AUDIT_DIR, "audit.db")
+# V2: the persistent case store gets its own throw-away temp path too, so the suite
+# never touches the repository's data/ directory. Operator-key auth and rate limiting
+# are exercised in dedicated subprocess tests with explicit env vars, never here.
+os.environ["KAVACH_CASES_DB"] = os.path.join(_AUDIT_DIR, "cases.db")
+os.environ["KAVACH_OPERATOR_KEY"] = ""
+os.environ["KAVACH_RATE_LIMIT_PER_MIN"] = "0"
 os.environ.setdefault("KAVACH_LLM_TIMEOUT_S", "2")
 
 import pytest  # noqa: E402  (after the environment is pinned)
@@ -95,6 +101,19 @@ def tmp_audit(tmp_path):
     from kavach.audit import AuditLog
 
     return AuditLog(tmp_path / "audit.db")
+
+
+@pytest.fixture
+def client():
+    """In-process TestClient with a clean demo state before and after every V2 test."""
+    from fastapi.testclient import TestClient
+    from kavach.api import app
+
+    with TestClient(app) as test_client:
+        reset = test_client.post("/api/demo/reset")
+        assert reset.status_code == 200, reset.text
+        yield test_client
+        test_client.post("/api/demo/reset")
 
 
 @pytest.fixture

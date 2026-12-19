@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kavach · Trust Operations Center</title>
+  <meta name="description" content="Kavach Trust Operations Center — the enterprise fraud-ops cockpit for a pre-payment trust layer. Review cases, inspect the Trust Council trace, resolve holds and ask the analyst copilot.">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23e8a33d'/%3E%3Cpath d='M12 4.4 6.6 6.6v4.5c0 3.5 2.3 6.4 5.4 7.4 3.1-1 5.4-3.9 5.4-7.4V6.6L12 4.4Z' fill='none' stroke='%230d1f3c' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='m9.7 11.7 1.6 1.6 3.1-3.2' fill='none' stroke='%230d1f3c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="ops.css">
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to the case desk</a>
+
+  <!-- Icon sprite — referenced with <svg><use href="#i-name"/></svg> -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6 4.5 5.5v6c0 4.8 3.2 8.8 7.5 10.2 4.3-1.4 7.5-5.4 7.5-10.2v-6L12 2.6Z"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6 4.5 5.5v6c0 4.8 3.2 8.8 7.5 10.2 4.3-1.4 7.5-5.4 7.5-10.2v-6L12 2.6Z"/><path d="m8.6 11.9 2.3 2.3 4.5-4.6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.3 4.3L19 6.8"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6 2.9 19.4h18.2L12 3.6Z"/><path d="M12 9.4v4.2M12 16.5v.2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3 1.8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c.5 4.6 2.6 6.7 7.2 7.2-4.6.5-6.7 2.6-7.2 7.2-.5-4.6-2.6-6.7-7.2-7.2 4.6-.5 6.7-2.6 7.2-7.2Z"/><path d="M19 15.4c.2 1.9 1.1 2.8 3 3-1.9.2-2.8 1.1-3 3-.2-1.9-1.1-2.8-3-3 1.9-.2 2.8-1.1 3-3Z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1 1"/><path d="M13.8 10.2a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1-1"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5A8 8 0 0 0 6.2 6.2L4 8.5M4 4.5v4h4M4 12.5a8 8 0 0 0 13.8 5.3l2.2-2.3M20 19.5v-4h-4"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="7.5" width="15.6" height="11.5" rx="3.2"/><path d="M12 4v3.5M8.5 12.2v1.4M15.5 12.2v1.4M9.5 16h5M2.5 12v3M21.5 12v3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.2c.6-3.6 3.6-5.7 7.5-5.7s6.9 2.1 7.5 5.7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="10" rx="2.4"/><path d="M8.2 10.2V7.5a3.8 3.8 0 0 1 7.6 0v2.7M12 14.2v2.2"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4.2M5.5 4.8c3.8-2 7 1.7 12.8.2v8.6c-5.8 1.5-9-2.2-12.8-.2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4l1.6-2ZM10 20.5h4"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4v13H6v-17ZM14 3.5v4h4M9 11.5h6M9 15h6M9 18h4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+    <symbol id="i-graph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M7.5 15.5l3.2-4 3 2.2 4.8-6"/><circle cx="7.5" cy="15.5" r="1.1"/><circle cx="14.2" cy="11.5" r="1.1"/><circle cx="18.8" cy="7.4" r="1.1"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5h15v10.6H10L5.6 19.5l.4-3.4H4.5V5.5Z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.2" r="3.2"/><path d="M3 19.8c.5-3 2.8-4.8 6-4.8s5.5 1.8 6 4.8M16 5.4a3.1 3.1 0 0 1 0 5.9M17.8 15.4c2 .5 3.2 2 3.5 4.4"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8v16.4M7.5 20.2h9M5 7.4h14M5 7.4 2.6 13a3.2 3.2 0 0 0 4.8 0L5 7.4ZM19 7.4 16.6 13a3.2 3.2 0 0 0 4.8 0L19 7.4Z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 3.8 4.6 6c-.9 1 .3 4.2 2.9 7.1 2.7 2.9 5.7 4.6 7.2 4.1l2.3-1.6-2.4-3.1-1.8.8c-.8-.2-2.2-1.3-3.4-2.6-1.1-1.2-1.9-2.5-2-3.3l1.2-1.5-1.8-2.1Z"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-shield-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6 4.5 5.5v6c0 4.8 3.2 8.8 7.5 10.2 4.3-1.4 7.5-5.4 7.5-10.2v-6L12 2.6Z"/><path d="M12 8v4.4M12 15.6v.2"/></symbol>
+  </svg>
+
+  <!-- ============================== TOP BAR ============================== -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <a class="brand" href="/ops.html" aria-label="Kavach Trust Operations Center — operations desk home">
+          <span class="brand-mark" aria-hidden="true"><svg><use href="#i-shield-check"/></svg></span>
+          <span class="brand-text">
+            <span class="brand-kicker">Kavach <span class="brand-sep" aria-hidden="true">·</span> Pre-payment trust layer</span>
+            <span class="brand-title">Trust Operations Center</span>
+          </span>
+        </a>
+
+        <div class="topbar-right">
+          <div class="topbar-status">
+            <span class="health-pill is-loading" id="health-pill" role="status" aria-live="polite" title="Live provider status from /api/health">
+              <span class="health-dot" aria-hidden="true"></span>
+              <span class="health-text" id="health-text">Connecting…</span>
+              <span class="health-model" id="health-model" hidden></span>
+            </span>
+            <span class="refresh-meta" id="refresh-meta">
+              <span class="refresh-label">Last refresh</span>
+              <time id="last-refreshed" datetime="">—</time>
+            </span>
+            <span class="demo-badge" id="demo-badge" data-testid="demo-badge" hidden>
+              <svg aria-hidden="true"><use href="#i-check"/></svg><span>Demo portfolio loaded</span>
+            </span>
+          </div>
+          <div class="topbar-actions">
+            <a class="btn btn-ghost" href="/" id="customer-demo-link" title="Open the customer-facing Kavach demo">
+              <span>Customer demo</span><svg aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+            </a>
+            <button class="btn btn-ghost" id="reset-btn" data-testid="reset-btn" type="button" title="Clear the demo portfolio, audit chain and briefs">
+              <svg aria-hidden="true"><use href="#i-refresh"/></svg><span>Reset</span>
+            </button>
+            <button class="btn btn-gold" id="seed-btn" data-testid="seed-btn" type="button" title="Run the deterministic six-case demo portfolio">
+              <svg aria-hidden="true"><use href="#i-spark"/></svg><span>Seed demo portfolio</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-nav-row">
+        <nav class="topnav" aria-label="Operations sections">
+          <a class="topnav-link is-active" href="#workspace" data-nav="workspace" aria-current="true">Case desk</a>
+          <a class="topnav-link" href="#intelligence" data-nav="intelligence">Intelligence</a>
+          <a class="topnav-link" href="#playbooks" data-nav="playbooks">Playbooks</a>
+          <a class="topnav-link" href="#ask" data-nav="ask">Ask Kavach AI</a>
+        </nav>
+        <p class="topbar-note"><svg aria-hidden="true"><use href="#i-lock"/></svg><span>Demo environment · synthetic portfolio · no real money moves</span></p>
+      </div>
+    </div>
+  </header>
+
+  <main class="page" id="main">
+    <!-- Connection error banner (shown on API failure; never fake data) -->
+    <div class="conn-banner" id="connection-banner" role="alert" hidden>
+      <svg class="conn-icon" aria-hidden="true"><use href="#i-alert"/></svg>
+      <p class="conn-text" id="connection-text">Can't reach the Kavach API.</p>
+      <button class="btn btn-banner" id="retry-btn" data-testid="retry-btn" type="button">
+        <svg aria-hidden="true"><use href="#i-refresh"/></svg><span>Retry connection</span>
+      </button>
+    </div>
+
+    <!-- ============================== PORTFOLIO PULSE ============================== -->
+    <section class="pulse" id="pulse" aria-labelledby="pulse-title">
+      <div class="section-head">
+        <div class="section-head-main">
+          <div class="section-head-title">
+            <h2 class="section-title" id="pulse-title">Portfolio pulse</h2>
+            <span class="stamp">Demo portfolio</span>
+          </div>
+          <p class="section-note">A live read of this session's synthetic cases — not field accuracy or production volume.</p>
+        </div>
+        <p class="section-meta" id="pulse-meta">Loading portfolio…</p>
+      </div>
+
+      <div class="kpi-band" id="kpis" aria-label="Portfolio key performance indicators">
+        <article class="kpi" data-testid="kpi-payments_screened" data-kpi="payments_screened">
+          <div class="kpi-top"><span class="kpi-label">Payments screened</span><span class="kpi-index" aria-hidden="true">01</span></div>
+          <div class="kpi-value" id="kpi-payments_screened">—</div>
+          <p class="kpi-cap">Assessed by the risk graph and policy before any money moved.</p>
+        </article>
+        <article class="kpi" data-testid="kpi-value_protected" data-kpi="value_protected">
+          <div class="kpi-top"><span class="kpi-label">Value protected</span><span class="kpi-index" aria-hidden="true">02</span></div>
+          <div class="kpi-value kpi-value-ok" id="kpi-value_protected">—</div>
+          <p class="kpi-cap">Sum of blocked, cancelled-hold and reported cases — kept from release in this demo.</p>
+        </article>
+        <article class="kpi" data-testid="kpi-threats_detected" data-kpi="threats_detected">
+          <div class="kpi-top"><span class="kpi-label">Threats stopped</span><span class="kpi-index" aria-hidden="true">03</span></div>
+          <div class="kpi-value" id="kpi-threats_detected">—</div>
+          <p class="kpi-cap">Payments flagged by the risk model and held or blocked before release.</p>
+        </article>
+        <article class="kpi" data-testid="kpi-active_holds" data-kpi="active_holds">
+          <div class="kpi-top"><span class="kpi-label">Active holds</span><span class="kpi-index" aria-hidden="true">04</span></div>
+          <div class="kpi-value" id="kpi-active_holds">—</div>
+          <p class="kpi-cap" id="kpi-active-holds-cap">Cases on hold, waiting for an analyst decision.</p>
+        </article>
+        <article class="kpi" data-testid="kpi-avg_decision_ms" data-kpi="avg_decision_ms">
+          <div class="kpi-top"><span class="kpi-label">Avg decision time</span><span class="kpi-index" aria-hidden="true">05</span></div>
+          <div class="kpi-value" id="kpi-avg_decision_ms">—</div>
+          <p class="kpi-cap">Risk + policy latency, excluding optional LLM narrative calls.</p>
+        </article>
+        <article class="kpi" data-testid="kpi-guardrail_blocks" data-kpi="guardrail_blocks">
+          <div class="kpi-top"><span class="kpi-label">Guardrail blocks</span><span class="kpi-index" aria-hidden="true">06</span></div>
+          <div class="kpi-value" id="kpi-guardrail_blocks">—</div>
+          <p class="kpi-cap">Unsafe LLM lines withheld by the deterministic guardrail.</p>
+        </article>
+      </div>
+
+      <!-- How it works: the four layers at a glance -->
+      <div class="trust-path" role="group" aria-label="How Kavach works">
+        <div class="trust-path-head">
+          <p class="eyebrow is-gold">How it works</p>
+          <p class="trust-path-sub">Four layers, one decision record</p>
+        </div>
+        <ol class="trust-steps">
+          <li class="trust-step">
+            <span class="trust-n" aria-hidden="true">1</span>
+            <div class="trust-step-txt"><strong>Risk graph</strong><span>Explainable risk score + beneficiary graph</span></div>
+          </li>
+          <li class="trust-step">
+            <span class="trust-n" aria-hidden="true">2</span>
+            <div class="trust-step-txt"><strong>Adaptive check</strong><span>The planner asks the question that moves the decision</span></div>
+          </li>
+          <li class="trust-step">
+            <span class="trust-n" aria-hidden="true">3</span>
+            <div class="trust-step-txt"><strong>Trust Council</strong><span>Six specialists build a traceable investigation file</span></div>
+          </li>
+          <li class="trust-step">
+            <span class="trust-n" aria-hidden="true">4</span>
+            <div class="trust-step-txt"><strong>Policy &amp; audit</strong><span>Deterministic call, hash-chained evidence trail</span></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================== CASE DESK ============================== -->
+    <section class="workspace" id="workspace" aria-label="Case desk">
+      <aside class="panel pipeline" aria-labelledby="pipeline-title">
+        <header class="pipeline-head">
+          <div class="pipeline-title-row">
+            <div>
+              <p class="eyebrow">The desk</p>
+              <h2 class="panel-title" id="pipeline-title">Case pipeline</h2>
+            </div>
+            <span class="count-badge" id="case-count" aria-live="off">—</span>
+          </div>
+          <p class="pipeline-sub">Newest first. Select a case to open its file.</p>
+
+          <div class="search-wrap">
+            <svg class="search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <label class="sr-only" for="case-search">Search cases by payee, VPA, typology, user or case ID</label>
+            <input class="search-input" id="case-search" type="search" placeholder="Search payee, VPA, typology…" autocomplete="off" spellcheck="false" aria-keyshortcuts="/">
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          </div>
+
+          <div class="filter-chips" id="case-filters" role="group" aria-label="Filter cases by status">
+            <button type="button" class="filter-chip is-active" data-filter="all" aria-pressed="true">All <span class="chip-count" data-count="all">–</span></button>
+            <button type="button" class="filter-chip" data-filter="open" aria-pressed="false">Open / held <span class="chip-count" data-count="open">–</span></button>
+            <button type="button" class="filter-chip" data-filter="blocked" aria-pressed="false">Blocked <span class="chip-count" data-count="blocked">–</span></button>
+            <button type="button" class="filter-chip" data-filter="released" aria-pressed="false">Released <span class="chip-count" data-count="released">–</span></button>
+            <button type="button" class="filter-chip" data-filter="reported" aria-pressed="false">Reported <span class="chip-count" data-count="reported">–</span></button>
+            <button type="button" class="filter-chip" data-filter="cancelled" aria-pressed="false" hidden>Hold cancelled <span class="chip-count" data-count="cancelled">–</span></button>
+          </div>
+        </header>
+
+        <div class="case-list" id="case-list" aria-busy="true" aria-label="Cases">
+          <div class="skel-case" aria-hidden="true"><span class="skel skel-rail"></span><div class="skel-case-body"><span class="skel skel-line w60"></span><span class="skel skel-line w40"></span><span class="skel skel-line w80"></span></div></div>
+          <div class="skel-case" aria-hidden="true"><span class="skel skel-rail"></span><div class="skel-case-body"><span class="skel skel-line w70"></span><span class="skel skel-line w50"></span><span class="skel skel-line w65"></span></div></div>
+          <div class="skel-case" aria-hidden="true"><span class="skel skel-rail"></span><div class="skel-case-body"><span class="skel skel-line w55"></span><span class="skel skel-line w35"></span><span class="skel skel-line w75"></span></div></div>
+        </div>
+
+        <footer class="pipeline-foot">
+          <span class="pipeline-foot-item"><span class="legend-swatch legend-held" aria-hidden="true"></span>Held / in review</span>
+          <span class="pipeline-foot-item"><span class="legend-swatch legend-blocked" aria-hidden="true"></span>Blocked / reported</span>
+          <span class="pipeline-foot-item"><span class="legend-swatch legend-released" aria-hidden="true"></span>Released</span>
+        </footer>
+      </aside>
+
+      <div class="case-column" id="case-column">
+        <div class="case-detail" id="case-detail" role="region" aria-label="Selected case file" tabindex="-1" aria-busy="true">
+          <div class="detail-skeleton" aria-hidden="true">
+            <div class="skel skel-hero"></div>
+            <div class="skel-row">
+              <div class="skel skel-card"></div>
+              <div class="skel skel-card"></div>
+            </div>
+            <div class="skel skel-card skel-tall"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== INTELLIGENCE ============================== -->
+    <section class="intel" id="intelligence" aria-labelledby="intel-title">
+      <div class="section-head">
+        <div class="section-head-main">
+          <p class="eyebrow">Portfolio intelligence</p>
+          <div class="section-head-title">
+            <h2 class="section-title" id="intel-title">What the portfolio is telling you</h2>
+            <span class="stamp">Demo portfolio</span>
+          </div>
+          <p class="section-note">Typology mix, screening funnel, lifecycle outcomes and the holds still on the clock — computed from this session's cases.</p>
+        </div>
+        <p class="section-meta" id="intel-meta">—</p>
+      </div>
+
+      <div class="intel-grid">
+        <article class="panel intel-card intel-typo" aria-labelledby="typo-title">
+          <header class="intel-head">
+            <div><p class="eyebrow">Typology mix</p><h3 class="intel-title" id="typo-title">Scam patterns detected</h3></div>
+            <span class="intel-meta" id="typo-meta">—</span>
+          </header>
+          <div class="intel-body" id="typology-bars" aria-live="off">
+            <p class="intel-empty">Loading typology distribution…</p>
+          </div>
+        </article>
+
+        <article class="panel intel-card intel-funnel" aria-labelledby="funnel-title">
+          <header class="intel-head">
+            <div><p class="eyebrow">Screening funnel</p><h3 class="intel-title" id="funnel-title">Screened → outcomes</h3></div>
+          </header>
+          <div class="intel-body" id="funnel-bars">
+            <p class="intel-empty">Loading funnel…</p>
+          </div>
+        </article>
+
+        <article class="panel intel-card intel-outcomes" aria-labelledby="outcomes-title">
+          <header class="intel-head">
+            <div><p class="eyebrow">Lifecycle outcomes</p><h3 class="intel-title" id="outcomes-title">Where cases landed</h3></div>
+            <span class="intel-meta" id="outcomes-meta">—</span>
+          </header>
+          <div class="intel-body" id="outcome-bars">
+            <p class="intel-empty">Loading outcomes…</p>
+          </div>
+        </article>
+
+        <article class="panel intel-card intel-holds" id="active-holds" aria-labelledby="holds-title">
+          <header class="intel-head">
+            <div><p class="eyebrow">On the clock</p><h3 class="intel-title" id="holds-title">Active holds</h3></div>
+            <div class="holds-head-meta" id="holds-meta"></div>
+          </header>
+          <div class="intel-body" id="active-holds-body">
+            <p class="intel-empty">Loading active holds…</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================== PLAYBOOKS ============================== -->
+    <section class="playbooks" id="playbooks" aria-labelledby="playbooks-title">
+      <div class="section-head">
+        <div class="section-head-main">
+          <p class="eyebrow">Playbook library</p>
+          <div class="section-head-title">
+            <h2 class="section-title" id="playbooks-title">The scam patterns, on the record</h2>
+          </div>
+          <p class="section-note">Every case is matched against this library. Red flags raise risk; the advice is what the customer is told in plain language.</p>
+        </div>
+        <p class="section-meta" id="playbooks-meta">Loading library…</p>
+      </div>
+      <div class="playbook-grid" id="playbook-grid" aria-live="polite" aria-busy="true">
+        <div class="skel skel-pbook" aria-hidden="true"></div>
+        <div class="skel skel-pbook" aria-hidden="true"></div>
+        <div class="skel skel-pbook" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ============================== ASK KAVACH AI ============================== -->
+    <section class="ask" id="ask" aria-labelledby="ask-title">
+      <div class="ask-intro">
+        <p class="eyebrow is-gold">Analyst copilot</p>
+        <h2 class="ask-title" id="ask-title">Ask Kavach AI</h2>
+        <p class="ask-lede">Interrogate the live portfolio in plain language. Answers are grounded in a compact facts snapshot — and every answer says whether an LLM or the deterministic template wrote it.</p>
+        <ul class="ask-facts">
+          <li><svg aria-hidden="true"><use href="#i-graph"/></svg><span><strong>Portfolio facts only.</strong> No outside data, no invented cases.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-doc"/></svg><span><strong>Optional case context.</strong> Switch on the selected case for a case-specific read.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-scale"/></svg><span><strong>Advice, not authority.</strong> The copilot never changes a decision or a case status.</span></li>
+        </ul>
+      </div>
+
+      <div class="ask-console">
+        <form class="ask-form" id="copilot-form" novalidate>
+          <label class="sr-only" for="copilot-input">Ask a question about the demo portfolio</label>
+          <div class="ask-input-row">
+            <input class="ask-input" id="copilot-input" data-testid="copilot-input" type="text" placeholder="e.g. What is our biggest exposure right now?" autocomplete="off" maxlength="400" aria-describedby="copilot-hint">
+            <button class="btn btn-gold ask-submit" id="copilot-ask" data-testid="copilot-ask" type="submit" disabled>
+              <svg aria-hidden="true"><use href="#i-spark"/></svg><span>Ask Kavach</span>
+            </button>
+          </div>
+          <p class="ask-hint" id="copilot-hint">Press Enter to ask. Suggested questions:</p>
+          <div class="ask-chips" id="copilot-chips" role="group" aria-label="Suggested questions">
+            <button type="button" class="ask-chip" data-question="What is our biggest exposure right now?">What is our biggest exposure right now?</button>
+            <button type="button" class="ask-chip" data-question="Which cases need an analyst decision right now?">Which cases need an analyst decision right now?</button>
+            <button type="button" class="ask-chip" data-question="How is the risk model performing on this portfolio?">How is the risk model performing on this portfolio?</button>
+          </div>
+          <div class="ask-options">
+            <label class="toggle" for="copilot-case-toggle">
+              <input type="checkbox" id="copilot-case-toggle" data-testid="copilot-case-toggle" checked>
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-knob"></span></span>
+              <span class="toggle-text">Use selected case as context <em id="copilot-case-label">no case selected</em></span>
+            </label>
+            <span class="ask-options-note" id="copilot-context-note">Portfolio summary only until a case is selected.</span>
+          </div>
+        </form>
+
+        <div class="ask-result" id="copilot-result" aria-live="polite" aria-atomic="false">
+          <div class="ask-placeholder" id="copilot-placeholder">
+            <span class="ask-placeholder-icon" aria-hidden="true"><svg><use href="#i-bot"/></svg></span>
+            <div>
+              <p class="ask-placeholder-title">Ask the desk.</p>
+              <p class="ask-placeholder-text">Try one of the suggested questions, or ask about exposure, holds, outcomes or the selected case. Answers cite the evidence they used.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" role="contentinfo">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <span class="foot-mark" aria-hidden="true"><svg><use href="#i-shield-check"/></svg></span>
+        <div>
+          <p class="foot-title">Kavach <span>Trust Operations Center</span></p>
+          <p class="foot-fine">Demo environment — synthetic portfolio, simulated alerts, no real money moves. Decisions are deterministic; LLMs draft narrative only. Not production, not field accuracy.</p>
+        </div>
+      </div>
+      <nav class="foot-links" aria-label="Footer links">
+        <a href="/">Customer demo <svg aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+        <a href="#playbooks">Playbooks</a>
+        <a href="/api/audit/export?limit=500" target="_blank" rel="noopener">Audit export <svg aria-hidden="true"><use href="#i-download"/></svg></a>
+        <a href="#top" id="back-to-top">Back to top <svg aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Confirm dialog -->
+  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <div class="confirm-card" id="confirm-card" data-tone="warn">
+      <div class="confirm-top">
+        <span class="confirm-icon" aria-hidden="true"><svg><use id="confirm-icon-use" href="#i-alert"/></svg></span>
+        <div class="confirm-heading">
+          <p class="eyebrow" id="confirm-eyebrow">Please confirm</p>
+          <h2 class="confirm-title" id="confirm-title">Confirm action</h2>
+        </div>
+      </div>
+      <p class="confirm-body" id="confirm-body"></p>
+      <div class="confirm-case" id="confirm-case" hidden></div>
+      <p class="confirm-fine" id="confirm-fine"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-outline" id="confirm-cancel" type="button">Cancel</button>
+        <button class="btn btn-gold" id="confirm-accept" type="button">Confirm</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast -->
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true">
+    <div class="toast" id="toast" hidden>
+      <span class="toast-icon" aria-hidden="true"><svg><use id="toast-icon-use" href="#i-check"/></svg></span>
+      <span class="toast-msg" id="toast-msg"></span>
+    </div>
+  </div>
+
+  <!-- Screen-reader announcements for selection / async updates -->
+  <div class="sr-only" id="sr-live" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript">Kavach Trust Operations Center needs JavaScript to load the live portfolio. Enable JavaScript and reload this page.</div>
+  </noscript>
+
+  <script src="ops.js"></script>
+</body>
+</html>

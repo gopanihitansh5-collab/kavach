@@ -96,6 +96,26 @@ class LLMClient:
         names = [t.name for t in self.targets]
         return (["agentic/auto"] + names) if settings.agentic_url else names
 
+    def health(self) -> dict[str, Any]:
+        """Provider-chain status without exposing keys or endpoints credentials."""
+        now = time.monotonic()
+        return {
+            "mode": self.mode,
+            "chain": self.chain(),
+            "configured": [
+                {"name": t.name, "provider": t.provider, "cooldown_s": round(max(0.0, self._cooldown.get(t.name, 0.0) - now), 1)}
+                for t in self.targets
+            ],
+            "agentic_configured": bool(settings.agentic_url),
+            "cooldowns": {k: round(max(0.0, v - now), 1) for k, v in self._cooldown.items() if v > now},
+            "calls": self.stats.calls,
+            "fallbacks": self.stats.fallbacks,
+            "failures": self.stats.failures,
+            "last_model": self.stats.last_model,
+            "last_latency_ms": self.stats.last_latency_ms,
+            "avg_latency_ms": self.stats.avg_latency_ms,
+        }
+
     async def complete(self, system: str, user: str, *, max_tokens: int = 300, temperature: float = 0.2) -> LLMResult | None:
         if self.mode == "offline":
             return None

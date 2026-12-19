@@ -20,7 +20,7 @@ RELEASE = "release"
 HOLD = "hold"
 BLOCK = "block_and_alert"
 
-TYPOLOGIES = ("digital_arrest", "kyc_remote_access", "task_reward", "impersonation", "unknown")
+TYPOLOGIES = ("digital_arrest", "kyc_remote_access", "task_reward", "investment", "impersonation", "unknown")
 
 HEADLINES: dict[str, dict[str, dict[str, str]]] = {
     BLOCK: {
@@ -36,9 +36,13 @@ HEADLINES: dict[str, dict[str, dict[str, str]]] = {
             "en": "Payment stopped: matches a task / reward scam",
             "hi": "भुगतान रोका गया: यह टास्क / इनाम ठगी जैसा है",
         },
+        "investment": {
+            "en": "Payment stopped: matches an investment / job scam",
+            "hi": "भुगतान रोका गया: यह निवेश / नौकरी ठगी जैसा है",
+        },
         "impersonation": {
-            "en": "Payment stopped: the payee imitates an authority",
-            "hi": "भुगतान रोका गया: पाने वाला किसी अधिकारी जैसा दिखता है",
+            "en": "Payment stopped: matches a family / friend impersonation scam",
+            "hi": "भुगतान रोका गया: यह परिवार या दोस्त बनकर ठगी जैसा है",
         },
         "unknown": {
             "en": "Payment stopped: several strong scam signals",
@@ -58,9 +62,13 @@ HEADLINES: dict[str, dict[str, dict[str, str]]] = {
             "en": "Payment on hold: possible task / reward scam",
             "hi": "भुगतान रोका गया: टास्क / इनाम ठगी की आशंका",
         },
+        "investment": {
+            "en": "Payment on hold: possible investment / job scam",
+            "hi": "भुगतान रोका गया: निवेश / नौकरी ठगी की आशंका",
+        },
         "impersonation": {
-            "en": "Payment on hold: the payee looks like an authority",
-            "hi": "भुगतान रोका गया: पाने वाला किसी अधिकारी जैसा दिखता है",
+            "en": "Payment on hold: possible family / friend impersonation",
+            "hi": "भुगतान रोका गया: परिवार या दोस्त बनकर ठगी की आशंका",
         },
         "unknown": {
             "en": "Payment on hold for 60 minutes",
@@ -98,6 +106,8 @@ def infer_typology(signals: dict[str, Any], reasons: list[str] | None = None) ->
         return "digital_arrest"
     if s.get("credential_or_app_request"):
         return "kyc_remote_access"
+    if s.get("investment_or_job_offer"):
+        return "investment"
     if s.get("reward_or_refund_promise"):
         return "task_reward"
     if s.get("third_party_claims_family"):
@@ -155,6 +165,7 @@ def decide(
         "hold_minutes": settings.hold_minutes if action == HOLD else None,
         "typology": typology,
         "prior": None if prior is None else round(float(prior), 3),
+        "confidence": round(1.0 - 2.0 * min(p, 1.0 - p), 3),
     }
 
 

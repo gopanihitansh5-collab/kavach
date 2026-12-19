@@ -9,3 +9,12 @@ __pycache__/
 .venv/
 mygithub.txt
 *cred*.txt
+.venv-voice/
+.tmp/
+.qa/
+.vercel/
+.models/
+web-next/node_modules/
+web-next/.next/
+docs/design/stitch-*-resp.json
+web-next/.env*.local

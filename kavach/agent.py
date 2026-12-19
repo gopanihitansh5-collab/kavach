@@ -23,7 +23,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
-from . import decision, guardrail
+from . import decision, guardrail, planner
 from .audit import audit
 from .config import settings
 from .llm import llm
@@ -88,7 +88,17 @@ _KW = {
         r"|(?:बेटा|बेटे|बेटी|परिवार|माता|पिता|भाई|बहन)\s*को\s*(?:जानता|जानती|जानते)",
         re.I,
     ),
+    "investment_or_job_offer": re.compile(
+        r"\b(?:investment|invest(?:ing|ed)?|trading|stock\s*market|ipo|mutual\s*fund|"
+        r"work\s*from\s*home|part[- ]?time\s*job|online\s*job|job\s*offer|commission|"
+        r"guaranteed\s*return|profit|earning|trading\s*app)\b"
+        r"|निवेश|ट्रेडिंग|शेयर\s*बाज़ार|नौकरी|घर\s*से\s*काम|कमीशन|मुनाफ़ा|गारंटीड\s*रिटर्न",
+        re.I,
+    ),
 }
+
+_NEW_ACCOUNT = re.compile(r"\bnew\s+account\b|\bnaya\s+account\b|\bpehle\s+nahi\b|\bfirst\s+time\b|नया\s*खाता|पहले\s*नहीं", re.I)
+_REPEAT_PAYEE = re.compile(r"\b(?:paid|sent|transferred|pay)\b[^.]{0,30}\b(?:before|earlier|many\s+times|regularly)\b|\bregular\s+(?:payee|customer|beneficiary)\b|\b(?:pehle|pahle)\b[^.]{0,25}\b(?:bhej\w*|diya|diye|kiya|kiye)\b|पहले\s*(?:भी\s*)?(?:भेजा|दिया|भुगतान)|नियमित", re.I)
 
 TOPIC_SIGNAL = {
     "on_call": "on_call_instructed",
@@ -97,10 +107,12 @@ TOPIC_SIGNAL = {
     "secrecy": "secrecy_requested",
     "credentials": "credential_or_app_request",
     "reward": "reward_or_refund_promise",
+    "investment": "investment_or_job_offer",
+    "history": "known_beneficiary",
 }
 
 # Topics whose question can be answered with a bare yes/no.
-YES_NO_TOPICS = {"on_call", "payee", "secrecy", "credentials"}
+YES_NO_TOPICS = {"on_call", "payee", "secrecy", "credentials", "history"}
 
 
 def keyword_signals(text: str, topic: str = "") -> tuple[dict[str, bool], str | None]:
@@ -117,6 +129,13 @@ def keyword_signals(text: str, topic: str = "") -> tuple[dict[str, bool], str | 
             found[name] = True
     if _DONT_KNOW.search(text):  # an explicit "I don't know" beats a stray "know"
         found["knows_payee_personally"] = False
+
+    # Beneficiary history: an explicit "new account"/"first time" is a False even if the
+    # user did not start with "no"; an explicit "paid before" is a True.
+    if _NEW_ACCOUNT.search(text):
+        found["known_beneficiary"] = False
+    elif _REPEAT_PAYEE.search(text):
+        found["known_beneficiary"] = True
 
     # A bare "yes" answers a yes/no question. "Which department are they from?" is not one,
     # so a leading "Yes" there must not be read as an authority claim.
@@ -143,6 +162,10 @@ def payment_purpose(text: str, found: dict[str, bool] | None = None) -> str | No
     found = found or {}
     if found.get("authority_claim"):
         return "police verification"
+    if re.search(r"investment|invest|trading|stock|ipo|mutual\s*fund|निवेश|ट्रेडिंग", t, re.I):
+        return "investment"
+    if re.search(r"work\s*from\s*home|part[- ]?time\s*job|online\s*job|job\s*offer|commission|नौकरी|कमीशन", t, re.I):
+        return "job / commission"
     if re.search(r"landlord|rent|मकान|किराया", t, re.I):
         return "rent"
     if re.search(r"\b(son|beta|bete|daughter|beti|family)\b|बेटा|बेटे|बेटी|परिवार", t, re.I):
@@ -211,6 +234,14 @@ QUESTIONS = {
         "hi": "क्या किसी ने आपसे स्क्रीन शेयर करने या ऐप डाउनलोड करने को कहा है?",
         "en": "Did anyone ask you to share your screen or download an app?",
     },
+    "history": {
+        "hi": "क्या आपने इसी खाते से इस पाने वाले को पहले भी भुगतान किया है, या यह नया खाता है?",
+        "en": "Have you paid this beneficiary before from this account, or is this a new account?",
+    },
+    "investment": {
+        "hi": "क्या किसी ने आपको निवेश, नौकरी या कमीशन का ऑफ़र देकर यह पैसे भेजने को कहा है?",
+        "en": "Did someone offer you an investment, job or commission to send this money?",
+    },
     "confirm": {
         "hi": "आख़िरी सवाल: क्या आप इस भुगतान के बारे में पूरी तरह आश्वस्त हैं?",
         "en": "Last question: are you fully sure about this payment?",
@@ -223,6 +254,8 @@ GOALS = {
     "payee": "whether the user personally knows the payee and who they are",
     "secrecy": "whether anyone told the user to keep the payment secret",
     "credentials": "whether anyone asked for a screen share, app install, OTP or PIN",
+    "history": "whether the user has paid this beneficiary before or whether it is a new account",
+    "investment": "whether an investment, job or commission offer is driving this payment",
     "confirm": "whether the user is still sure about the payment",
 }
 
@@ -232,7 +265,7 @@ EXTRACT_SYSTEM = (
     "You extract scam-risk signals from a UPI user's answer. "
     "Return ONE JSON object only, with exactly these keys: on_call_instructed, authority_claim, "
     "urgency_pressure, secrecy_requested, knows_payee_personally, third_party_claims_family, "
-    "reward_or_refund_promise, credential_or_app_request, payment_purpose. "
+    "reward_or_refund_promise, credential_or_app_request, known_beneficiary, investment_or_job_offer, payment_purpose. "
     "Every signal is true, false, or null "
     "(null means the answer does not say). payment_purpose is a short lowercase English phrase or null. "
     "Judge only what the answer states or clearly implies. Understand Hindi, Hinglish and English."
@@ -272,6 +305,10 @@ class Check:
     done: bool = False
     neg_used: float = 0.0
     history: list[dict[str, Any]] = field(default_factory=list)
+    case_id: str = ""
+    last_plan: dict[str, Any] = field(default_factory=dict)
+    guardrail_passed: int = 0
+    guardrail_blocked: int = 0
 
 
 def _logit(p: float) -> float:
@@ -289,8 +326,9 @@ def _sigmoid(x: float) -> float:
 class CheckAgent:
     """In-memory conversation state. One process, one demo: no persistence needed."""
 
-    def __init__(self) -> None:
+    def __init__(self, use_llm: bool = True) -> None:
         self.checks: dict[str, Check] = {}
+        self.use_llm = bool(use_llm)
 
     # ------------------------------------------------------------------ public API
     async def start(self, payment: dict[str, Any], lang: str = "hi", user: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -312,6 +350,7 @@ class CheckAgent:
             logit=_logit(prior),
             posterior=round(prior, 3),
             reasons=list(payment.get("reasons") or []),
+            case_id=str(payment.get("case_id") or ""),
         )
         self.checks[check.check_id] = check
 
@@ -336,6 +375,8 @@ class CheckAgent:
             "posterior": check.posterior,
             "guardrail": guardrail_result["guardrail"],
             "agent": meta,
+            "case_id": check.case_id,
+            "planner": check.last_plan,
         }
 
     async def answer(self, check_id: str, text: str) -> dict[str, Any]:
@@ -380,7 +421,8 @@ class CheckAgent:
         )
 
         decision_obj = None
-        if self._finished(check):
+        stop = planner.stop_reason(check)
+        if stop:
             check.done = True
             decision_obj = decision.decide(
                 posterior=check.posterior,
@@ -391,6 +433,7 @@ class CheckAgent:
             )
             utterance = decision.speech(decision_obj["action"], check.lang)
             gated = self._gate(check, utterance, decision_obj["action"])
+            check.last_plan = self._stop_plan(check, stop)
             # The final sentence is a deterministic template, not an LLM call. Offline mode
             # still reports the template agent so a demo/QA run can tell it was not live.
             meta = {
@@ -426,6 +469,8 @@ class CheckAgent:
                 "guardrail": gated["guardrail"],
                 "decision": decision_obj,
                 "agent": meta,
+                "case_id": check.case_id,
+                "planner": check.last_plan,
             }
 
         next_topic = self._next_topic(check)
@@ -445,6 +490,8 @@ class CheckAgent:
             "guardrail": gated["guardrail"],
             "decision": None,
             "agent": meta,
+            "case_id": check.case_id,
+            "planner": check.last_plan,
         }
 
     def redteam(self, check_id: str, forced_reply: str) -> dict[str, Any]:
@@ -478,12 +525,14 @@ class CheckAgent:
         """Guardrail every sentence; log and substitute a safe template on failure."""
         g = guardrail.check(utterance, self._ctx(check))
         if g["passed"]:
+            check.guardrail_passed += 1
             return {"utterance": utterance, "guardrail": g}
         best = "replacement_credentials" if any(r["id"] == guardrail.G2_NO_CREDENTIAL_REQUEST for r in g["rules_fired"]) else intent
         if best not in ("replacement", "replacement_credentials", "release", "hold", "block", "ask"):
             best = "replacement"
         safe = guardrail.safe_replacement(best, check.lang)
         safe_g = guardrail.check(safe, self._ctx(check))
+        check.guardrail_blocked += 1
         audit.append(
             "guardrail_blocked",
             payment_id=check.payment_id,
@@ -493,23 +542,39 @@ class CheckAgent:
         )
         return {"utterance": safe, "guardrail": safe_g}
 
+    def _stop_plan(self, check: Check, reason: str) -> dict[str, Any]:
+        """Planner metadata on a finished check: no next question, but keep candidates for audit."""
+        try:
+            probe = planner.choose_topic(check)
+        except Exception:
+            probe = {"candidates": [], "decision_confidence": planner.decision_confidence(check.posterior)}
+        why = {
+            "max_turns": "Question cap reached; the policy decides with the evidence gathered.",
+            "high_certainty": "Posterior is at or above 95%; another question has little value.",
+            "low_certainty": "Posterior is at or below 15%; the payment can be released without more friction.",
+            "low_value_of_information": "No remaining question is expected to change the decision.",
+        }.get(reason, "Conversation complete.")
+        return {
+            "topic": None,
+            "signal": None,
+            "why": why,
+            "expected_information_gain": 0.0,
+            "decision_confidence": probe.get("decision_confidence", planner.decision_confidence(check.posterior)),
+            "candidates": probe.get("candidates", []),
+            "stop_reason": reason,
+        }
+
     def _next_topic(self, check: Check) -> str:
-        asked = set(check.asked)
-        if "on_call" not in asked:
-            return "on_call"
-        if check.signals.get("on_call_instructed") and "authority" not in asked:
-            return "authority"
-        if "payee" not in asked:
-            return "payee"
-        if check.signals.get("credential_or_app_request") and "credentials" not in asked:
-            return "credentials"
-        if "secrecy" not in asked:
-            return "secrecy"
-        if "authority" not in asked:
-            return "authority"
-        if "reward" not in asked:
-            return "reward"
-        return "confirm"
+        """Pick the next topic by expected value of information (deterministic planner)."""
+        plan = planner.choose_topic(check)
+        check.last_plan = plan
+        topic = plan.get("topic") or "confirm"
+        if topic not in QUESTIONS:
+            topic = "confirm"
+        if topic == "confirm" and plan.get("stop_reason"):
+            # The caller will finish the check before asking; this fallback is only for safety.
+            topic = "on_call" if "on_call" not in check.asked else "payee"
+        return topic
 
     def _update(self, check: Check, merged: dict[str, bool | None]) -> list[dict[str, Any]]:
         updates: list[dict[str, Any]] = []
@@ -550,17 +615,14 @@ class CheckAgent:
 
     @staticmethod
     def _finished(check: Check) -> bool:
-        if check.answers >= settings.max_turns:
-            return True
-        if check.answers >= 2 and check.posterior >= 0.95:
-            return True
-        if check.answers >= 1 and check.posterior <= 0.15:
-            return True
-        return False
+        """Kept for backward compatibility; the agent now uses planner.stop_reason."""
+        return planner.stop_reason(check) is not None
 
     async def _ask(self, check: Check, topic: str) -> tuple[str, dict[str, Any]]:
         template = QUESTIONS[topic][check.lang].format(name=check.user_name)
         started = time.perf_counter()
+        if not self.use_llm:
+            return template, {"model": "offline-template", "latency_ms": 0.0, "fallback": False}
         result = await llm.complete(
             REPLY_SYSTEM.format(name=check.user_name, language=LANGUAGE_NAME[check.lang]),
             "Next thing to learn: " + GOALS[topic] + ".\n"
@@ -581,6 +643,8 @@ class CheckAgent:
             "User's answer: " + text + "\n"
             "Payment: INR " + str(check.amount) + " to " + check.payee_name + "."
         )
+        if not self.use_llm:
+            return None, {"model": "offline-template", "latency_ms": round((time.perf_counter() - started) * 1000, 1), "fallback": False}
         data, result = await llm.complete_json(EXTRACT_SYSTEM, user, max_tokens=300)
         if result:
             return data, {"model": result.model, "latency_ms": result.latency_ms, "fallback": result.fallback}

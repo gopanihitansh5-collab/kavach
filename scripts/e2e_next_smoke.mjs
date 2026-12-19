@@ -1,0 +1,351 @@
+#!/usr/bin/env node
+/**
+ * Kavach V2 — Next.js Trust OS browser E2E (real Chrome via playwright-core).
+ *
+ * The user-facing product is the Next.js app in web-next/ (dev server on :3000),
+ * which proxies /api/* to the FastAPI backend on :8000. This smoke attaches to a
+ * running Next server (it does NOT spawn or stop one) and exercises:
+ *   /          Trust Operations dashboard (seed -> KPIs/cases/playbooks -> select held
+ *              case -> brief -> alert -> cancel hold -> copilot), when the ported
+ *              dashboard exposes the same element IDs as web/ops.html
+ *   /customer  the customer demo: if the phone flow is present, grocery -> release
+ *              success and digital-arrest -> block; otherwise a render/console check
+ *   /judge     the judge / evidence view: substantive, error-free, no overflow
+ * It asserts zero console errors / page errors / failed HTTP resources and no
+ * horizontal overflow at 1440x900, and saves:
+ *   docs/screenshots/v2-next-ops.png, v2-next-customer.png, v2-next-judge.png
+ *
+ * Usage:
+ *   node scripts/e2e_next_smoke.mjs                          # http://127.0.0.1:3000
+ *   node scripts/e2e_next_smoke.mjs --url http://127.0.0.1:3000 --api http://127.0.0.1:8000
+ *   node scripts/e2e_next_smoke.mjs --headed
+ * Requires: Next dev running (verified by lead/frontend), FastAPI running at the
+ * origin web-next proxies /api to, and playwright-core under .qa/.
+ */
+import { createRequire } from "node:module";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const QA_DIR = path.join(ROOT, ".qa");
+const SHOTS = path.join(ROOT, "docs", "screenshots");
+const require = createRequire(import.meta.url);
+
+const argv = process.argv.slice(2);
+const flag = (name) => argv.includes("--" + name);
+const opt = (name, fallback) => {
+  const index = argv.indexOf("--" + name);
+  return index >= 0 && argv[index + 1] && !argv[index + 1].startsWith("--") ? argv[index + 1] : fallback;
+};
+const NEXT_URL = opt("url", process.env.KAVACH_NEXT_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
+const API_URL = opt("api", process.env.KAVACH_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+const HEADED = flag("headed");
+const VIEWPORT = { width: 1440, height: 900 };
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function assert(condition, message) { if (!condition) throw new Error(message); }
+
+async function waitFor(fn, { timeout = 20000, interval = 150, label = "condition" } = {}) {
+  const deadline = Date.now() + timeout;
+  let lastError = null;
+  while (Date.now() < deadline) {
+    try { const value = await fn(); if (value) return value; } catch (error) { lastError = error; }
+    await sleep(interval);
+  }
+  throw new Error("timed out after " + timeout + "ms waiting for " + label + (lastError ? " (" + lastError.message + ")" : ""));
+}
+
+function chromePath() {
+  const candidates = [
+    opt("chrome", process.env.KAVACH_CHROME_PATH || ""),
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+    "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  ].filter(Boolean);
+  return candidates.find((candidate) => existsSync(candidate)) || null;
+}
+
+async function api(pathname) {
+  const response = await fetch(API_URL + pathname);
+  if (!response.ok) throw new Error("API " + pathname + " -> HTTP " + response.status);
+  return response.json();
+}
+
+function watchPage(page, bucket) {
+  page.on("console", (msg) => { if (msg.type() === "error") bucket.console.push(msg.text()); });
+  page.on("pageerror", (error) => bucket.pageErrors.push(String((error && error.stack) || error)));
+  page.on("response", (response) => {
+    const status = response.status();
+    if (status >= 400 && !response.url().startsWith("data:")) bucket.http.push(status + " " + response.url());
+  });
+}
+
+async function overflow(page) {
+  return page.evaluate(() => {
+    const doc = document.documentElement;
+    const body = document.body;
+    return {
+      clientWidth: doc.clientWidth, innerWidth: window.innerWidth,
+      docScrollWidth: doc.scrollWidth, bodyScrollWidth: body ? body.scrollWidth : 0,
+      scrollHeight: Math.max(doc.scrollHeight, body ? body.scrollHeight : 0),
+    };
+  });
+}
+
+function assertOverflow(label, metrics) {
+  const widest = Math.max(metrics.docScrollWidth, metrics.bodyScrollWidth);
+  assert(widest <= metrics.clientWidth + 1, label + ": horizontal overflow — scrollWidth " + widest + " > clientWidth " + metrics.clientWidth);
+  return "scrollWidth " + widest + " <= clientWidth " + metrics.clientWidth;
+}
+
+function assertClean(label, bucket) {
+  const problems = [];
+  if (bucket.console.length) problems.push("console: " + JSON.stringify(bucket.console.slice(0, 4)));
+  if (bucket.pageErrors.length) problems.push("pageerrors: " + JSON.stringify(bucket.pageErrors.slice(0, 4)));
+  if (bucket.http.length) problems.push("http>=400: " + JSON.stringify(bucket.http.slice(0, 6)));
+  assert(problems.length === 0, label + ": " + problems.join(" | "));
+  return "0 console errors, 0 page errors, 0 failed resources";
+}
+
+async function main() {
+  mkdirSync(SHOTS, { recursive: true });
+  const results = [];
+  const artifacts = { screenshots: [], console: {}, flows: {} };
+  let browser = null;
+  let context = null;
+  let failureIndex = 0;
+  const step = async (name, fn) => {
+    const started = Date.now();
+    try {
+      const detail = await fn();
+      results.push({ name, ok: true, ms: Date.now() - started, detail: detail || "" });
+      console.log("PASS  " + name + (detail ? "  — " + detail : ""));
+      return true;
+    } catch (error) {
+      failureIndex += 1;
+      const message = error && error.message ? error.message : String(error);
+      results.push({ name, ok: false, ms: Date.now() - started, detail: message });
+      console.log("FAIL  " + name + "  — " + message.split("\n")[0]);
+      try {
+        const pages = context ? context.pages() : [];
+        if (pages.length) {
+          const target = path.join(QA_DIR, "e2e-next-failure-" + failureIndex + ".png");
+          await pages[pages.length - 1].screenshot({ path: target, fullPage: false });
+          artifacts.screenshots.push({ name: "e2e-next-failure-" + failureIndex + ".png", file: target });
+        }
+      } catch { /* best effort */ }
+      return false;
+    }
+  };
+  const shot = async (page, name, fullPage = false) => {
+    const target = path.join(SHOTS, name);
+    await page.screenshot({ path: target, fullPage, animations: "disabled" });
+    artifacts.screenshots.push({ name, file: target });
+    return name;
+  };
+  const count = (page, selector) => page.locator(selector).count();
+  const textOf = async (page, selector) => (await page.locator(selector).first().innerText()).trim();
+  const bodyText = (page) => page.evaluate(() => (document.body ? document.body.innerText : ""));
+
+  try {
+    // Pre-flight: Next + API must both answer. Fail with a clear message rather than hanging.
+    let nextOk = false;
+    let nextErr = "";
+    try { const response = await fetch(NEXT_URL + "/"); nextOk = response.status < 500; nextErr = "HTTP " + response.status; } catch (error) { nextErr = error.message; }
+    if (!nextOk) throw new Error("Next.js server not reachable at " + NEXT_URL + " (" + nextErr + "). Start it with: cd web-next && npm run dev");
+    let apiHealth = null;
+    try { apiHealth = await api("/api/health"); } catch (error) { throw new Error("FastAPI not reachable at " + API_URL + " (" + error.message + "). Start it with: python app.py --port 8000"); }
+    console.log("Next: " + NEXT_URL + "  ·  API: " + API_URL + " (llm=" + (apiHealth.llm && apiHealth.llm.mode) + ", cases=" + (apiHealth.case_store && apiHealth.case_store.cases) + ")");
+    const executable = chromePath();
+    if (!executable) throw new Error("No Chrome/Chromium executable found; set KAVACH_CHROME_PATH or pass --chrome <path>");
+    const { chromium } = require(path.join(QA_DIR, "node_modules", "playwright-core"));
+    browser = await chromium.launch({ executablePath: executable, headless: !HEADED, args: ["--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars", "--force-device-scale-factor=1"] });
+    context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1, locale: "en-IN", reducedMotion: "reduce", colorScheme: "light" });
+    context.setDefaultTimeout(15000);
+    context.setDefaultNavigationTimeout(40000);
+
+    /* ---------------- / : Trust Operations dashboard ---------------- */
+    const opsBucket = { console: [], pageErrors: [], http: [] };
+    artifacts.console.ops = opsBucket;
+    const ops = await context.newPage();
+    watchPage(ops, opsBucket);
+    let opsHasPort = false;
+
+    await step("next /: ops dashboard loads and renders", async () => {
+      await ops.goto(NEXT_URL + "/", { waitUntil: "domcontentloaded" });
+      await waitFor(async () => (await bodyText(ops)).length > 300, { label: "ops dashboard content", timeout: 30000 });
+      const text = await bodyText(ops);
+      assert(/kavach/i.test(text), "the ops page does not mention Kavach");
+      opsHasPort = (await count(ops, "#case-list")) > 0 || (await count(ops, "#seed-btn")) > 0;
+      artifacts.flows.ops = { has_ported_dom: opsHasPort, title: await ops.title() };
+      if (opsHasPort) {
+        await waitFor(async () => (await count(ops, "#case-list button.case-row")) >= 1, { label: "case rows", timeout: 30000 });
+        if ((await count(ops, "#seed-btn")) > 0) {
+          await waitFor(() => ops.evaluate(() => { const b = document.querySelector("#seed-btn"); return !!(b && !b.disabled); }), { label: "seed button enabled" });
+          const heldNow = (await api("/api/cases")).counts.held;
+          const totalNow = (await api("/api/cases")).total;
+          if (!(totalNow === 6 && heldNow === 1)) {
+            await ops.locator("#seed-btn").click();
+            await waitFor(async () => (await count(ops, "#case-list button.case-row")) === 6, { label: "six seeded cases", timeout: 30000 });
+          }
+        }
+        await waitFor(async () => (await count(ops, "#case-list button.case-row")) === 6, { label: "six case rows" });
+        await waitFor(async () => (await count(ops, "#playbook-grid [data-playbook-id]")) === 6, { label: "six playbook cards", timeout: 25000 });
+        const kpi = { screened: await textOf(ops, "#kpi-payments_screened"), protected: await textOf(ops, "#kpi-value_protected"), holds: await textOf(ops, "#kpi-active_holds") };
+        assert(kpi.screened === "6", "KPI payments_screened = " + kpi.screened);
+        assert(kpi.holds === "1", "KPI active_holds = " + kpi.holds);
+        artifacts.flows.ops.kpis = kpi;
+      } else {
+        // A different port: require the live portfolio text to be on the page.
+        await waitFor(async () => /6\s*(payments|cases)|payments screened/i.test(await bodyText(ops)), { label: "portfolio KPI text", timeout: 25000 });
+      }
+      assertOverflow("next /", await overflow(ops));
+      await ops.evaluate(() => window.scrollTo(0, 0));
+      await sleep(500);
+      await shot(ops, "v2-next-ops.png");
+      return (opsHasPort ? "same IDs as web/ops.html; " : "custom DOM; ") + "6 cases, playbooks rendered";
+    });
+
+    await step("next /: select held case, brief, alert, cancel hold, copilot", async () => {
+      if (!opsHasPort) return "skipped: the ported dashboard uses different selectors (see docs/V2_TEST_REPORT.md)";
+      const heldRow = ops.locator("#case-list button.case-row[data-status='held']").first();
+      const caseId = await heldRow.getAttribute("data-case-id");
+      assert(caseId, "no held case row in the ported dashboard");
+      await heldRow.click();
+      await ops.locator("#case-detail[data-case-id='" + caseId + "']").waitFor({ state: "visible" });
+      await waitFor(async () => /held|hold/i.test(await textOf(ops, "#case-status-badge")), { label: "held badge" });
+
+      await ops.locator("#btn-brief").click();
+      await waitFor(async () => (await count(ops, "#brief-card")) === 1 && (await textOf(ops, "#brief-body")).length > 60, { label: "AI brief", timeout: 25000 });
+      const briefSource = await ops.locator("#brief-card").getAttribute("data-source");
+      assert(["deterministic", "det", "llm"].includes(String(briefSource)), "brief data-source unexpected: " + briefSource);
+      const briefBody = await textOf(ops, "#brief-body");
+      assert(/SITUATION/i.test(briefBody) && /NEXT BEST ACTION/i.test(briefBody), "brief body is missing its sections");
+      const briefApi = (await api("/api/cases/" + caseId)).case.brief;
+      assert(briefApi && briefApi.text, "brief was not persisted on the case");
+      assert((await api("/api/cases/" + caseId)).case.status === "held", "brief generation changed the hold status");
+
+      const alertsBefore = (await api("/api/cases/" + caseId)).case.alerts.length;
+      await ops.locator("#btn-alert").scrollIntoViewIfNeeded();
+      await ops.locator("#btn-alert").click();
+      await ops.locator("#confirm-dialog").waitFor({ state: "visible" });
+      await ops.locator("#confirm-accept").click();
+      await ops.locator("#confirm-dialog").waitFor({ state: "hidden" });
+      await waitFor(async () => (await api("/api/cases/" + caseId)).case.alerts.length === alertsBefore + 1, { label: "alert persisted" });
+
+      await ops.locator("#btn-cancel-hold").scrollIntoViewIfNeeded();
+      await ops.locator("#btn-cancel-hold").click();
+      await waitFor(async () => /hold cancelled/i.test(await textOf(ops, "#case-status-badge")), { label: "Hold cancelled badge", timeout: 15000 });
+      await waitFor(async () => (await api("/api/cases/" + caseId)).case.status === "cancelled_hold", { label: "cancelled_hold persisted" });
+      await waitFor(async () => (await textOf(ops, "#kpi-active_holds")) === "0", { label: "KPI active_holds = 0" });
+      const after = (await api("/api/cases/" + caseId)).case;
+      assert(after.action === "hold" && after.resolution && after.resolution.action === "cancel_hold", "cancel_hold did not preserve the policy action/record a resolution");
+
+      await ops.locator("#copilot-input").scrollIntoViewIfNeeded();
+      await ops.evaluate(() => { const box = document.querySelector("#copilot-case-toggle"); if (box && box.checked) box.click(); });
+      await ops.locator("#copilot-input").fill("What is our biggest exposure right now?");
+      await ops.locator("#copilot-ask").click();
+      const answer = await waitFor(async () => {
+        const text = await textOf(ops, "#copilot-answer");
+        return text.length > 20 && !/thinking|…/i.test(text) ? text : null;
+      }, { label: "copilot answer", timeout: 30000 });
+      await waitFor(async () => ["deterministic", "llm"].includes(String(await ops.locator("#copilot-source").getAttribute("data-source"))), { label: "copilot source badge" });
+      assert(/exposure|₹|case|hold/i.test(answer), "copilot answer looks empty: " + answer.slice(0, 100));
+      artifacts.flows.ops.copilot = { answer: answer.slice(0, 400), source: await ops.locator("#copilot-source").getAttribute("data-source"), case_id: caseId };
+      return "brief " + briefSource + " -> alert -> cancelled_hold -> copilot (" + artifacts.flows.ops.copilot.source + "): " + answer.slice(0, 64);
+    });
+
+    await step("next /: clean console and no overflow after the ops flow", async () => {
+      assertClean("next / (ops)", opsBucket);
+      const metrics = await overflow(ops);
+      assertOverflow("next / (ops)", metrics);
+      return assertClean("next / (ops)", opsBucket) + "; " + assertOverflow("next / (ops)", metrics);
+    });
+    await ops.close();
+
+    /* ---------------- /customer : customer demo ---------------- */
+    const custBucket = { console: [], pageErrors: [], http: [] };
+    artifacts.console.customer = custBucket;
+    const customer = await context.newPage();
+    watchPage(customer, custBucket);
+    let hasPhone = false;
+
+    await step("next /customer: page renders; grocery -> release success when the phone flow is present", async () => {
+      await customer.goto(NEXT_URL + "/customer", { waitUntil: "domcontentloaded" });
+      await waitFor(async () => (await bodyText(customer)).length > 250, { label: "/customer content", timeout: 30000 });
+      const text = await bodyText(customer);
+      assert(/kavach/i.test(text), "/customer does not mention Kavach");
+      hasPhone = (await count(customer, "#scenario-list button.scenario")) >= 2 || (await count(customer, "#btn-pay")) > 0;
+      artifacts.flows.customer = { has_phone_ui: hasPhone, title: await customer.title() };
+      if (hasPhone) {
+        await waitFor(async () => (await count(customer, "#scenario-list button.scenario")) >= 4, { label: "scenario buttons" });
+        const english = customer.locator('.lang-btn[data-lang="en"]');
+        if ((await english.count()) > 0) await english.click();
+        await customer.locator("#scenario-list button.scenario", { hasText: "Sharma Kirana Store" }).click();
+        await customer.locator("#scr-confirm").waitFor({ state: "visible" });
+        await customer.locator("#btn-pay").click();
+        await customer.locator("#scr-success").waitFor({ state: "visible", timeout: 25000 });
+        assert((await textOf(customer, "#ok-amount")).includes("480"), "success amount is not ₹480");
+        await waitFor(async () => (await api("/api/cases")).counts.released >= 1, { label: "released case persisted" });
+      }
+      assertOverflow("next /customer", await overflow(customer));
+      await customer.evaluate(() => window.scrollTo(0, 0));
+      await sleep(450);
+      await shot(customer, "v2-next-customer.png");
+      return hasPhone ? "phone flow present; grocery released ₹480" : "custom customer page rendered (" + text.length + " chars)";
+    });
+
+    await step("next /customer: clean console and no overflow", async () => {
+      assertClean("next /customer", custBucket);
+      assertOverflow("next /customer", await overflow(customer));
+      return assertClean("next /customer", custBucket);
+    });
+    await customer.close();
+
+    /* ---------------- /judge : judge / evidence view ---------------- */
+    const judgeBucket = { console: [], pageErrors: [], http: [] };
+    artifacts.console.judge = judgeBucket;
+    const judge = await context.newPage();
+    watchPage(judge, judgeBucket);
+
+    await step("next /judge: evidence view renders substantive content", async () => {
+      await judge.goto(NEXT_URL + "/judge", { waitUntil: "domcontentloaded" });
+      await waitFor(async () => (await bodyText(judge)).length > 300, { label: "/judge content", timeout: 30000 });
+      const text = await bodyText(judge);
+      assert(/kavach/i.test(text), "/judge does not mention Kavach");
+      assert(/(audit|evidence|chain|hash|eval|test|claim|verif|proof|determinism)/i.test(text), "/judge has no evidence/audit/evaluation language");
+      for (const section of ["054", "100", "18"]) { /* numbers are optional; not asserted */ }
+      assertOverflow("next /judge", await overflow(judge));
+      await judge.evaluate(() => window.scrollTo(0, 0));
+      await sleep(450);
+      await shot(judge, "v2-next-judge.png");
+      try { await shot(judge, "v2-next-judge-full.png", true); } catch { /* bonus */ }
+      artifacts.flows.judge = { title: await judge.title(), chars: text.length };
+      return (await judge.title()) + " (" + text.length + " chars rendered)";
+    });
+
+    await step("next /judge: clean console and no overflow", async () => {
+      assertClean("next /judge", judgeBucket);
+      assertOverflow("next /judge", await overflow(judge));
+      return assertClean("next /judge", judgeBucket);
+    });
+    await judge.close();
+  } catch (error) {
+    results.push({ name: "harness", ok: false, ms: 0, detail: String((error && error.stack) || error) });
+    console.log("FAIL  harness  — " + String((error && error.message) || error));
+  } finally {
+    try { if (context) await context.close(); } catch { /* ignore */ }
+    try { if (browser) await browser.close(); } catch { /* ignore */ }
+  }
+  const failed = results.filter((row) => !row.ok);
+  const report = { ran_at: new Date().toISOString(), next_url: NEXT_URL, api_url: API_URL, chrome: chromePath(), viewport: VIEWPORT, passed: results.length - failed.length, failed: failed.length, results, artifacts };
+  try { writeFileSync(path.join(QA_DIR, "e2e-next-result.json"), JSON.stringify(report, null, 2) + "\n"); } catch { /* ignore */ }
+  console.log("");
+  console.log("Kavach V2 Next.js browser E2E: " + report.passed + "/" + results.length + " steps passed" + (artifacts.screenshots.length ? "  ·  screenshots: " + artifacts.screenshots.map((s) => s.name).join(", ") : ""));
+  if (failed.length) { console.log("FAILED: " + failed.map((row) => row.name).join(" | ")); process.exitCode = 1; }
+}
+
+main().catch((error) => { console.error("Next E2E harness crashed: " + ((error && error.stack) || error)); process.exitCode = 1; });

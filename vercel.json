@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "includeFiles": "web/**",
+      "excludeFiles": "{.venv/**,.venv-voice/**,.git/**,.pytest_cache/**,.paul/**,.qa/**,.tmp/**,.github/**,tests/**,eval/**,docs/**,harness/**,New/**,voice/**,data/**,scripts/**,mygithub.txt,.env,.env.*,*.md,*.log,*.db,**/__pycache__/**,**/*.pyc}"
+    }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/index" }
+  ]
+}

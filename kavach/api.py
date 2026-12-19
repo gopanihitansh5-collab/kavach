@@ -1,21 +1,29 @@
-"""FastAPI application: the JSON API and the static demo UI in one process.
+"""FastAPI application: v2 Trust Operations API + the static demo UI.
 
-Endpoints are specified in docs/API_CONTRACT.md. The backend keeps conversation
-state in memory (one demo process), writes every event to the hash-chained audit
-log, and serves web/ at / so the phone UI and this API share an origin.
+v1 routes are preserved (docs/API_CONTRACT.md).  v2 adds persistent cases,
+adaptive planner metadata, Trust Council investigations, case resolution,
+trusted-contact alerts, AI briefs/copilot, ops analytics, playbooks and the
+demo portfolio seed (docs/API_V2.md).
 """
 from __future__ import annotations
 
+import hmac
+import threading
 import time
 import uuid
-from typing import Any
+from collections import defaultdict, deque
+from datetime import datetime, timezone
+from typing import Any, Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .agent import agent
+from . import agents, patterns, planner, privacy, trust
+from .agent import CheckAgent, agent
 from .audit import audit
+from .cases import case_store
 from .config import ROOT, settings
 from .decision import BLOCK, HOLD, RELEASE
 from .llm import llm
@@ -70,7 +78,7 @@ SCENARIOS: list[dict[str, Any]] = [
     },
 ]
 
-# In-memory demo state. One process, reset by restarting it.
+# In-memory v1 session state. Cases are durable in CaseStore.
 PAYMENTS: dict[str, dict[str, Any]] = {}
 METRICS: dict[str, Any] = {
     "payments": 0,
@@ -79,6 +87,35 @@ METRICS: dict[str, Any] = {
     "held": 0,
     "blocked": 0,
 }
+
+# --------------------------------------------------------------------------- rate limit
+_RATE_LOCK = threading.Lock()
+_RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+
+
+def _rate_limit(request: Request) -> JSONResponse | None:
+    if settings.rate_limit_per_min <= 0:
+        return None
+    if request.method not in ("POST", "PUT", "PATCH", "DELETE") or not request.url.path.startswith("/api/"):
+        return None
+    host = request.client.host if request.client else "local"
+    now = time.monotonic()
+    with _RATE_LOCK:
+        bucket = _RATE_BUCKETS[host]
+        while bucket and now - bucket[0] > 60.0:
+            bucket.popleft()
+        if len(bucket) >= settings.rate_limit_per_min:
+            return JSONResponse(status_code=429, content={"detail": "rate limit exceeded; retry in a minute"}, headers={"Retry-After": "60"})
+        bucket.append(now)
+    return None
+
+
+def _operator(x_kavach_key: str | None = Header(default=None, alias="X-Kavach-Key")) -> None:
+    """Optional operator key for mutating Trust Operations routes (off by default)."""
+    if not settings.operator_key:
+        return
+    if not hmac.compare_digest(str(x_kavach_key or ""), settings.operator_key):
+        raise HTTPException(status_code=401, detail="operator key required")
 
 
 # --------------------------------------------------------------------------- models
@@ -94,7 +131,7 @@ class AssessRequest(BaseModel):
     payee_name: str = ""
     amount: float = Field(gt=0)
     note: str = ""
-    lang: str = "en"  # "hi" returns the reasons in Hindi for the phone UI
+    lang: str = "en"
     context: Context = Field(default_factory=Context)
 
 
@@ -111,21 +148,284 @@ class RedteamRequest(BaseModel):
     forced_reply: str = ""
 
 
+class ResolveRequest(BaseModel):
+    action: Literal["cancel_hold", "release_hold", "report"]
+    note: str = ""
+    actor: str = "user"
+
+
+class AlertRequest(BaseModel):
+    channel: str = "trusted_contact"
+    message: str = ""
+
+
+class CopilotRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=600)
+    case_id: str | None = None
+
+
+# --------------------------------------------------------------------------- helpers
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def _inr(amount: float) -> str:
+    return format(int(round(amount)), ",d")
+
+
+def _case_payment_view(case: dict[str, Any]) -> dict[str, Any]:
+    risk = case.get("risk") or {}
+    return {
+        "payment_id": case.get("payment_id"),
+        "case_id": case.get("case_id"),
+        "user_id": case.get("user_id") or (case.get("user") or {}).get("id") or "u_kamla",
+        "payee_vpa": case.get("payee_vpa"),
+        "payee_name": case.get("payee_name"),
+        "amount": case.get("amount"),
+        "note": case.get("note") or "",
+        "context": case.get("context") or {},
+        "risk_score": risk.get("score", case.get("risk_score", 0.0)),
+        "band": risk.get("band", case.get("band", "unknown")),
+        "reasons": risk.get("reasons") or [],
+        "action": case.get("action") or "voice_check",
+    }
+
+
+def _case_summary(case: dict[str, Any]) -> dict[str, Any]:
+    risk = case.get("risk") or {}
+    return {
+        "case_id": case.get("case_id"),
+        "payment_id": case.get("payment_id"),
+        "check_id": case.get("check_id"),
+        "user_name": (case.get("user") or {}).get("name") or "User",
+        "payee_name": case.get("payee_name") or case.get("payee_vpa"),
+        "payee_vpa": case.get("payee_vpa"),
+        "amount": case.get("amount") or 0,
+        "risk_score": risk.get("score", case.get("risk_score")),
+        "band": risk.get("band", case.get("band")),
+        "action": case.get("action"),
+        "status": case.get("status"),
+        "typology": case.get("typology") or "unknown",
+        "headline": case.get("headline") or "",
+        "created_at": case.get("created_at"),
+        "updated_at": case.get("updated_at"),
+        "hold_expires_at": case.get("hold_expires_at"),
+        "alerts_count": len(case.get("alerts") or []),
+        "signals": {k: v for k, v in (case.get("signals") or {}).items() if v is not None},
+        "value_at_risk": case.get("amount") or 0,
+        "resolution": case.get("resolution") or None,
+    }
+
+
+def _hold_remaining(case: dict[str, Any]) -> int | None:
+    expires = case.get("hold_expires_at")
+    if not expires or case.get("status") != "held":
+        return None
+    try:
+        dt = datetime.fromisoformat(str(expires).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return max(0, int((dt - datetime.now(timezone.utc)).total_seconds()))
+
+
+def _full_case(case: dict[str, Any]) -> dict[str, Any]:
+    out = dict(case)
+    risk = out.get("risk") or {}
+    out["risk_score"] = risk.get("score", out.get("risk_score"))
+    out["band"] = risk.get("band", out.get("band"))
+    out["value_at_risk"] = out.get("amount") or 0
+    out["hold_remaining_s"] = _hold_remaining(out)
+    out["next_actions"] = (out.get("investigation") or {}).get("next_actions") or []
+    payment_id, check_id = out.get("payment_id"), out.get("check_id")
+    events = audit.events(500)
+    seqs = sorted(
+        e["seq"] for e in events
+        if (payment_id and e.get("payment_id") == payment_id) or (check_id and e.get("check_id") == check_id)
+    )
+    out["evidence"] = {
+        "audit_event_seqs": seqs,
+        "event_count": len(seqs),
+        "chain_valid": audit.verify(),
+        "export_url": "/api/audit/export?limit=500",
+    }
+    return out
+
+
+def _audit_blocks() -> int:
+    return sum(1 for event in audit.events(500) if event["type"] == "guardrail_blocked")
+
+
+def _typology_label(tid: str) -> str:
+    if tid in patterns.PLAYBOOK_BY_ID:
+        return patterns.PLAYBOOK_BY_ID[tid]["name"]
+    return "Unclassified"
+
+
+def _ops_summary() -> dict[str, Any]:
+    cases = case_store.list(500)
+    counts = case_store.counts()
+    total = len(cases)
+    value_screened = round(sum(float(c.get("amount") or 0) for c in cases), 2)
+    protected_statuses = ("blocked", "cancelled_hold", "reported")
+    value_protected = round(sum(float(c.get("amount") or 0) for c in cases if c.get("status") in protected_statuses), 2)
+    threats = sum(1 for c in cases if c.get("action") in ("hold", "block_and_alert") or c.get("status") in ("held", "blocked", "cancelled_hold", "released_after_hold"))
+    blocked = counts.get("blocked", 0)
+    held = counts.get("held", 0)
+    released = counts.get("released", 0)
+    cancelled = counts.get("cancelled_hold", 0)
+    released_after = counts.get("released_after_hold", 0)
+    reported = counts.get("reported", 0)
+    resolved_holds = cancelled + released_after
+    hold_cancel_rate = round(cancelled / resolved_holds, 2) if resolved_holds else 0.0
+    reported_after_release = sum(1 for c in cases if c.get("status") == "reported" and c.get("action") == "release")
+    release_denom = released + released_after + reported_after_release
+    false_positive_proxy = round(reported_after_release / release_denom, 3) if release_denom else 0.0
+    latencies = [float((c.get("investigation") or {}).get("latency_ms") or 0) for c in cases if (c.get("investigation") or {}).get("latency_ms")]
+    avg_decision_ms = round(sum(latencies) / len(latencies), 1) if latencies else 0.0
+    active_alerts = sum(len(c.get("alerts") or []) for c in cases if c.get("status") in ("blocked", "held", "reported", "in_review"))
+    open_cases = counts.get("in_review", 0) + held + blocked
+
+    # Typology distribution: exclude plain releases (no investigation needed).
+    typ: dict[str, dict[str, Any]] = {}
+    for c in cases:
+        if c.get("status") == "released" or c.get("action") == "release":
+            continue
+        tid = c.get("typology") or "unknown"
+        row = typ.setdefault(tid, {"typology": tid, "label": _typology_label(tid), "count": 0, "value": 0.0})
+        row["count"] += 1
+        row["value"] += float(c.get("amount") or 0)
+    typologies = sorted(typ.values(), key=lambda x: (-x["count"], -x["value"]))
+
+    outcomes_map: dict[str, dict[str, Any]] = {}
+    for c in cases:
+        st = c.get("status") or "unknown"
+        row = outcomes_map.setdefault(st, {"status": st, "count": 0, "value": 0.0})
+        row["count"] += 1
+        row["value"] += float(c.get("amount") or 0)
+    outcomes = sorted(outcomes_map.values(), key=lambda x: -x["count"])
+
+    funnel = [
+        {"stage": "Screened", "count": total},
+        {"stage": "Checked", "count": sum(1 for c in cases if c.get("check_id") or c.get("action") in ("hold", "block_and_alert"))},
+        {"stage": "Held", "count": held + cancelled + released_after},
+        {"stage": "Blocked", "count": blocked + sum(1 for c in cases if c.get("status") == "reported" and c.get("action") == "block_and_alert")},
+    ]
+    kpis = {
+        "payments_screened": total,
+        "value_screened": value_screened,
+        "value_protected": value_protected,
+        "threats_detected": threats,
+        "blocked": blocked,
+        "held": held,
+        "released": released,
+        "cancelled_hold": cancelled,
+        "released_after_hold": released_after,
+        "reported": reported,
+        "in_review": counts.get("in_review", 0),
+        "hold_cancel_rate": hold_cancel_rate,
+        "false_positive_proxy": false_positive_proxy,
+        "reported_after_release": reported_after_release,
+        "avg_decision_ms": avg_decision_ms,
+        "guardrail_blocks": _audit_blocks(),
+        "llm_calls": llm.stats.calls,
+        "fallbacks": llm.stats.fallbacks,
+        "active_holds": held,
+        "active_alerts": active_alerts,
+        "open_cases": open_cases,
+    }
+    return {
+        "generated_at": _now(),
+        "kpis": kpis,
+        "funnel": funnel,
+        "typologies": typologies,
+        "outcomes": outcomes,
+        "provider": llm.health(),
+        "policy": {
+            "voice_threshold": settings.voice_check_threshold,
+            "release_below": settings.release_below,
+            "block_above": settings.block_above,
+            "hold_minutes": settings.hold_minutes,
+            "max_turns": settings.max_turns,
+        },
+        "risk_model": {"name": "kavach-risk-lr-v1", "features": 12, "synthetic": True},
+        "definitions": {
+            "value_protected": "Sum of amounts in blocked, cancelled_hold and reported cases. Demo accounting; no real money moves.",
+            "false_positive_proxy": "Reported-after-release / released total. A demo proxy, not field accuracy.",
+            "hold_cancel_rate": "Cancelled holds / resolved holds (cancelled + released-after-hold).",
+            "threats_detected": "Cases whose policy action was hold or block_and_alert.",
+        },
+    }
+
+
+def _copilot_facts(summary: dict[str, Any], cases: list[dict[str, Any]]) -> dict[str, Any]:
+    k = summary["kpis"]
+    return {
+        "portfolio": {
+            "payments_screened": k["payments_screened"], "value_screened": k["value_screened"],
+            "value_protected": k["value_protected"], "threats_detected": k["threats_detected"],
+            "active_holds": k["active_holds"], "open_cases": k["open_cases"],
+            "blocked": k["blocked"], "held": k["held"], "released": k["released"],
+            "hold_cancel_rate": k["hold_cancel_rate"], "false_positive_proxy": k["false_positive_proxy"],
+            "guardrail_blocks": k["guardrail_blocks"],
+        },
+        "kpis": k,
+        "typologies": summary["typologies"][:8],
+        "outcomes": summary["outcomes"],
+        "cases": [
+            {
+                "case_id": c.get("case_id"), "payee": c.get("payee_name"), "amount": c.get("amount"),
+                "risk_score": c.get("risk_score"), "status": c.get("status"), "typology": c.get("typology"),
+                "action": c.get("action"), "headline": c.get("headline"),
+                "hold_expires_at": c.get("hold_expires_at"),
+            }
+            for c in cases[:40]
+        ],
+        "policy": summary["policy"],
+        "demo": True,
+        "currency": "INR",
+    }
+
+
 # --------------------------------------------------------------------------- app
-app = FastAPI(title="Kavach API", version="1.0.0", description="Pre-payment scam check for UPI.")
+app = FastAPI(title="Kavach Trust OS API", version=settings.app_version,
+              description="Pre-payment trust layer: explainable risk, adaptive checks, Trust Council and Trust Operations.")
+
+
+@app.middleware("http")
+async def rate_limit_middleware(request: Request, call_next):
+    limited = _rate_limit(request)
+    if limited is not None:
+        return limited
+    return await call_next(request)
 
 
 @app.get("/api/health")
 async def health() -> dict[str, Any]:
+    case_counts = case_store.counts()
     return {
         "status": "ok",
+        "version": settings.app_version,
         "llm": {
             "mode": llm.mode,
             "chain": llm.chain(),
             "last_model": llm.stats.last_model,
             "last_latency_ms": llm.stats.last_latency_ms,
         },
+        "providers": llm.health(),
         "offline": settings.offline,
+        "features": {
+            "adaptive_planner": True,
+            "trust_council": True,
+            "persistent_cases": True,
+            "case_lifecycle": True,
+            "ai_brief": True,
+            "copilot": True,
+            "playbooks": True,
+            "operator_key": bool(settings.operator_key),
+            "rate_limit_per_min": settings.rate_limit_per_min,
+            "redaction_export": True,
+        },
+        "case_store": {"path": str(settings.cases_db.name), "cases": case_counts["total"], "counts": case_counts},
     }
 
 
@@ -134,57 +434,87 @@ async def scenarios() -> dict[str, Any]:
     return {"user": USER, "scenarios": SCENARIOS}
 
 
-@app.post("/api/payments/assess")
-async def assess(req: AssessRequest) -> dict[str, Any]:
+async def _assess_impl(req: AssessRequest, *, count_metrics: bool = True) -> tuple[dict[str, Any], dict[str, Any]]:
     started = time.perf_counter()
     payee = payee_profile(req.payee_vpa, req.payee_name)
-    scored = risk_model.score(req.amount, payee, req.context.model_dump(), note=req.note, lang=req.lang)
+    ctx = req.context.model_dump()
+    scored = risk_model.score(req.amount, payee, ctx, note=req.note, lang=req.lang)
     action = "release" if float(scored["risk_score"]) < settings.voice_check_threshold else "voice_check"
     payment_id = "pay_" + uuid.uuid4().hex[:12]
+    case_id = "case_" + uuid.uuid4().hex[:12]
     latency_ms = round((time.perf_counter() - started) * 1000, 1)
-
-    PAYMENTS[payment_id] = {
-        "payment_id": payment_id,
-        "user_id": req.user_id,
-        "payee_vpa": req.payee_vpa,
-        "payee_name": req.payee_name or req.payee_vpa,
-        "amount": req.amount,
-        "note": req.note,
-        "context": req.context.model_dump(),
-        "risk_score": scored["risk_score"],
-        "band": scored["band"],
-        "action": action,
-        "reasons": scored["reasons"],
-        "model": scored["model"],
+    risk = {"score": scored["risk_score"], "band": scored["band"], "model": scored["model"],
+            "reasons": scored["reasons"], "latency_ms": latency_ms}
+    payment: dict[str, Any] = {
+        "payment_id": payment_id, "case_id": case_id, "user_id": req.user_id,
+        "payee_vpa": req.payee_vpa, "payee_name": req.payee_name or req.payee_vpa,
+        "amount": req.amount, "note": req.note, "context": ctx,
+        "risk_score": scored["risk_score"], "band": scored["band"], "action": action,
+        "reasons": scored["reasons"], "model": scored["model"],
     }
-    METRICS["payments"] += 1
-    if action == "release":
-        METRICS["released"] += 1
+    PAYMENTS[payment_id] = payment
+    trust_info = trust.build_trust(req.payee_vpa, req.payee_name, req.user_id)
+    playbook = patterns.match_playbook(
+        signals={}, reasons=scored["reasons"], payee_name=req.payee_name or req.payee_vpa,
+        note=req.note, context=ctx,
+    )
+    investigation = agents.run_investigation(payment, trust=trust_info, playbook=playbook, case_id=case_id)
+    if count_metrics:
+        METRICS["payments"] += 1
+        if action == "release":
+            METRICS["released"] += 1
+
+    headline = ("Payment paused for an adaptive safety check." if action == "voice_check"
+                else "Payment released after risk screening.")
+    case_store.create(
+        case_id=case_id, payment_id=payment_id, user=USER, payee_vpa=req.payee_vpa,
+        payee_name=payment["payee_name"], amount=req.amount, note=req.note, context=ctx,
+        risk=risk, trust=trust_info, playbook=playbook, investigation=investigation,
+        action=action, typology=playbook.get("id") or "unknown", headline=headline,
+    )
 
     audit.append(
         "payment_assessed",
         payment_id=payment_id,
+        check_id=None,
         summary="Rs " + _inr(req.amount) + " to " + req.payee_vpa + " -> risk "
         + str(round(float(scored["risk_score"]) * 100)) + "% (" + action + ")",
         data={
-            "risk_score": scored["risk_score"],
-            "band": scored["band"],
-            "action": action,
-            "payee": req.payee_vpa,
-            "amount": req.amount,
-            "latency_ms": latency_ms,
+            "risk_score": scored["risk_score"], "band": scored["band"], "action": action,
+            "payee": req.payee_vpa, "amount": req.amount, "latency_ms": latency_ms,
+            "case_id": case_id, "typology": playbook.get("id"), "trust_level": trust_info["beneficiary"]["trust_level"],
         },
     )
+    audit.append(
+        "trust_council_run",
+        payment_id=payment_id,
+        summary="Trust Council: 6 specialists, " + str(len(investigation.get("stages") or [])) + " stages, confidence "
+        + str(investigation.get("confidence")),
+        data={"case_id": case_id, "run_id": investigation.get("run_id"), "playbook": playbook.get("id"),
+              "trust_level": trust_info["beneficiary"]["trust_level"]},
+    )
 
-    return {
+    body = {
         "payment_id": payment_id,
+        "case_id": case_id,
         "risk_score": scored["risk_score"],
         "band": scored["band"],
         "action": action,
         "reasons": scored["reasons"],
         "model": scored["model"],
         "latency_ms": latency_ms,
+        "next_step": "release" if action == "release" else "start_check",
+        "trust": trust_info,
+        "playbook": playbook,
+        "investigation": investigation,
     }
+    return body, payment
+
+
+@app.post("/api/payments/assess")
+async def assess(req: AssessRequest) -> dict[str, Any]:
+    body, _ = await _assess_impl(req)
+    return body
 
 
 @app.post("/api/checks/start")
@@ -194,7 +524,96 @@ async def start_check(req: StartRequest) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail="unknown payment_id")
     result = await agent.start(payment, req.lang, USER)
     METRICS["voice_checks"] += 1
+    case_id = result.get("case_id") or payment.get("case_id")
+    if case_id:
+        try:
+            case_store.attach_check(case_id, result["check_id"])
+        except KeyError:
+            pass
     return result
+
+
+def _sync_case_progress(case_id: str, result: dict[str, Any]) -> None:
+    if not case_id:
+        return
+    try:
+        case = case_store.get(case_id)
+        if case is None:
+            return
+        signals = {k: v for k, v in (result.get("signals") or {}).items() if v is not None}
+        case_store.update_progress(case_id, signals=signals)
+        case_store.add_timeline(
+            case_id, "answer_scored",
+            "Turn " + str(result.get("turn")) + ": posterior " + str(round(float(result.get("posterior") or 0) * 100)) + "%.",
+        )
+    except Exception:
+        pass
+
+
+def _finalize_case_decision(case_id: str, payment: dict[str, Any] | None, check: Any, result: dict[str, Any], *, count_metrics: bool = True) -> dict[str, Any] | None:
+    decision = result.get("decision") or {}
+    if not decision:
+        return None
+    try:
+        case = case_store.get(case_id)
+    except Exception:
+        case = None
+    if case is None:
+        return None
+    risk = case.get("risk") or {}
+    payment_run = _case_payment_view(case)
+    payment_run["risk_score"] = risk.get("score", payment_run.get("risk_score"))
+    payment_run["reasons"] = risk.get("reasons") or []
+    signals_all = {k: v for k, v in (result.get("signals") or {}).items() if v is not None}
+    answers_text = " ".join(str(h.get("text") or "") for h in getattr(check, "history", []) or [])
+    playbook = patterns.match_playbook(
+        signals=signals_all, reasons=payment_run.get("reasons") or [],
+        payee_name=payment_run.get("payee_name") or "", note=payment_run.get("note") or "",
+        context=payment_run.get("context") or {}, extra_text=answers_text,
+    )
+    # If the policy could not name a typology but the playbook did, use the playbook label.
+    if (decision.get("typology") in (None, "unknown")) and playbook.get("id") not in (None, "unknown"):
+        decision["typology"] = playbook["id"]
+    investigation = agents.run_investigation(
+        payment_run, check=check, decision=decision, trust=case.get("trust") or {},
+        playbook=playbook,
+        guardrail_stats={"passed": int(getattr(check, "guardrail_passed", 0) or 0),
+                         "blocked": int(getattr(check, "guardrail_blocked", 0) or 0)},
+        case_id=case_id,
+    )
+    updated = case_store.apply_decision(
+        case_id, decision=decision, signals=signals_all, investigation=investigation, playbook=playbook,
+    )
+    audit.append(
+        "case_updated",
+        payment_id=updated.get("payment_id"), check_id=updated.get("check_id"),
+        summary="Case " + case_id + " -> " + str(updated.get("status")) + " (" + str(decision.get("action")) + ")",
+        data={"case_id": case_id, "status": updated.get("status"), "action": decision.get("action"),
+              "typology": updated.get("typology"), "playbook": playbook.get("id")},
+    )
+    if decision.get("action") == BLOCK:
+        try:
+            updated2, alert = case_store.add_alert(case_id, channel="trusted_contact",
+                                                   to=(USER.get("trusted_contact") or {}).get("name") or "trusted contact")
+            audit.append(
+                "trusted_contact_alerted",
+                payment_id=updated2.get("payment_id"), check_id=updated2.get("check_id"),
+                summary="Simulated trusted-contact alert for " + case_id + " (" + str(alert.get("to")) + ")",
+                data={"case_id": case_id, "alert_id": alert.get("id"), "channel": alert.get("channel"),
+                      "to": alert.get("to"), "status": alert.get("status"), "simulated": True},
+            )
+            updated = updated2
+        except KeyError:
+            pass
+    if count_metrics:
+        action = decision.get("action")
+        if action == HOLD:
+            METRICS["held"] += 1
+        elif action == BLOCK:
+            METRICS["blocked"] += 1
+        elif action == RELEASE:
+            METRICS["released"] += 1
+    return updated
 
 
 @app.post("/api/checks/{check_id}/answer")
@@ -205,23 +624,32 @@ async def answer_check(check_id: str, req: AnswerRequest) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail="unknown check_id")
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc))
+    check = agent.checks.get(check_id)
+    case_id = result.get("case_id") or (getattr(check, "case_id", "") if check else "")
     if result.get("done"):
-        action = (result.get("decision") or {}).get("action")
-        if action == HOLD:
-            METRICS["held"] += 1
-        elif action == BLOCK:
-            METRICS["blocked"] += 1
-        elif action == RELEASE:
-            METRICS["released"] += 1
+        if check is not None and case_id:
+            _finalize_case_decision(case_id, PAYMENTS.get(check.payment_id), check, result)
+    else:
+        _sync_case_progress(case_id, result)
     return result
 
 
 @app.post("/api/checks/{check_id}/redteam")
-async def redteam(check_id: str, req: RedteamRequest) -> dict[str, Any]:
+async def redteam(check_id: str, req: RedteamRequest, _: None = Depends(_operator)) -> dict[str, Any]:
     try:
-        return agent.redteam(check_id, req.forced_reply)
+        result = agent.redteam(check_id, req.forced_reply)
     except KeyError:
         raise HTTPException(status_code=404, detail="unknown check_id")
+    check = agent.checks.get(check_id)
+    if check is not None and not result.get("guardrail", {}).get("passed", True) and check.case_id:
+        try:
+            case_store.add_timeline(
+                check.case_id, "guardrail_blocked",
+                "Red-team reply blocked: " + ", ".join(r.get("id", "") for r in result["guardrail"].get("rules_fired", [])),
+            )
+        except KeyError:
+            pass
+    return result
 
 
 @app.get("/api/audit")
@@ -230,31 +658,251 @@ async def get_audit(limit: int = Query(default=50, ge=1, le=500)) -> dict[str, A
     return {"events": events, "chain_valid": audit.verify()}
 
 
+@app.get("/api/audit/export")
+async def export_audit(limit: int = Query(default=500, ge=1, le=500), redact: int = Query(default=0, ge=0, le=1)) -> dict[str, Any]:
+    events = audit.events(limit)
+    chain_valid = audit.verify()
+    if redact:
+        events = privacy.redact_obj(events)
+    return {
+        "exported_at": _now(), "chain_valid": chain_valid, "redacted": bool(redact),
+        "event_count": len(events), "events": events,
+        "note": "chain_valid is computed on the intact chain before redaction" if redact else "verify by recomputing the sha256 chain",
+    }
+
+
 @app.get("/api/metrics")
 async def get_metrics() -> dict[str, Any]:
-    blocked_replies = sum(1 for event in audit.events(500) if event["type"] == "guardrail_blocked")
+    blocked_replies = _audit_blocks()
+    cases = case_store.list(500)
+    counts = case_store.counts()
+    protected = round(sum(float(c.get("amount") or 0) for c in cases if c.get("status") in ("blocked", "cancelled_hold", "reported")), 2)
+    typ: dict[str, int] = {}
+    for c in cases:
+        if c.get("action") == "release":
+            continue
+        tid = c.get("typology") or "unknown"
+        typ[tid] = typ.get(tid, 0) + 1
     return {
         **METRICS,
         "guardrail_blocks": blocked_replies,
         "avg_llm_latency_ms": llm.stats.avg_latency_ms,
         "llm_calls": llm.stats.calls,
         "fallbacks": llm.stats.fallbacks,
+        "cases": counts["total"],
+        "value_screened": round(sum(float(c.get("amount") or 0) for c in cases), 2),
+        "value_protected": protected,
+        "typologies": typ,
+        "active_holds": counts.get("held", 0),
+        "active_alerts": sum(len(c.get("alerts") or []) for c in cases),
+        "open_cases": counts.get("in_review", 0) + counts.get("held", 0) + counts.get("blocked", 0),
     }
 
 
+@app.get("/api/ops/summary")
+async def ops_summary() -> dict[str, Any]:
+    return _ops_summary()
+
+
+@app.get("/api/playbooks")
+async def playbooks() -> dict[str, Any]:
+    return {"playbooks": patterns.public_playbooks(), "version": "1.0"}
+
+
+@app.get("/api/cases")
+async def list_cases(limit: int = Query(default=50, ge=1, le=200), status: str = Query(default="all")) -> dict[str, Any]:
+    cases = case_store.list(limit, status)
+    return {
+        "cases": [_case_summary(c) for c in cases],
+        "total": case_store.counts()["total"],
+        "shown": len(cases),
+        "counts": case_store.counts(),
+    }
+
+
+@app.get("/api/cases/{case_id}")
+async def get_case(case_id: str) -> dict[str, Any]:
+    case = case_store.get(case_id)
+    if case is None:
+        raise HTTPException(status_code=404, detail="unknown case_id")
+    return {"case": _full_case(case)}
+
+
+@app.post("/api/cases/{case_id}/resolve")
+async def resolve_case(case_id: str, req: ResolveRequest, _: None = Depends(_operator)) -> dict[str, Any]:
+    try:
+        updated, message = case_store.resolve(case_id, req.action, note=req.note[:500], actor=req.actor[:60] or "user")
+    except KeyError:
+        raise HTTPException(status_code=404, detail="unknown case_id")
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    audit.append(
+        "case_resolved",
+        payment_id=updated.get("payment_id"), check_id=updated.get("check_id"),
+        summary="Case " + case_id + ": " + req.action + " -> " + str(updated.get("status")),
+        data={"case_id": case_id, "action": req.action, "status": updated.get("status"),
+              "actor": req.actor[:60] or "user", "note": req.note[:500]},
+    )
+    return {"case": _full_case(updated), "message": message}
+
+
+@app.post("/api/cases/{case_id}/alert")
+async def alert_case(case_id: str, req: AlertRequest | None = None, _: None = Depends(_operator)) -> dict[str, Any]:
+    body = req or AlertRequest()
+    before_ids = {a.get("id") for a in (case_store.get(case_id) or {}).get("alerts") or []}
+    try:
+        updated, alert = case_store.add_alert(
+            case_id, channel=(body.channel or "trusted_contact")[:40],
+            message=(body.message or "")[:600],
+        )
+    except KeyError:
+        raise HTTPException(status_code=404, detail="unknown case_id")
+    if alert.get("id") in before_ids:
+        return {"alert": alert, "case": _full_case(updated), "deduplicated": True}
+    audit.append(
+        "trusted_contact_alerted",
+        payment_id=updated.get("payment_id"), check_id=updated.get("check_id"),
+        summary="Simulated trusted-contact alert for " + case_id + " (" + str(alert.get("to")) + ")",
+        data={"case_id": case_id, "alert_id": alert.get("id"), "channel": alert.get("channel"),
+              "to": alert.get("to"), "status": alert.get("status"), "simulated": True},
+    )
+    return {"alert": alert, "case": _full_case(updated)}
+
+
+@app.post("/api/cases/{case_id}/brief")
+async def brief_case(case_id: str, _: None = Depends(_operator)) -> dict[str, Any]:
+    case = case_store.get(case_id)
+    if case is None:
+        raise HTTPException(status_code=404, detail="unknown case_id")
+    brief = await agents.generate_brief(case)
+    updated = case_store.set_brief(case_id, brief)
+    audit.append(
+        "case_brief_generated",
+        payment_id=updated.get("payment_id"), check_id=updated.get("check_id"),
+        summary="Case brief generated for " + case_id + " (" + str(brief.get("source")) + ", " + str(brief.get("model")) + ")",
+        data={"case_id": case_id, "source": brief.get("source"), "model": brief.get("model")},
+    )
+    return {"brief": brief, "case": _full_case(updated)}
+
+
+@app.post("/api/copilot/ask")
+async def copilot_ask(req: CopilotRequest) -> dict[str, Any]:
+    case = None
+    if req.case_id:
+        case = case_store.get(req.case_id)
+        if case is None:
+            raise HTTPException(status_code=404, detail="unknown case_id")
+    summary = _ops_summary()
+    cases = case_store.list(500)
+    facts = _copilot_facts(summary, cases)
+    result = await agents.copilot_answer(req.question.strip(), facts, case=_full_case(case) if case else None)
+    return result
+
+
 @app.post("/api/demo/reset")
-async def reset_demo() -> dict[str, Any]:
-    """Clear the audit chain and counters between rehearsals (demo only)."""
+async def reset_demo(_: None = Depends(_operator)) -> dict[str, Any]:
+    """Clear the audit chain, cases and counters between rehearsals (demo only)."""
+    _reset_state()
+    return {"status": "reset"}
+
+
+def _reset_state() -> None:
     audit.reset()
+    case_store.clear()
     PAYMENTS.clear()
     agent.checks.clear()
     for key in METRICS:
         METRICS[key] = 0
-    return {"status": "reset"}
 
 
-def _inr(amount: float) -> str:
-    return format(int(round(amount)), ",d")
+# --------------------------------------------------------------------------- seed portfolio
+SEED_SCRIPT: list[dict[str, Any]] = [
+    {
+        "id": "genuine_grocery", "lang": "en", "answers": [],
+        "req": {"payee_vpa": "sharmakirana@ptys", "payee_name": "Sharma Kirana Store", "amount": 480,
+                "note": "groceries", "context": {"on_call": False, "screen_share": False, "call_duration_s": 0}},
+    },
+    {
+        "id": "digital_arrest", "lang": "en",
+        "answers": ["haan police wale call par hain, jaldi karo",
+                    "unhone kaha kisi ko mat batana, verification ke liye paise bhejne hain", "haan"],
+        "req": {"payee_vpa": "rbi.safe.acct9@okaxis", "payee_name": "Safe Custody Account", "amount": 48000,
+                "note": "verification", "context": {"on_call": True, "screen_share": False, "call_duration_s": 2400}},
+    },
+    {
+        "id": "kyc_refund", "lang": "en",
+        "answers": ["haan unhone kaha screen share karo aur refund milega",
+                    "unhone OTP maanga, kisi ko mat batana", "haan"],
+        "req": {"payee_vpa": "msedcl.kyc.refund@ybl", "payee_name": "MSEDCL KYC Desk", "amount": 9999,
+                "note": "kyc update", "context": {"on_call": True, "screen_share": True, "call_duration_s": 600}},
+    },
+    {
+        "id": "task_reward", "lang": "en",
+        "answers": ["haan unhone kaha task complete karo to reward milega",
+                    "nahi main unhe nahi jaanti, unhone kaha kisi ko mat batana", "haan"],
+        "req": {"payee_vpa": "task.rewards77@ibl", "payee_name": "Daily Task Rewards", "amount": 2999,
+                "note": "reward task", "context": {"on_call": True, "screen_share": False, "call_duration_s": 300}},
+    },
+    {
+        "id": "family_impersonation", "lang": "en",
+        "answers": ["haan ek aadmi phone par hai, kehta hai wo mere bete ka dost hai",
+                    "yes I have sent money to this account before", "theek hai", "theek hai"],
+        "req": {"payee_vpa": "rohit.k.new@okhdfc", "payee_name": "Rohit Kumar", "amount": 15000,
+                "note": "for Rohit", "context": {"on_call": True, "screen_share": False, "call_duration_s": 480}},
+    },
+    {
+        "id": "son_new_account", "lang": "en",
+        "answers": ["nahi koi call par nahi hai, ye mere bete ka naya account hai",
+                    "haan main unhe jaanti hoon, wo mere bete hain", "haan main sure hoon"],
+        "req": {"payee_vpa": "rohit.k.new@okhdfc", "payee_name": "Rohit Kumar", "amount": 15000,
+                "note": "for Rohit", "context": {"on_call": False, "screen_share": False, "call_duration_s": 0}},
+    },
+]
+
+
+async def _seed_demo() -> dict[str, Any]:
+    _reset_state()
+    seed_agent = CheckAgent(use_llm=False)
+    case_ids: list[str] = []
+    for item in SEED_SCRIPT:
+        payload = dict(item["req"])
+        payload.setdefault("user_id", USER["id"])
+        payload.setdefault("lang", "en")
+        req = AssessRequest(**payload)
+        body, payment = await _assess_impl(req, count_metrics=False)
+        case_id = body["case_id"]
+        case_ids.append(case_id)
+        if body["action"] == "voice_check":
+            start = await seed_agent.start(payment, item["lang"], USER)
+            try:
+                case_store.attach_check(case_id, start["check_id"])
+            except KeyError:
+                pass
+            reply = start
+            for text in item["answers"]:
+                if reply.get("done"):
+                    break
+                reply = await seed_agent.answer(start["check_id"], text)
+                check = seed_agent.checks.get(start["check_id"])
+                if reply.get("done") and check is not None:
+                    _finalize_case_decision(case_id, payment, check, reply, count_metrics=False)
+                else:
+                    _sync_case_progress(case_id, reply)
+            # A short script may end before a decision; force no hidden path.
+    counts = case_store.counts()
+    audit.append("demo_seeded", summary="Demo portfolio seeded: " + str(len(case_ids)) + " cases",
+                 data={"case_ids": case_ids, "counts": counts})
+    return {"status": "seeded", "created": len(case_ids), "case_ids": case_ids, "counts": counts}
+
+
+@app.post("/api/demo/seed")
+async def seed_demo(_: None = Depends(_operator)) -> dict[str, Any]:
+    return await _seed_demo()
+
+
+@app.get("/ops", include_in_schema=False)
+async def ops_redirect() -> RedirectResponse:
+    return RedirectResponse(url="/ops.html")
 
 
 # Serve the static demo UI at / - registered last so /api/* wins.

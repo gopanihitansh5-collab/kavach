@@ -64,6 +64,19 @@ SIGNALS: dict[str, dict[str, Any]] = {
             True: {"en": "Someone asked for OTP / PIN or remote access", "hi": "किसी ने ओटीपी / पिन या रिमोट एक्सेस माँगा"},
         },
     },
+    "known_beneficiary": {
+        "weights": {True: -1.4, False: 0.8},
+        "labels": {
+            True: {"en": "You have paid this beneficiary before", "hi": "आपने इस पाने वाले को पहले भी भुगतान किया है"},
+            False: {"en": "This is a new or unverified beneficiary", "hi": "यह नया या असत्यापित पाने वाला है"},
+        },
+    },
+    "investment_or_job_offer": {
+        "weights": {True: 1.1},
+        "labels": {
+            True: {"en": "An investment, job or commission offer is involved", "hi": "इसमें निवेश, नौकरी या कमीशन का ऑफ़र है"},
+        },
+    },
 }
 
 SIGNAL_ORDER = list(SIGNALS)

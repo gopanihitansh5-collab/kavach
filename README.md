@@ -16,35 +16,69 @@ Hackathon prototype for the **Paytm Build for India AI Hackathon**, Mumbai, 20 D
 - Reported UPI fraud reached **~₹805 crore across 10.64 lakh cases** up to November FY26, and about half of victims never report (figures and sources: [docs/CASE_STUDY.md](docs/CASE_STUDY.md) §2.3).
 - RBI's April 2026 discussion paper proposes a **blanket 1-hour hold on transfers above ₹10,000**. That protects everyone by slowing everyone down, including the delivery rider paying a supplier. Kavach is the risk-based alternative: friction only where the evidence says the payment is being pushed.
 
-## Quickstart (Windows)
+## V2 — Trust OS (live, 19 December 2026)
 
-Verified on this machine: `python --version` → **Python 3.15.2** (`C:\Python315\python.exe`), `git --version` → **2.56.1.windows.2**.
+Kavach is now a **Next.js + FastAPI trust layer** with three surfaces:
+
+| Surface | URL | What it is |
+|---|---|---|
+| **Trust Operations Center** | http://localhost:3000/ | React/Next.js fraud-ops cockpit: 6 KPI cards, persistent case pipeline, explainable risk, beneficiary graph, Trust Council trace, case actions, AI brief, copilot, playbook library, audit evidence |
+| **Customer check** | http://localhost:3000/customer | English-first phone flow (Hindi optional): grocery release, digital-arrest block, hold → cancel/release, KYC fraud, red-team guardrail |
+| **Judge & proof** | http://localhost:3000/judge | One-click live verification, proof table, rubric mapping, honest limits, Stitch design reference, evidence links |
+| **API / legacy fallback** | http://127.0.0.1:8000 | FastAPI v2.0.0 API; the original static demo + Trust Operations fallback at / and /ops.html |
+
+**Start everything with one command (from the project root):**
 
 ```powershell
-cd D:\Workarea\Desktop\Project50\Kavach
-
-# 1. Virtual environment (either command works)
-python -m venv .venv
-py -3.15 -m venv .venv
-
-# 2. Activate it (PowerShell)
-.\.venv\Scripts\Activate.ps1
-# If script execution is blocked for this session:
-#   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-
-# 3. Dependencies
-pip install -r requirements.txt
-
-# 4. Configuration: copy the template, then edit .env
-Copy-Item .env.example .env
-
-# 5. Run (FastAPI + uvicorn serve the API and the static web/ UI from one process)
-python app.py
-# equivalent:
-#   uvicorn kavach.api:app --reload --port 8000
+.venv\Scripts\python.exe start.py            # API + Next.js build/start + opens Chrome
+# other useful forms
+.venv\Scripts\python.exe start.py --voice    # also start Pipecat + Whisper + Piper on :8010
+.venv\Scripts\python.exe start.py --reset    # reset + seed the six-case demo portfolio
+.venv\Scripts\python.exe start.py --dev      # Next.js development mode
+.venv\Scripts\python.exe start.py --no-open  # servers only
 ```
 
-Then open **http://127.0.0.1:8000** in Chrome.
+`start.py` lives at the **repository root** (next to `app.py`). It reuses healthy services, builds Next if needed, seeds an empty portfolio, and stops what it started on Ctrl+C. Logs go to `.tmp/start-*.log`. `scripts/setup.ps1` creates both virtual environments and installs everything; `scripts/run_all.ps1` is the PowerShell alternative.
+
+**What is new in V2 (all implemented and tested):**
+
+- **Adaptive planner (EVSI)** — chooses the next question by expected value of information instead of a fixed script; deterministic stop rules visible on every turn.
+- **Trust Council** — six specialist agents (Risk, Graph, Pattern, Conversation, Guardian, Case) write a traceable investigation file; the LLM never decides.
+- **Beneficiary graph + playbooks** — trust level, mule-likeness, prior payment history, 6 scam playbooks with red flags and advice.
+- **Persistent cases** — SQLite lifecycle: `in_review → held / blocked / released → cancelled_hold / released_after_hold / reported`; 409 on invalid transitions.
+- **Trust Operations** — trusted-contact alert simulation, AI case brief, analyst copilot, portfolio analytics, evidence export with PII redaction.
+- **Enterprise controls** — optional operator key, rate limiting, hash-chained audit, provider fallback/cooldown, no audio storage, English-first UI with optional Hindi.
+- **Grounded LLM extraction** — a live LLM can only add a signal when the answer supports it; neutral replies such as "Okay" no longer hallucinate "on call" or "new payee" (verified live: neutral run → hold, not block).
+- **Frontend** — real React/Next.js App Router UI (not an iframe or static HTML wrapper); the Stitch API generated the design direction; NVIDIA vision + local LLaVA were used for visual QA.
+
+**Docs for judges & operators:** [JUDGE.md](JUDGE.md) · [docs/API_V2.md](docs/API_V2.md) · [docs/V2_TEST_REPORT.md](docs/V2_TEST_REPORT.md) · [docs/BUSINESS_BLUEPRINT.md](docs/BUSINESS_BLUEPRINT.md) · [docs/ENTERPRISE_READINESS.md](docs/ENTERPRISE_READINESS.md) · [docs/PILOT_PLAYBOOK.md](docs/PILOT_PLAYBOOK.md) · [docs/CREDENTIALS_MAP.md](docs/CREDENTIALS_MAP.md).
+
+> Sections below this point describe the V1 deterministic core and the original research/pitch material; they remain accurate for the risk model, signal weights, guardrail, decision policy and audit. Where V1 text says "8 endpoints" or "94 tests", read the V2 docs above for the current surface (25 routes, 173 tests + 1 skipped, plus browser E2E).
+
+---
+
+## Quickstart (manual, if you do not use start.py)
+
+```powershell
+# 1. Virtual environments + dependencies (once; Python 3.14 for the API, 3.13 for voice)
+.\scripts\setup.ps1
+
+# 2. Correct credentials in .env (optional for offline; required for live LLM)
+#    NVIDIA NIM primary; TokenRouter fallback model must be ...flash-1214-free
+#    .env is gitignored - never commit it.
+
+# 3. Build + run both services
+.venv\Scripts\python.exe start.py
+```
+
+Manual equivalent: `.venv\Scripts\python.exe app.py` (API on :8000) and `cd web-next; npm run build; npm run start` (UI on :3000, proxying `/api/*` to :8000).
+
+- **English first.** The customer flow, operations console, judge page, seed portfolio and API defaults are English; the customer page and legacy static demo retain an optional `हिंदी` toggle.
+- **No keys?** Everything still works offline: deterministic templates, keyword signals, planner, policy, cases and audit. `KAVACH_OFFLINE=1` forces this mode.
+- **Voice (optional, separate process):** `.venv-voice\Scripts\python.exe -m voice.server` or `start.py --voice`; Pipecat + faster-whisper + Piper, local CPU models downloaded on first run.
+- **Mock UI without a backend:** legacy `http://127.0.0.1:8000/index.html?mock=1` still works for the original static demo.
+
+> **Port note:** :8000 is FastAPI, :3000 is Next.js, :8010 is the optional voice agent. The Next.js rewrite proxies `/api/*` to FastAPI; no CORS is needed for the default local setup.
 
 - **No backend, no keys?** Open **http://127.0.0.1:8000/index.html?mock=1** (or append `?mock=1` to the page URL). `web/mock.js` intercepts every `/api/*` fetch in the browser and serves contract-shaped responses, so the whole UI is clickable with the server switched off.
 - **Keys are optional.** With no `NVIDIA_API_KEY` the LLM chain is empty and the system runs in offline mode (`GET /api/health` → `llm.mode: "offline"`). Scoring, the check flow and templates still work.

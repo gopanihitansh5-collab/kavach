@@ -229,12 +229,12 @@ handling and offline verification.
 | Variable | Default | Meaning |
 |---|---|---|
 | `KAVACH_CASES_DB` | sibling of audit DB (`cases.db`) | SQLite case store |
-| `KAVACH_FORCE_OFFLINE` | 0 | force deterministic mode even if keys exist |
 | `KAVACH_OPERATOR_KEY` | empty | optional operator key for mutating routes |
-| `KAVACH_RATE_LIMIT_PER_MIN` | 120 | mutating requests/min per client (0 = off) |
+| `KAVACH_RATE_LIMIT_PER_MIN` | 240 | mutating requests/min per client (0 = off) |
 | `FALLBACK_MODELS` | `deepseek/deepseek-v4.1-flash-1214-free` | corrected TokenRouter model id |
 
 ## Backward-compatibility guarantees
 All v1 endpoints, fields, status codes and decision thresholds behave as before. Existing tests must
 stay green. New fields are additive. Seeded cases and the persistent case store are isolated from the
-v1 metrics counters.
+v1 metrics counters. The customer experience and API default request language are **English**;
+Hindi remains available by passing `lang: "hi"`.

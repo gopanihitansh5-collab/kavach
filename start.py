@@ -58,9 +58,11 @@ def http_json(url: str, method: str = "GET", timeout: float = 4.0, body: dict | 
 
 
 def healthy(url: str) -> bool:
+    """True when the URL answers with a 2xx/3xx, whether JSON (API) or HTML (UI)."""
     try:
-        http_json(url, timeout=2.0)
-        return True
+        req = urllib.request.Request(url, method="GET", headers={"Accept": "*/*"})
+        with urllib.request.urlopen(req, timeout=2.5) as r:
+            return 200 <= int(r.status) < 400
     except Exception:
         return False
 

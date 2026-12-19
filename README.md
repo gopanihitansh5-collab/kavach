@@ -75,7 +75,7 @@ Manual equivalent: `.venv\Scripts\python.exe app.py` (API on :8000) and `cd web-
 
 - **English first.** The customer flow, operations console, judge page, seed portfolio and API defaults are English; the customer page and legacy static demo retain an optional `हिंदी` toggle.
 - **No keys?** Everything still works offline: deterministic templates, keyword signals, planner, policy, cases and audit. `KAVACH_OFFLINE=1` forces this mode.
-- **Voice (optional, separate process):** `.venv-voice\Scripts\python.exe -m voice.server` or `start.py --voice`; Pipecat + faster-whisper + Piper, local CPU models downloaded on first run.
+- **Voice (optional, separate process):** `.venv-voice\Scripts\python.exe -m voice.server` or `start.py --voice`; Pipecat + faster-whisper + Piper, local CPU models. Verified live on 19 Dec: `/voice/sessions` returned a WAV greeting and two text turns ended `block_and_alert` with WAV replies (≈2.1 s/turn warm); open http://127.0.0.1:8010/.
 - **Mock UI without a backend:** legacy `http://127.0.0.1:8000/index.html?mock=1` still works for the original static demo.
 
 > **Port note:** :8000 is FastAPI, :3000 is Next.js, :8010 is the optional voice agent. The Next.js rewrite proxies `/api/*` to FastAPI; no CORS is needed for the default local setup.

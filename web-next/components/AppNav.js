@@ -26,6 +26,7 @@ export default function AppNav() {
             </Link>
           );
         })}
+        <a className="is-link" href="http://127.0.0.1:8010/" target="_blank" rel="noopener">Voice ↗</a>
         <a className="is-link" href="/api/health" target="_blank" rel="noopener">API health ↗</a>
         <a className="is-link" href="/api/audit/export?limit=500" target="_blank" rel="noopener">Audit export ↗</a>
       </div>

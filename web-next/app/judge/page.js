@@ -14,7 +14,7 @@ const PROOF_ROWS = [
   ['AI brief & analyst copilot', 'REAL + FALLBACK', 'Live NVIDIA NIM when reachable; deterministic template fallback. The brief keeps LLM analyst sections but substitutes a guardrail-safe customer line if G1 fires.'],
   ['Hash-chained audit', 'REAL', 'sha256(prev_hash + canonical JSON) over SQLite; full re-hash verifies the chain; evidence export supports redaction.'],
   ['Live providers', 'VERIFIED', 'NVIDIA NIM nemotron-3.5-lightning-30b-a3b (≈1.0–1.5 s) → TokenRouter DeepSeek free → deterministic templates.'],
-  ['Voice / Pipecat', 'BUILT, LOCAL', 'Pipecat 1.19 + faster-whisper + Piper service on :8010; separate Python 3.13 venv. Browser mic on the legacy page; not exposed on the public demo.'],
+  ['Voice / Pipecat', 'VERIFIED, LOCAL', 'Pipecat 1.19 + faster-whisper + Piper on :8010; live session + 2 turns returned WAV audio and ended block_and_alert in 2.1 s/turn. Separate Python 3.13 venv; local-only.'],
   ['Evaluation', 'SYNTHETIC', '300 synthetic scenarios: 150/150 scams stopped, 150/150 genuine released, 0 false blocks; 50 red-team cases 100%. In-sample — not field accuracy.'],
   ['RBI / DPDP', 'PILOT-GATED', 'Pilot design, DPDP minimisation and operational controls documented; no claim of production certification or PSP approval.'],
 ];

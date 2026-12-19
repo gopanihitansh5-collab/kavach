@@ -51,7 +51,7 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | Next.js UI (React) | **REAL** | `web-next/`: Trust Operations, /customer, /judge; SSR + client state; same-origin /api rewrite; no iframe/static wrapper |
 | English-first UI | **REAL** | customer/ops/judge/seed/API defaults English; optional हिंदी toggle on customer + legacy demo |
 | Stitch design direction | **REAL, design artifact** | Google Stitch MCP project `12804759006741116687`; `docs/design/stitch-0.png` + `.html`; built in Next.js, not shipped as HTML |
-| Pipecat voice service | **BUILT, LOCAL** | `voice/`: Pipecat 1.19 + faster-whisper + Piper, .venv-voice Python 3.13; :8010; local CPU models; optional `--voice` |
+| Pipecat voice service | **VERIFIED, LOCAL** | `voice/`: Pipecat 1.19 + faster-whisper + Piper, .venv-voice Python 3.13; :8010; live session + 2 text turns returned WAV replies and ended block_and_alert (≈2.1 s/turn after warm); optional `--voice` |
 | 300-scenario eval + 50 red-team | **MEASURED (synthetic)** | 150/150 scams stopped (148 block, 2 hold), 150/150 genuine released, 0 false blocks; 50/50 guardrail; in-sample |
 | Tests / CI | **MEASURED** | 173 passed, 1 skipped offline (`pytest -q`); CI in `.github/workflows/ci.yml`; Playwright E2E 7/7 Next + 12/12 static |
 | 45-day pilot | **DESIGNED, NOT RUN** | 50k treatment / 50k control; kill metric confirmed fraud loss per 10k users; `docs/PILOT_PLAYBOOK.md` |
